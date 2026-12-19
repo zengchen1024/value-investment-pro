@@ -1,0 +1,127 @@
+<repo>/tests/test_v3.py:105: SyntaxWarning: "\[" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\["? A raw string is also an option.
+  with self.assertRaisesRegex(ValueError,'missing=\['+chr(39)+'declines'+chr(39)+'\]'):invoke(self.db,'run_portfolio_stress',{'weight':.4})
+<repo>/tests/test_v3.py:105: SyntaxWarning: "\]" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\]"? A raw string is also an option.
+  with self.assertRaisesRegex(ValueError,'missing=\['+chr(39)+'declines'+chr(39)+'\]'):invoke(self.db,'run_portfolio_stress',{'weight':.4})
+<repo>/tests/test_v3.py:106: SyntaxWarning: "\[" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\["? A raw string is also an option.
+  with self.assertRaisesRegex(ValueError,'unexpected=\['+chr(39)+'extra'+chr(39)+'\]'):invoke(self.db,'run_portfolio_stress',{'weight':.4,'declines':[.5],'extra':1})
+<repo>/tests/test_v3.py:106: SyntaxWarning: "\]" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\]"? A raw string is also an option.
+  with self.assertRaisesRegex(ValueError,'unexpected=\['+chr(39)+'extra'+chr(39)+'\]'):invoke(self.db,'run_portfolio_stress',{'weight':.4,'declines':[.5],'extra':1})
+test_build_and_evaluate (test_build_case.BuildCaseTests.test_build_and_evaluate) ... ok
+test_cli_roundtrip (test_build_case.BuildCaseTests.test_cli_roundtrip) ... ok
+test_interpolation_and_flat (test_build_case.BuildCaseTests.test_interpolation_and_flat) ... ok
+test_price_mismatch_and_validation_errors (test_build_case.BuildCaseTests.test_price_mismatch_and_validation_errors) ... ok
+test_unresolved_provenance_stays_blocked (test_build_case.BuildCaseTests.test_unresolved_provenance_stays_blocked) ... ok
+test_audit_gate (test_engine.Tests.test_audit_gate) ... ok
+test_base_year (test_engine.Tests.test_base_year) ... ok
+test_bridge_mismatch (test_engine.Tests.test_bridge_mismatch) ... ok
+test_buy (test_engine.Tests.test_buy) ... ok
+test_buyback_liquidity (test_engine.Tests.test_buyback_liquidity) ... ok
+test_cash_overlap (test_engine.Tests.test_cash_overlap) ... ok
+test_catl_regression (test_engine.Tests.test_catl_regression) ... ok
+test_dates (test_engine.Tests.test_dates) ... ok
+test_duplicate (test_engine.Tests.test_duplicate) ... ok
+test_eps_derived (test_engine.Tests.test_eps_derived) ... ok
+test_forecast (test_engine.Tests.test_forecast) ... ok
+test_future_evidence (test_engine.Tests.test_future_evidence) ... ok
+test_irr (test_engine.Tests.test_irr) ... ok
+test_minority (test_engine.Tests.test_minority) ... ok
+test_no_basis (test_engine.Tests.test_no_basis) ... ok
+test_normalize (test_engine.Tests.test_normalize) ... ok
+test_opening_balance (test_engine.Tests.test_opening_balance) ... ok
+test_opportunities (test_engine.Tests.test_opportunities) ... ok
+test_over_budget (test_engine.Tests.test_over_budget) ... ok
+test_quarter (test_engine.Tests.test_quarter) ... ok
+test_size (test_engine.Tests.test_size) ... ok
+test_source_10x (test_engine.Tests.test_source_10x) ... ok
+test_source_ok (test_engine.Tests.test_source_ok) ... ok
+test_source_unit (test_engine.Tests.test_source_unit) ... ok
+test_terminal_reinvestment (test_engine.Tests.test_terminal_reinvestment) ... ok
+test_ttm (test_engine.Tests.test_ttm) ... ok
+test_unconfirmed_budget (test_engine.Tests.test_unconfirmed_budget) ... ok
+test_unknown_budget (test_engine.Tests.test_unknown_budget) ... ok
+test_unknown_opportunity (test_engine.Tests.test_unknown_opportunity) ... ok
+test_wacc (test_engine.Tests.test_wacc) ... ok
+test_zero_cashflows (test_engine.Tests.test_zero_cashflows) ... ok
+test_alternatives (test_pipeline.PipelineTests.test_alternatives) ... ok
+test_base_mismatch (test_pipeline.PipelineTests.test_base_mismatch) ... ok
+test_complete (test_pipeline.PipelineTests.test_complete) ... ok
+test_fatal_unknown_evidence (test_pipeline.PipelineTests.test_fatal_unknown_evidence) ... ok
+test_mislabeled_units (test_pipeline.PipelineTests.test_mislabeled_units) ... ok
+test_missing_baseline_basis (test_pipeline.PipelineTests.test_missing_baseline_basis) ... ok
+test_missing_fact (test_pipeline.PipelineTests.test_missing_fact) ... ok
+test_multibagger (test_pipeline.PipelineTests.test_multibagger) ... ok
+test_reverse_dcf (test_pipeline.PipelineTests.test_reverse_dcf) ... ok
+test_scenario_mismatch (test_pipeline.PipelineTests.test_scenario_mismatch) ... ok
+test_stress (test_pipeline.PipelineTests.test_stress) ... ok
+test_tampered_audit (test_pipeline.PipelineTests.test_tampered_audit) ... ok
+test_tampered_eps (test_pipeline.PipelineTests.test_tampered_eps) ... ok
+test_wealth (test_pipeline.PipelineTests.test_wealth) ... ok
+test_documented_commands_exist (test_skill_contract.SkillContractTests.test_documented_commands_exist) ... ok
+test_documented_workflow_smoke (test_skill_contract.SkillContractTests.test_documented_workflow_smoke) ... ok
+test_examples_are_valid_and_safe_defaults (test_skill_contract.SkillContractTests.test_examples_are_valid_and_safe_defaults) ... ok
+test_frontmatter (test_skill_contract.SkillContractTests.test_frontmatter) ... ok
+test_markdown_links_resolve (test_skill_contract.SkillContractTests.test_markdown_links_resolve) ... ok
+test_tool_registry_matches_documented_surface (test_skill_contract.SkillContractTests.test_tool_registry_matches_documented_surface) ... ok
+test_delist_loss (test_v3.Backtest.test_delist_loss) ... ok
+test_lookahead (test_v3.Backtest.test_lookahead) ... ok
+test_missing_return (test_v3.Backtest.test_missing_return) ... ok
+test_missing_universe_score (test_v3.Backtest.test_missing_universe_score) ... ok
+test_raw_prices_not_total_return (test_v3.Backtest.test_raw_prices_not_total_return) ... ok
+test_sim (test_v3.Backtest.test_sim) ... ok
+test_ai_flags_ignored (test_v3.V3.test_ai_flags_ignored) ... ok
+test_bad_price (test_v3.V3.test_bad_price) ... ok
+test_balance_fail (test_v3.V3.test_balance_fail) ... ok
+test_case_no_data (test_v3.V3.test_case_no_data) ... ok
+test_conflict (test_v3.V3.test_conflict) ... ok
+test_fact_tamper (test_v3.V3.test_fact_tamper) ... ok
+test_fake_opportunity_ignored (test_v3.V3.test_fake_opportunity_ignored) ... ok
+test_future_period_excluded (test_v3.V3.test_future_period_excluded) ... ok
+test_future_publication_excluded (test_v3.V3.test_future_publication_excluded) ... ok
+test_idempotent (test_v3.V3.test_idempotent) ... ok
+test_independent (test_v3.V3.test_independent) ... ok
+test_independent_bridge_tamper (test_v3.V3.test_independent_bridge_tamper) ... ok
+test_independent_correlated_tamper (test_v3.V3.test_independent_correlated_tamper) ... ok
+test_locator_tamper (test_v3.V3.test_locator_tamper) ... ok
+test_mcp_bad_args (test_v3.V3.test_mcp_bad_args) ... ok
+test_mcp_malformed_params (test_v3.V3.test_mcp_malformed_params) ... ok
+test_mcp_stdio (test_v3.V3.test_mcp_stdio) ... ok
+test_metrics (test_v3.V3.test_metrics) ... ok
+test_missing_null_not_zero (test_v3.V3.test_missing_null_not_zero) ... ok
+test_no_arbitrary_host (test_v3.V3.test_no_arbitrary_host) ... ok
+test_package_imports (test_v3.V3.test_package_imports) ... ok
+test_price_binding (test_v3.V3.test_price_binding) ... ok
+test_price_parser (test_v3.V3.test_price_parser) ... ok
+test_primary_false_label (test_v3.V3.test_primary_false_label) ... ok
+test_primary_local_not_verified (test_v3.V3.test_primary_local_not_verified) ... ok
+test_primary_requires_unit (test_v3.V3.test_primary_requires_unit) ... ok
+test_primary_review_reject_missing (test_v3.V3.test_primary_review_reject_missing) ... ok
+test_primary_row (test_v3.V3.test_primary_row) ... ok
+test_provider_http_mock (test_v3.V3.test_provider_http_mock) ... ok
+test_raw_tamper (test_v3.V3.test_raw_tamper) ... ok
+test_raw_unit (test_v3.V3.test_raw_unit) ... ok
+test_review_hash (test_v3.V3.test_review_hash) ... ok
+test_review_stale (test_v3.V3.test_review_stale) ... ok
+test_revision_cutoff (test_v3.V3.test_revision_cutoff) ... ok
+test_run_hash (test_v3.V3.test_run_hash) ... ok
+test_screen (test_v3.V3.test_screen) ... ok
+test_tool_arg_defaults_and_errors (test_v3.V3.test_tool_arg_defaults_and_errors) ... ok
+test_ttm_quarter (test_v3.V3.test_ttm_quarter) ... ok
+test_wrong_symbol (test_v3.V3.test_wrong_symbol) ... ok
+test_cninfo_index_and_pdf_mock (test_v3_adapters.AdapterTests.test_cninfo_index_and_pdf_mock) ... ok
+test_collect_partial (test_v3_adapters.AdapterTests.test_collect_partial) ... ok
+test_cross_provider_conflict (test_v3_adapters.AdapterTests.test_cross_provider_conflict) ... ok
+test_local_csv (test_v3_adapters.AdapterTests.test_local_csv) ... ok
+test_pdf_parser_real_blank (test_v3_adapters.AdapterTests.test_pdf_parser_real_blank) ... skipped 'optional pypdf not installed'
+test_primary_claim_line_and_continuation_unit (test_v3_adapters.AdapterTests.test_primary_claim_line_and_continuation_unit) ... ok
+test_roic_small_denominator (test_v3_adapters.AdapterTests.test_roic_small_denominator) ... ok
+test_ts_income_and_units (test_v3_adapters.AdapterTests.test_ts_income_and_units) ... ok
+test_ts_parent_statement_rejected (test_v3_adapters.AdapterTests.test_ts_parent_statement_rejected) ... ok
+test_ts_secret_missing (test_v3_adapters.AdapterTests.test_ts_secret_missing) ... ok
+test_ts_share_units_and_percentile (test_v3_adapters.AdapterTests.test_ts_share_units_and_percentile) ... ok
+test_unit_context_continuation_pages (test_v3_adapters.AdapterTests.test_unit_context_continuation_pages) ... ok
+test_universe_mock (test_v3_adapters.AdapterTests.test_universe_mock) ... ok
+
+----------------------------------------------------------------------
+Ran 114 tests in 0.521s
+
+OK (skipped=1)
