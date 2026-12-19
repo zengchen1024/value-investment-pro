@@ -99,9 +99,9 @@ def t_valhist(db,symbol,cutoff,metric,start):
     last=rows[-1]['value'];return {'status':'DIAGNOSTIC','latest':last,'percentile':sum(r['value']<=last for r in rows)/len(rows),'observations':len(rows),'dates':[rows[0]['period'],rows[-1]['period']],'history':[{'date':r['period'],'value':r['value'],'source_id':r['id']} for r in rows],'conflicts':snap['conflicts'],'warning':'Positive observations only; incomplete history and provider revisions can bias percentile.'}
 @tool('find_primary_rows','Search archived PDF text for exact known labels and explicit units. Return candidate page/number positions, not verified semantic claims.',obj(raw_id=S,metric=S,raw_unit=S))
 def t_find(db,raw_id,metric,raw_unit):
-    out=[]
-    for p in providers.extract_pdf(db,raw_id)['pages']:
-        for row in primary.row_candidates(p['text'],metric,raw_unit):out.append({'page':p['page'],**row})
+    out=[];pages=providers.extract_pdf(db,raw_id)['pages'];contexts=primary.page_contexts(pages)
+    for p,ctx in zip(pages,contexts):
+        for row in primary.row_candidates(p['text'],metric,raw_unit,prior_unit=ctx):out.append({'page':p['page'],**row})
     return {'raw_id':raw_id,'candidates':out[:100],'total_candidates':len(out),'warning':'Candidate matches only; inspect reporting period, column and scope.'}
 
 @tool('download_recent_reports','Download bounded full periodic reports from already archived official filing index, newest first. Excludes summaries and English editions.',obj(symbol=S,cutoff=S,max_count={'type':'integer','default':10}))
@@ -129,16 +129,16 @@ def t_reports(db,symbol,cutoff,max_count):
 def t_claim_candidates(db,symbol,cutoff,period,filing_id,raw_id):
     from .store import day
     from engine import close
-    day(period);need(period<=cutoff,'future period');r=db.raw(raw_id);need(r['symbol']==symbol and r['kind']=='pdf' and r['provider']=='cninfo','not matching archived report');snap=data.snapshot(db,symbol,cutoff);facts={f['metric']:f for f in snap['facts'] if f['period']==period};pages=providers.extract_pdf(db,raw_id)['pages'];out={};missing=[]
+    day(period);need(period<=cutoff,'future period');r=db.raw(raw_id);need(r['symbol']==symbol and r['kind']=='pdf' and r['provider']=='cninfo','not matching archived report');snap=data.snapshot(db,symbol,cutoff);facts={f['metric']:f for f in snap['facts'] if f['period']==period};pages=providers.extract_pdf(db,raw_id)['pages'];contexts=primary.page_contexts(pages);out={};missing=[]
     for metric in pipeline.ACTUAL:
         f=facts.get(metric);hits=[];units=('CNY/share',) if metric=='eps' else ('shares','shares_10000','shares_100m') if metric in ('shares','eps_basis_shares') else ('CNY','CNY_thousand','CNY_10000','CNY_million','CNY_100m')
-        for p in pages:
+        for p,ctx in zip(pages,contexts):
             for u in units:
-                for row in primary.row_candidates(p['text'],metric,u):
+                for row in primary.row_candidates(p['text'],metric,u,prior_unit=ctx):
                     for i,n in enumerate(row['raw_numbers']):
                         v=primary.normalize_local(n.replace(',',''),u)
                         if f is not None and not close(v,f['value'],.0005):continue
-                        hits.append({'raw_id':raw_id,'filing_id':filing_id,'symbol':symbol,'period':period,'metric':metric,'scope':f['scope'] if f else 'UNCONFIRMED','page':p['page'],'raw_unit':u,'numeric_index':i,'expected_value':v,'row_text':row['text'],'vendor_fact_id':f['id'] if f else None})
+                        hits.append({'raw_id':raw_id,'filing_id':filing_id,'symbol':symbol,'period':period,'metric':metric,'scope':f['scope'] if f else 'UNCONFIRMED','page':p['page'],'line':row['line'],'raw_unit':u,'numeric_index':i,'expected_value':v,'row_text':row['text'],'vendor_fact_id':f['id'] if f else None})
         if hits:out[metric]={'count':len(hits),'candidates':hits[:12],'semantic_status':'UNKNOWN'}
         else:missing.append(metric)
     return {'suggestions':out,'missing':missing,'warning':'Never auto-select first numeric match. Verify statement heading, period, column, scope and unit. Without a vendor fact, candidate values are unconfirmed.'}

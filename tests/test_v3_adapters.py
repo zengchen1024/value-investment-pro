@@ -46,6 +46,30 @@ class AdapterTests(unittest.TestCase):
         try:from pypdf import PdfWriter
         except ImportError:self.skipTest('optional pypdf not installed')
         w=PdfWriter();w.add_blank_page(100,100);b=io.BytesIO();w.write(b);rid=self.db.save('cninfo','pdf',S,'https://static.cninfo.com.cn/synthetic.pdf',b.getvalue(),'fixture');self.assertEqual(providers.extract_pdf(self.db,rid)['pages'][0]['text'],'')
+    def test_unit_context_continuation_pages(self):
+        t1='单位：人民币千元\n项目 期末余额\n资产总计 1,000'
+        t2='负债合计 400\n单位：股\n总股本 5'
+        self.assertEqual(primary.row_candidates(t2,'liabilities','CNY_thousand'),[])
+        self.assertEqual(primary.page_contexts([{'page':1,'text':t1},{'page':2,'text':t2}]),[None,'CNY_thousand'])
+        r1=primary.row_candidates(t2,'liabilities','CNY_thousand',prior_unit='CNY_thousand');self.assertEqual(len(r1),1);self.assertEqual(r1[0]['raw_numbers'],['400'])
+        r2=primary.row_candidates(t2,'shares','shares',prior_unit='CNY_thousand');self.assertEqual(len(r2),1);self.assertEqual(r2[0]['line'],3)
+        self.assertEqual(primary.row_candidates(t2,'shares','CNY_thousand',prior_unit='CNY_thousand'),[])
+    def test_primary_claim_line_and_continuation_unit(self):
+        from datetime import datetime,timezone,timedelta
+        from vip3.store import canonical
+        t=int(datetime(2026,3,10,tzinfo=timezone(timedelta(hours=8))).timestamp()*1000)
+        j={'announcements':[{'secCode':S[:6],'announcementId':'a1','announcementTitle':'2025年年度报告','announcementTime':t,'adjunctUrl':'finalpage/2026-03-10/a1.PDF'}],'hasMore':False,'totalpages':1}
+        u='https://www.cninfo.com.cn/new/data/szse_stock.json';v='https://www.cninfo.com.cn/new/hisAnnouncement/query';w='https://static.cninfo.com.cn/finalpage/2026-03-10/a1.PDF'
+        with patch('vip3.providers.fetch',side_effect=[(u,canonical({'stockList':[{'code':S[:6],'orgId':'org1'}]})),(v,canonical(j)),(w,b'%PDF-mocked')]):
+            providers.filings(self.db,S,'2026-01-01',C);r=invoke(self.db,'download_recent_reports',{'symbol':S,'cutoff':C,'max_count':1});rid=r['reports'][0]['raw_id']
+        pages=[{'page':1,'text':'单位：人民币千元\n合并资产负债表\n二、营业总收入 100,000 90,000\n三、营业总收入 200,000 180,000'},{'page':2,'text':'负债合计 400,000,000 380,000,000'}]
+        base={'raw_id':rid,'filing_id':'a1','symbol':S}
+        with patch('vip3.primary.extract_pdf',return_value={'pages':pages}):
+            with self.assertRaisesRegex(ValueError,'set line'):primary.verify_claim(self.db,dict(base,page=1,metric='revenue',raw_unit='CNY_thousand',numeric_index=0,expected_value=.2),C)
+            p=primary.verify_claim(self.db,dict(base,page=1,line=4,metric='revenue',raw_unit='CNY_thousand',numeric_index=0,expected_value=.2),C)
+            self.assertEqual(p['line'],4)
+            p2=primary.verify_claim(self.db,dict(base,page=2,metric='liabilities',raw_unit='CNY_thousand',numeric_index=0,expected_value=400.0),C)
+            self.assertEqual(p2['value'],400.0)
     def test_roic_small_denominator(self):self.assertEqual(invoke(self.db,'calculate_roic',dict(core_ebit=10,tax_rate=.15,opening_invested_capital=-1,closing_invested_capital=0,revenue=100))['status'],'UNKNOWN')
     def test_collect_partial(self):
         with patch('vip3.providers.financials',side_effect=ValueError('mock error')),patch('vip3.providers.prices',return_value={'snapshots':[]}),patch('vip3.providers.filings',return_value={'complete_pages':False}):
