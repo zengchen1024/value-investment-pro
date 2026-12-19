@@ -20,7 +20,7 @@ from .v3.tools import TOOLS, invoke
 
 log = get_logger('cli')
 COMMANDS = ('tools', 'call', 'import-vendor', 'import-local-facts', 'register-review',
-            'export-raw', 'doctor', 'run', 'build-case', 'demo')
+            'export-raw', 'doctor', 'run', 'build-case', 'demo', 'db')
 
 
 def _read(path):
@@ -69,6 +69,29 @@ def build_parser():
     q.add_argument('--log-level', dest='build_log_level', default=None)
     q.add_argument('--offline', action='store_true', help='build without opening any research database (ignores db config)')
     sub.add_parser('demo', help='run the offline synthetic end-to-end demo')
+    dbp = sub.add_parser('db', help='database lifecycle management (human operator only; not exposed via MCP)')
+    dbp.add_argument('--db', dest='db_group', default=None)
+    dbp.add_argument('--config', dest='config_group', default=None)
+    dbp.add_argument('--log-level', dest='log_group', default=None)
+    dbsub = dbp.add_subparsers(dest='db_command', required=True)
+
+    def add_db_leaf(parser):
+        parser.add_argument('--db', dest='db_leaf', default=None)
+        parser.add_argument('--config', dest='config_leaf', default=None)
+        parser.add_argument('--log-level', dest='log_level_leaf', default=None)
+        return parser
+
+    add_db_leaf(dbsub.add_parser('status', help='report database schema/state (read-only)'))
+    add_db_leaf(dbsub.add_parser('check', help='integrity, schema and record-hash check (read-only)'))
+    q = add_db_leaf(dbsub.add_parser('backup', help='create a consistent SQLite online backup with manifest'))
+    q.add_argument('--out', required=True, help='new backup file path (must not exist)')
+    q = add_db_leaf(dbsub.add_parser('migrate', help='transactionally migrate schema; creates a verified backup first'))
+    q.add_argument('--dry-run', action='store_true', help='show migration plan without modifying the database')
+    q.add_argument('--backup-out', default=None, help='optional explicit pre-migration backup path')
+    q = dbsub.add_parser('restore', help='restore a verified backup to a new database path')
+    q.add_argument('backup_file'); q.add_argument('--out', required=True)
+    q.add_argument('--manifest', default=None)
+    q.add_argument('--log-level', dest='log_level_leaf', default=None)
     return p
 
 
@@ -79,18 +102,59 @@ def _first(*values):
     return None
 
 
+def _handle_db(args, cfg):
+    from . import database
+    try:
+        command = args.db_command
+        if command == 'status':
+            out = database.status(cfg.db_path)
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0 if out.get('ok') else 1
+        if command == 'check':
+            out = database.check(cfg.db_path)
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0 if out.get('ok') else 1
+        if command == 'backup':
+            out = database.backup(cfg.db_path, args.out)
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
+        if command == 'migrate':
+            out = database.migrate(cfg.db_path, dry_run=args.dry_run, backup_out=args.backup_out)
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0 if out.get('status') == 'OK' else 1
+        if command == 'restore':
+            out = database.restore(args.backup_file, args.out, manifest_path=args.manifest)
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
+        raise ValueError('unknown db command: ' + str(command))
+    except database.SchemaRefusedError as exc:
+        payload = {'status': 'REFUSED', 'error': str(exc), 'state': exc.state, 'user_version': exc.user_version}
+        print(json.dumps(payload, ensure_ascii=False))
+        return 1
+    except Exception as exc:
+        print(json.dumps({'status': 'ERROR', 'error': str(exc)}, ensure_ascii=False))
+        return 1
+
+
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
-        db_arg = _first(getattr(args, 'run_db', None), getattr(args, 'build_db', None), args.db)
-        config_arg = _first(getattr(args, 'run_config', None), getattr(args, 'build_config', None), args.config)
-        log_arg = _first(getattr(args, 'run_log_level', None), getattr(args, 'build_log_level', None), args.log_level)
+        if args.command == 'db':
+            db_arg = _first(getattr(args, 'db_leaf', None), getattr(args, 'db_group', None), args.db)
+            config_arg = _first(getattr(args, 'config_leaf', None), getattr(args, 'config_group', None), args.config)
+            log_arg = _first(getattr(args, 'log_level_leaf', None), getattr(args, 'log_group', None), args.log_level)
+        else:
+            db_arg = _first(getattr(args, 'run_db', None), getattr(args, 'build_db', None), args.db)
+            config_arg = _first(getattr(args, 'run_config', None), getattr(args, 'build_config', None), args.config)
+            log_arg = _first(getattr(args, 'run_log_level', None), getattr(args, 'build_log_level', None), args.log_level)
         cfg = resolve_config(db=db_arg, log_level=log_arg, config_path=config_arg)
         configure_logging(cfg.log_level)
     except Exception as exc:
         print(json.dumps(_error_payload(exc), ensure_ascii=False))
         return 2
     log.debug('command=%s', args.command)
+    if args.command == 'db':
+        return _handle_db(args, cfg)
 
     if args.command == 'doctor':
         payload, code = run_doctor(online=args.online)

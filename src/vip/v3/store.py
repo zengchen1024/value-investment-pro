@@ -2,6 +2,7 @@
 import sqlite3, hashlib, json, math
 from datetime import date, datetime, timezone
 from pathlib import Path
+from ..schema import classify_connection, create_current_schema
 
 def need(ok,msg):
     if not ok: raise ValueError(msg)
@@ -15,14 +16,29 @@ class Store:
     def __init__(self,path):
         self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
         self.db=sqlite3.connect(self.path);self.db.row_factory=sqlite3.Row
-        self.db.execute('PRAGMA foreign_keys=ON')
-        self.db.executescript('''
-        CREATE TABLE IF NOT EXISTS raw(id TEXT PRIMARY KEY, provider TEXT NOT NULL, kind TEXT NOT NULL, symbol TEXT NOT NULL, url TEXT NOT NULL, retrieved TEXT NOT NULL, origin TEXT NOT NULL, digest TEXT NOT NULL, body BLOB NOT NULL);
-        CREATE TABLE IF NOT EXISTS facts(id TEXT PRIMARY KEY, raw_id TEXT NOT NULL REFERENCES raw(id), symbol TEXT NOT NULL, metric TEXT NOT NULL, period TEXT NOT NULL, published TEXT NOT NULL, scope TEXT NOT NULL, unit TEXT NOT NULL, value REAL NOT NULL, raw_value TEXT NOT NULL, raw_unit TEXT NOT NULL, locator TEXT NOT NULL);
-        CREATE INDEX IF NOT EXISTS fact_lookup ON facts(symbol,metric,period,published);
-        CREATE TABLE IF NOT EXISTS filings(id TEXT PRIMARY KEY, raw_id TEXT NOT NULL REFERENCES raw(id), symbol TEXT NOT NULL, published TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, symbol TEXT NOT NULL, cutoff TEXT NOT NULL, body BLOB NOT NULL, created TEXT NOT NULL);
-        ''')
+        try:
+            self.db.execute('PRAGMA foreign_keys=ON')
+            self.db.execute('PRAGMA busy_timeout=5000')
+            info=classify_connection(self.db)
+            state=info['state']
+            if state=='blank':
+                with self.db:create_current_schema(self.db)
+                info=classify_connection(self.db)
+                if info['state']!='current_v1':raise ValueError('failed to initialize database schema')
+            elif state in ('legacy_v0','current_v1'):
+                # Known legacy v0 databases remain readable/writable without automatic
+                # migration; explicit migration is performed by `vip db migrate`.
+                pass
+            else:
+                raise ValueError(f"database schema state '{state}' (user_version={info['user_version']}) is not supported; refusing to modify: {self.path}: {info['problems']}")
+            self.schema_state=info['state']
+            self.schema_version=info['user_version']
+        except sqlite3.DatabaseError as exc:
+            self.db.close()
+            raise ValueError(f'database unreadable or corrupt: {self.path}: {exc}') from None
+        except Exception:
+            self.db.close()
+            raise
     def close(self): self.db.close()
     def __enter__(self): return self
     def __exit__(self,*args): self.close()

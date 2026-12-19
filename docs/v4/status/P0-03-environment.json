@@ -1,0 +1,12 @@
+{
+  "local_python_versions_available": [
+    "3.14.4 (/usr/bin/python3.14)"
+  ],
+  "declared_minimum_python": "3.10 (requires-python >=3.10)",
+  "python_3_10_executed_locally": false,
+  "note": "Only Python 3.14.4 was installed in this environment; Python 3.10 could not be executed locally and is recorded as unverified locally. .github/workflows/ci.yml defines an offline matrix for 3.10 and 3.14 plus an optional PDF job, but the workflow was not executed in this offline environment.",
+  "system_python_pypdf_available": false,
+  "venv_python": "<venv> Python 3.14.4",
+  "venv_pypdf_version": "7.4.2",
+  "offline_vs_online": "Offline unit suite runs via scripts/run_tests.py without live network calls; live provider check is separate: vip doctor --online (not run in P0-03; P0-02 recorded cninfo PASS, eastmoney_income PASS, eastmoney_price FAIL)."
+}

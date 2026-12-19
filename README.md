@@ -23,7 +23,8 @@ Compatibility: the previous entry points `scripts/vip.py`, `scripts/run.py`, `sc
 ```bash
 vip doctor
 vip demo
-python -m unittest discover -s tests -v
+python scripts/run_tests.py        # repeatable offline test entry
+# or: python -m unittest discover -s tests -v
 ```
 
 The package install directory and user data directory are separate. No mandatory paid API is required; network access and site permissions are required for live providers. Never use a proxy or workaround to bypass access restrictions.
@@ -39,7 +40,29 @@ The package install directory and user data directory are separate. No mandatory
 - Logs are written to stderr only. stdout is reserved for CLI JSON output and MCP JSON-RPC frames.
 - `vip doctor` (offline) never opens or creates the formal/configured database. `vip doctor --online` always uses a temporary database that is removed afterwards, reports per-endpoint status and error details, returns a **non-zero exit code** if any required data source fails, and marks an unconfigured optional provider (Tushare) as `UNVERIFIED`.
 
-## 3. Local MCP (optional but recommended)
+## 3. Database lifecycle management (`vip db`)
+
+Database lifecycle commands are intended for the human operator and are **not exposed through MCP**; the research agent must not run `migrate`/`restore` or other destructive database commands without explicit user authorization. All lifecycle commands resolve the database with the same configuration priority (`--db` > `VIP_DB` > config `db_path` > default; `--db`/`--config` may also follow `vip db ...`).
+
+Schema versions use `PRAGMA user_version`: current schema version is `1`; known legacy databases have version `0`. A new/blank database is initialized to version `1`. A known legacy v0 database remains readable/writable under the existing persistence code without automatic migration, and is upgraded only by an explicit `vip db migrate`. Unknown schemas (extra/mismatched tables or columns) and databases newer than the software supports are refused without modification — structural incompatibility is never hidden by `CREATE TABLE IF NOT EXISTS`.
+
+```bash
+vip --db /path/research.sqlite3 db status            # read-only state/version/table report
+vip --db /path/research.sqlite3 db check             # read-only integrity, schema and record-hash check
+vip --db /path/research.sqlite3 db backup --out /path/backups/research.sqlite
+vip --db /path/research.sqlite3 db migrate --dry-run # read-only migration plan
+vip --db /path/research.sqlite3 db migrate           # verified auto-backup, then transactional 0 -> 1
+vip db restore /path/backups/research.sqlite --out /path/restored.sqlite
+```
+
+- `status` and `check` never modify the inspected database; `migrate --dry-run` only reads it.
+- Backups use SQLite's online backup API (never a naive copy of a live file). A manifest JSON (`<backup>.manifest.json`) records `schema_version`, `package_version`, created time, size, SHA-256, integrity check result and table counts. Backups and manifests refuse to overwrite existing files.
+- `db migrate` requires a verified backup before any schema change: for a legacy database it creates one automatically (or at `--backup-out PATH`) before the single migration transaction. Migration is transactional and rolls back completely on failure; repeated runs are safe no-ops once current.
+- `db restore` validates the manifest, backup SHA-256/size, SQLite integrity and schema compatibility, and writes only to a new path; it refuses to overwrite an existing database.
+- Exit codes: `0` success/current/supported; `1` unsupported/refused/failed/check failure; `2` CLI/config error. `status` and `check` are read-only and do not create a missing database.
+- Full migration, backup/restore and rollback procedures and manifest fields are documented in `docs/v4/DB-MIGRATION.md`.
+
+## 4. Local MCP (optional but recommended)
 
 Both CLI and MCP dispatch through the same `src/vip/v3/tools.py` registry. The local stdio server needs no extra MCP package. It supports handshake-era MCP versions through 2025-11-25, not the 2026 stateless protocol. A subprocess protocol test passed; Claude Code / WorkBuddy host-level compatibility must be checked on your machine. If MCP fails, use the CLI, not made-up tool outputs.
 
@@ -64,7 +87,7 @@ If your client accepts an MCP JSON server configuration, adapt `examples/mcp_con
 
 Optional `TUSHARE_TOKEN` must be supplied locally via environment; never paste it in prompts, JSON args, reports or archives. Tushare requires account permissions; not mandatory.
 
-## 4. First real run: CATL
+## 5. First real run: CATL
 
 ```bash
 vip call collect_company examples/collect_catl.json
@@ -89,20 +112,23 @@ Different identifiers are kept distinct and are not forced to match:
 | API version (`vip.API_VERSION`) | `3.0.0` | Stable research result / tool response contract version; retained as `version` in run results, doctor and error payloads for backward compatibility with saved V3 runs. |
 | Model version (`vip.MODEL_VERSION`) | `2.1.0` | Retained V2.1 unified four-scenario forecast/valuation model contract (not changed by packaging/database work). |
 | MCP protocol version | negotiated per handshake, supported `2024-11-05` … `2025-11-25` | JSON-RPC MCP protocol level negotiated in `initialize`; independent of package version. |
-| Database schema version (`PRAGMA user_version`) | P0-03 introduces `CURRENT_SCHEMA_VERSION = 1`; legacy databases are unversioned (`0`) | SQLite schema lifecycle version; managed by the P0-03 migration framework and `vip db` commands. |
+| Database schema version (`PRAGMA user_version`) | current `1`; known legacy `0` recognized | SQLite schema lifecycle version; managed by `src/vip/schema.py` / `src/vip/database.py` and `vip db` commands. Legacy v0 is readable/writable and upgraded only by explicit `vip db migrate`. |
 
 The previously hardcoded MCP `serverInfo.version` of `3.0.0` was an inherited implementation version, not a protocol contract (the protocol version is negotiated separately); it now reports the package version. `vip doctor` exposes `version` (API), `package_version` and `model_version`.
 
 The offline demo (`vip demo`) is synthetic and must return DEFER. `tests/ONLINE-CHECK.json` records both the original sandbox DNS failures and historical local-network checks; endpoints can change, so repeat `vip doctor --online` locally before trusting any provider. Passing offline tests does not prove live endpoint availability. A network failure must remain a failure, not synthetic success.
 
-## 5. Development
+## 6. Development
 
-- Package layout: `src/vip/` (`engine.py`, `analytics.py`, `validate.py`, `audit.py`, `legacy_run.py`, `build_case.py`, `demo_v3.py`, `cli.py`, `config.py`, `doctor.py`, `logging_setup.py`, `mcp_server.py`, `v3/`); tests in `tests/`; Skill in `skills/value-investing-pro/`; V4 engineering docs in `docs/v4/`.
-- Run tests with `python -m unittest discover -s tests -v`. Without `pypdf` installed, the PDF-parser test is reported as skipped rather than passed. Temporary databases are used by tests and the demo; do not point tests at personal research databases.
+- Package layout: `src/vip/` (`engine.py`, `analytics.py`, `validate.py`, `audit.py`, `legacy_run.py`, `build_case.py`, `demo_v3.py`, `cli.py`, `config.py`, `doctor.py`, `logging_setup.py`, `mcp_server.py`, `schema.py`, `database.py`, `v3/`); tests in `tests/`; Skill in `skills/value-investing-pro/`; V4 engineering docs in `docs/v4/`.
+- Repeatable offline test entry: `python scripts/run_tests.py` (runs `unittest discover -s tests -v` without live network calls; deterministic offline suite). Live provider checks are separate (`vip doctor --online`) and are not part of the offline suite or CI, so external network failures cannot distort offline results.
+- Optional PDF dependency: without `pypdf`, `test_pdf_parser_real_blank` is explicitly reported as skipped; with `pip install -e ".[pdf]"` it executes and passes. Both executions and skips are recorded in `docs/v4/status/P0-03-*` logs.
+- Python support: `requires-python = ">=3.10"`. The local P0-03 environment only provided Python 3.14.4; Python 3.10 could not be executed locally and is explicitly recorded as unverified locally. `.github/workflows/ci.yml` runs the offline suite on Python 3.10 and 3.14, plus a separate `pdf` optional job on 3.14 (workflow file added; not executed in this offline environment). The PDF job uses only the optional package; no live provider calls run in CI.
+- Temporary databases are used by tests, `vip db` drills and the demo; never point tests at personal research databases. `.gitignore` excludes local databases and WAL/SHM/journal sidecars, backups, archives, secrets (`.env`, keys), swap files and raw PDFs from Git; existing test fixtures remain tracked.
 - Legacy V2.1 normalization notes remain in `skills/value-investing-pro/references/evidence-and-schema.md` for regression context only; they do not authorize V3 gates.
 - Development rules: see `CLAUDE.md` and `docs/v4/08-AGENT-RULES.md`. Do not push, migrate or delete user databases, or change financial models without an approved task/ADR.
 
-## 6. Implemented and tested locally
+## 7. Implemented and tested locally
 
 - Fixed-host HTTP adapters: CNINFO index/PDF; Eastmoney three statement fields and raw daily prices; optional Tushare second-source and daily valuation history; explicit-unit local imports.
 - SQLite raw snapshots, raw value/units, dates, source locations and hashes; deterministic reparse, same-date and cross-provider discrepancy detection, disclosure-date filtering, quarterly/TTM, margin, FCF and balance checks.
@@ -111,7 +137,7 @@ The offline demo (`vip demo`) is synthetic and must return DEFER. `tests/ONLINE-
 - Candidate run archive and actual recomputation for opportunity comparison; current universe, local accounting screen, historical valuation percentile (optional data), research-only walk-forward simulator and archive-derived simple score.
 - Local MCP/CLI with 29 registered tools, subprocess handshake/list/call test, offline demo, tests and live smoke check log. All financial decisions are review actions, never automated orders.
 
-## 7. Scope and limitations
+## 8. Scope and limitations
 
 This is a usable local **V3.0 engineering baseline** under V4 incremental development, not a certified live investment platform. CNINFO and Eastmoney smoke checks passed on 2026-12-19 from a local network (see `tests/ONLINE-CHECK.json`), but endpoints and schemas can change (the Eastmoney price endpoint failed in the P0-01 baseline run) and optional authenticated Tushare remains unverified, so recheck locally. No H-share, US-share or Beijing-exchange data adapter, no full-market database download, AkShare/BaoStock/Lixinger adapter, automatic OCR/table semantic extraction, authenticated historical vintage/delisting dataset or real strategy backtest is bundled. Screening covers the supplied/archived universe only; backtest requires genuine historical universes/total returns. Optional Tushare may require points or paid permission. No autonomous background scheduling or automatic trades.
 

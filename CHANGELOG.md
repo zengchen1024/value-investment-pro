@@ -21,3 +21,9 @@
 # 2.1.0 — Reliability rebuild
 
 - Rebuilt standalone Skill from actual V2.0 run outputs (original V2.0 source tree unavailable). Three-state policy, explicit units and date constraints, 10-year unified forecast and minority/terminal/financial audit rules.
+
+# 4.0.0.dev0 — P0-03 database lifecycle baseline
+
+- Added versioned SQLite schema lifecycle (`src/vip/schema.py`, `src/vip/database.py`): classifies blank/legacy v0/current v1/unknown/future schemas, initializes new databases to v1, keeps legacy v0 readable/writable, refuses unknown/future schemas, and provides transactional ordered migrations with rollback and automatic verified pre-migration backups.
+- Added human-operator `vip db status|check|backup|migrate [--dry-run]|restore` commands (not exposed through MCP). Backup uses the SQLite online backup API and a manifest with schema/package version, timestamp, size, SHA-256, integrity result and table counts; restore validates and only writes to a new path.
+- Updated `.gitignore`, added repeatable offline test entry `scripts/run_tests.py` and simple CI workflow (Python 3.10/3.14 offline + optional PDF job); documented migration/backup/restore in `docs/v4/DB-MIGRATION.md` and ADR-007.

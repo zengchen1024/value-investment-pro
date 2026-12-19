@@ -81,6 +81,12 @@ class EntryParityTests(unittest.TestCase):
         self.assertEqual(out['decision']['action'], 'DEFER')
         self.assertEqual(out['version'], '2.1.0')
 
+    def test_repeatable_offline_test_entry(self):
+        self.assertTrue((ROOT / 'scripts' / 'run_tests.py').is_file())
+        r = _run([str(ROOT / 'scripts' / 'run_tests.py'), '--help'], ROOT, subprocess_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('offline', r.stdout)
+
     def test_legacy_wrappers_exist(self):
         for name in ('vip.py', 'run.py', 'build_case.py', 'mcp_server.py', 'demo_v3.py', 'legacy_run.py'):
             self.assertTrue((ROOT / 'scripts' / name).is_file(), name)

@@ -12,6 +12,7 @@ description: Conduct code-first, evidence-led long-term value investment researc
 - Freeze `as_of`, actual report period, market, currency, model/version, user holding status and exact weight if known. Date-filter published data and disclose the vintage/revision limitation. Year-end or explicit <=31-day year-end approximation only; exclude base-year FCFF. If exact valuation date unsupported, do not present an approximate model as exact.
 - Do not let the analysis agent create or approve its own external review, risk policy or evidence certification. `case.primary_sources_reviewed`, `case.audit.reviewed`, `case.risk_policy`, and `case.alternatives[].verified` cannot authorize V3 gates. Do not call legacy V2 runner or standalone decision functions to bypass V3.
 - Without a separately registered human review, source and economic gates stay UNKNOWN and the expected output is DEFER plus conditional business analysis. Treat that as the normal operating mode, not a tool failure; never relax gates or retry with self-written approvals to obtain an action.
+- Database lifecycle commands (`vip db status/check/backup/migrate/restore`) are human-operator operations and are not exposed through MCP. Do not run `vip db migrate` or `vip db restore` (or otherwise modify/overwrite research databases) as the analysis agent without explicit user authorization; inspecting schema status with the user's consent is read-only.
 
 ## Execute in order
 1. **Preflight.**

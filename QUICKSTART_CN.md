@@ -29,6 +29,23 @@ python -m unittest discover -s tests -v
 
 MCP 与 CLI 使用同一配置解析和同一套核心代码（`src/vip/v3/tools.py` 的 29 个工具）。MCP 默认读取 `VIP_DB`/`VIP_CONFIG` 等环境变量，也可通过 `vip-mcp --db/--config/--log-level` 或 `python -m vip.mcp_server` 显式传入。
 
+## 数据库生命周期管理（`vip db`）
+数据库管理命令面向人类使用者，**不通过 MCP 暴露**；研究 Agent 不得自行执行迁移、恢复等破坏性操作。Schema 版本使用 `PRAGMA user_version`：当前版本 1，已知旧库为 0（旧库可继续读写，仅在明确执行 `vip db migrate` 时升级）；空白库初始化为 1；未知 schema 或高于当前软件支持的库会被拒绝且不修改。
+
+```bash
+vip --db PATH db status
+vip --db PATH db check
+vip --db PATH db backup --out NEW_BACKUP_FILE
+vip --db PATH db migrate --dry-run
+vip --db PATH db migrate [--backup-out NEW_BACKUP_FILE]
+vip db restore BACKUP_FILE --out NEW_DATABASE_FILE
+```
+
+`status`/`check`/`migrate --dry-run` 只读不修改数据库；备份使用 SQLite 在线备份 API 并生成含 schema 版本、软件包版本、时间、大小、SHA-256、完整性结果和表行数的 manifest；`migrate` 在任何真实修改前自动创建并验证备份，迁移在单个事务中执行，失败完整回滚，可重复运行；`restore` 校验 manifest、哈希、完整性与版本兼容性，只写入新路径，拒绝覆盖已有文件。详情见 `docs/v4/DB-MIGRATION.md` 与 README。
+
+## 测试入口与 CI
+离线确定性测试：`python scripts/run_tests.py`（不访问实时网络；`pypdf` 未安装时 PDF 测试明确 skipped，安装后执行）。联网自检单独运行 `vip doctor --online`，不纳入离线测试或 CI。声明支持 Python 3.10+，本地 P0-03 环境只有 Python 3.14.4，3.10 未在本地执行并已记录；`.github/workflows/ci.yml` 提供 3.10/3.14 离线测试矩阵及独立 PDF 可选任务（当前离线环境未实际运行该工作流）。
+
 ## 配置 MCP（推荐，非强制）
 macOS/Linux（已安装软件包后）：
 
