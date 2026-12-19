@@ -77,6 +77,22 @@ Examples freeze 2026-12-18 as the information cutoff for comparison with V2.0; c
 
 Use `vip tools` for complete tool input schemas. `vip run /path/to/case.json --db /path/to/research.sqlite3` invokes the V3 pipeline; `--alternative-run-id ID` may be repeated (the legacy `python scripts/run.py` wrapper accepts the same options). Do not call `legacy_run.py` for decisions. See `skills/value-investing-pro/references/v3-case-and-review.md` and `skills/value-investing-pro/references/v3-data-pipeline.md` for exact schema, audit and data collection behavior. Examples contain synthetic numbers; never import them into a real investment database.
 
+Case scaffold building (`vip build-case`): in standard research mode it uses the resolved database path (`--db` > `VIP_DB` > config `db_path` > default) to bind archived evidence and price, for example `vip build-case SPEC.json --out CASE.json --config research-config.json`. Use `--offline` for a pure offline build that opens no database and ignores database configuration. The legacy wrapper `python scripts/build_case.py` preserves its original behavior: without `--db` it builds offline and does not silently start using `VIP_DB`/config/default databases; with `--db` it binds the given archive.
+
+### Version semantics
+
+Different identifiers are kept distinct and are not forced to match:
+
+| Identifier | Current value | Meaning |
+|---|---|---|
+| Package version (`vip.__version__`, `PACKAGE_VERSION`, `pyproject.toml`) | `4.0.0.dev0` | Installed software version; reported by `vip doctor` as `package_version` and by MCP `serverInfo.version`. |
+| API version (`vip.API_VERSION`) | `3.0.0` | Stable research result / tool response contract version; retained as `version` in run results, doctor and error payloads for backward compatibility with saved V3 runs. |
+| Model version (`vip.MODEL_VERSION`) | `2.1.0` | Retained V2.1 unified four-scenario forecast/valuation model contract (not changed by packaging/database work). |
+| MCP protocol version | negotiated per handshake, supported `2024-11-05` … `2025-11-25` | JSON-RPC MCP protocol level negotiated in `initialize`; independent of package version. |
+| Database schema version (`PRAGMA user_version`) | P0-03 introduces `CURRENT_SCHEMA_VERSION = 1`; legacy databases are unversioned (`0`) | SQLite schema lifecycle version; managed by the P0-03 migration framework and `vip db` commands. |
+
+The previously hardcoded MCP `serverInfo.version` of `3.0.0` was an inherited implementation version, not a protocol contract (the protocol version is negotiated separately); it now reports the package version. `vip doctor` exposes `version` (API), `package_version` and `model_version`.
+
 The offline demo (`vip demo`) is synthetic and must return DEFER. `tests/ONLINE-CHECK.json` records both the original sandbox DNS failures and historical local-network checks; endpoints can change, so repeat `vip doctor --online` locally before trusting any provider. Passing offline tests does not prove live endpoint availability. A network failure must remain a failure, not synthetic success.
 
 ## 5. Development

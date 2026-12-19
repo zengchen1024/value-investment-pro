@@ -1,4 +1,4 @@
-import unittest, tempfile, sys, copy, json, subprocess
+import unittest, tempfile, sys, copy, json, subprocess, hashlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _support import ROOT, subprocess_env
@@ -98,6 +98,91 @@ class BuildCaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'number required'): build(s, self.db)
         s = spec(); s['scenario_rationales']['bear'] = '   '
         with self.assertRaisesRegex(ValueError, 'non-empty string'): build(s, self.db)
+
+    def _spec_with_price(self):
+        s = spec(); s['model']['price'] = 30; return s
+
+    def _cli(self, args, env=None):
+        return subprocess.run([sys.executable, '-m', 'vip', *args], cwd=str(ROOT), text=True,
+                              capture_output=True, env=env or subprocess_env())
+
+    def test_build_case_cli_uses_resolved_config_database(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = Path(d); sp = t / 'spec.json'; out = t / 'case.json'
+            sp.write_text(json.dumps(self._spec_with_price()), encoding='utf-8')
+            cfg = t / 'config.json'; cfg.write_text(json.dumps({'db_path': str(self.db.path)}), encoding='utf-8')
+            env = subprocess_env(); env.pop('VIP_DB', None); env.pop('VIP_CONFIG', None)
+
+            r = self._cli(['build-case', str(sp), '--out', str(out), '--config', str(cfg)], env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            summary = json.loads(r.stdout)
+            self.assertIsNotNone(summary['bundle'])
+            self.assertEqual(summary['bundle']['price'], 30)
+            case = json.loads(out.read_text(encoding='utf-8'))
+            self.assertEqual(case['scenarios']['base']['price'], 30)
+            self.assertTrue(case['baseline_provenance']['revenue']['evidence_ids'])
+
+            out2 = t / 'case2.json'
+            r = self._cli(['build-case', str(sp), '--out', str(out2)], env | {'VIP_CONFIG': str(cfg)})
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIsNotNone(json.loads(r.stdout)['bundle'])
+
+    def test_build_case_cli_config_precedence(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = Path(d); sp = t / 'spec.json'; sp.write_text(json.dumps(self._spec_with_price()), encoding='utf-8')
+            empty_other = t / 'other.sqlite'
+            cfg = t / 'config.json'; cfg.write_text(json.dumps({'db_path': str(empty_other)}), encoding='utf-8')
+            env = subprocess_env(VIP_CONFIG=str(cfg), VIP_DB=str(self.db.path))
+            out = t / 'case.json'
+            r = self._cli(['build-case', str(sp), '--out', str(out)], env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(json.loads(r.stdout)['bundle']['price'], 30)  # env VIP_DB overrides config file
+            self.assertFalse(empty_other.exists())
+
+            out2 = t / 'case2.json'
+            r = self._cli(['build-case', str(sp), '--out', str(out2), '--db', str(empty_other)], env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            summary = json.loads(r.stdout)
+            self.assertIsNotNone(summary['bundle'])
+            self.assertIsNone(summary['bundle']['price'])  # explicit --db overrides env/config
+            self.assertTrue(empty_other.exists())
+
+    def test_build_case_cli_offline_ignores_database_config(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = Path(d); sp = t / 'spec.json'; sp.write_text(json.dumps(self._spec_with_price()), encoding='utf-8')
+            cfg = t / 'config.json'; cfg.write_text(json.dumps({'db_path': str(self.db.path)}), encoding='utf-8')
+            missing = t / 'must-not-exist.sqlite'
+            before = hashlib.sha256(self.db.path.read_bytes()).hexdigest()
+            out = t / 'case.json'
+            env = subprocess_env(VIP_DB=str(missing))
+            r = self._cli(['build-case', str(sp), '--out', str(out), '--offline', '--config', str(cfg)], env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            summary = json.loads(r.stdout)
+            self.assertIsNone(summary['bundle'])
+            self.assertTrue(out.is_file())
+            self.assertEqual(hashlib.sha256(self.db.path.read_bytes()).hexdigest(), before)
+            self.assertFalse(missing.exists())
+
+            out2 = t / 'case2.json'
+            r = self._cli(['--db', str(self.db.path), 'build-case', str(sp), '--out', str(out2), '--offline'], env)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn('--offline cannot be combined with --db', r.stdout)
+            self.assertFalse(out2.exists())
+
+    def test_legacy_wrapper_build_case_preserves_offline_default(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = Path(d); sp = t / 'spec.json'; sp.write_text(json.dumps(self._spec_with_price()), encoding='utf-8')
+            cfg = t / 'config.json'; cfg.write_text(json.dumps({'db_path': str(self.db.path)}), encoding='utf-8')
+            env = subprocess_env(VIP_CONFIG=str(cfg), VIP_DB=str(self.db.path))
+            out = t / 'legacy.json'
+            r = subprocess.run([sys.executable, str(ROOT / 'scripts/build_case.py'), str(sp), '--out', str(out)], text=True, capture_output=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIsNone(json.loads(r.stdout)['bundle'])  # old no --db behavior stays offline
+
+            out2 = t / 'legacy-db.json'
+            r = subprocess.run([sys.executable, str(ROOT / 'scripts/build_case.py'), str(sp), '--out', str(out2), '--db', str(self.db.path)], text=True, capture_output=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(json.loads(r.stdout)['bundle']['price'], 30)
 
     def test_cli_roundtrip(self):
         sp = Path(self.t.name) / 'spec.json'; out = Path(self.t.name) / 'case.json'

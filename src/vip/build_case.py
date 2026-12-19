@@ -1,6 +1,9 @@
 """Build a validated V3 case scaffold from compact scenario assumptions.
 
-Usage: python scripts/build_case.py SPEC.json --out CASE.json [--db DB]
+Usage (legacy/offline-capable module): python -m vip.build_case SPEC.json --out CASE.json [--db DB | --offline]
+The unified `vip build-case` command uses the resolved config database by default
+unless --offline is passed; this module's main keeps the legacy behavior (no --db
+means offline, no config database is read).
 
 The builder never invents economics: every base value, driver and rationale
 must come from the spec. It only expands linear start/end driver ranges into
@@ -192,11 +195,14 @@ def build_from_files(spec_path, out_path, db_path=None):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='Build a V3 case scaffold from compact assumptions; never invents economics.')
-    p.add_argument('spec'); p.add_argument('--out', required=True); p.add_argument('--db')
+    p = argparse.ArgumentParser(description='Build a V3 case scaffold from compact assumptions; never invents economics. '
+                                             'Legacy behavior: no --db means offline build.')
+    p.add_argument('spec'); p.add_argument('--out', required=True)
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--db'); g.add_argument('--offline', action='store_true')
     a = p.parse_args(argv)
     try:
-        out = build_from_files(a.spec, a.out, a.db)
+        out = build_from_files(a.spec, a.out, None if a.offline else a.db)
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
     except Exception as e:

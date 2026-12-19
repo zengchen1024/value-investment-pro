@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import API_VERSION, __version__
+from . import API_VERSION, MODEL_VERSION, PACKAGE_VERSION
 from .config import resolve_tushare_token
 from .logging_setup import get_logger
 from .v3.providers import symbol_ok
@@ -48,7 +48,8 @@ def run_doctor(online=False, today=None):
     """Return (payload, exit_code). Exit 0 all required pass; 1 required failure."""
     payload = {
         'version': API_VERSION,
-        'package_version': __version__,
+        'package_version': PACKAGE_VERSION,
+        'model_version': MODEL_VERSION,
         'python': sys.version,
         'pypdf_available': bool(importlib.util.find_spec('pypdf')),
         'tools': len(TOOLS),

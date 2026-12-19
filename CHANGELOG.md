@@ -4,6 +4,11 @@
 - Added unified configuration resolution (CLI > environment > local config file > default) with `VIP_DB`/default path compatibility, stderr-only logging and temporary-database doctor checks with per-provider status and non-zero exit on required-source failure.
 - Moved the published Skill to `skills/value-investing-pro/` (methodology and references only); added root `CLAUDE.md` pointing to V4 rules; updated install/use/development docs. No financial model, valuation or decision logic changed.
 
+# 4.0.0.dev0 — P0-02 follow-up fix
+
+- `vip build-case` now passes the fully resolved configuration database path (CLI > environment > config file > default) and supports explicit `--offline`; legacy `scripts/build_case.py` keeps its no-`--db` offline behavior.
+- Clarified version semantics: package `4.0.0.dev0`, API `3.0.0`, model `2.1.0`, negotiated MCP protocol versions, and SQLite schema version. MCP `serverInfo.version` now reports the package version.
+
 # 3.0.0 — Code-first data and evidence upgrade
 
 - Preserve available V2.1 core source and regression fixtures; route production run.py to V3 and isolate legacy V2 runner for tests.

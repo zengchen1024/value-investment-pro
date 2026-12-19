@@ -56,7 +56,7 @@ vip call get_snapshot examples/snapshot_catl.json
 vip call calculate_financial_metrics examples/snapshot_catl.json
 ```
 
-以上示例冻结 2026-12-18，便于与 V2.0 对照，不代表当前行情。第一条收集三张报表的映射字段、近期不复权行情、公告索引；第二条自动下载符合标题条件的近期定期报告；第三条按日期从原始响应重解析；第四条自动计算季度、TTM、FCF、利润率及报表勾稽。查看每一步错误、缺失和分页状态。默认不采集整个市场的数据。完整工具 schema 用 `vip tools` 查看；运行研究用 `vip run CASE.json --db PATH`。
+以上示例冻结 2026-12-18，便于与 V2.0 对照，不代表当前行情。第一条收集三张报表的映射字段、近期不复权行情、公告索引；第二条自动下载符合标题条件的近期定期报告；第三条按日期从原始响应重解析；第四条自动计算季度、TTM、FCF、利润率及报表勾稽。查看每一步错误、缺失和分页状态。默认不采集整个市场的数据。完整工具 schema 用 `vip tools` 查看；运行研究用 `vip run CASE.json --db PATH`。构建 Case 用 `vip build-case SPEC.json --out CASE.json [--db DB | --offline]`：标准研究模式使用统一配置解析出的数据库绑定证据，`--offline` 为不打开任何数据库的纯离线构建；旧 `scripts/build_case.py` 保持“不传 `--db` 即离线”的原有语义。软件包版本（4.0.0.dev0）、API 版本（3.0.0）、财务模型版本（2.1.0）、MCP 协议版本和数据库 Schema 版本（P0-03 起当前版本为 1，已知旧库为未版本化的 0）彼此独立，详见 README。
 
 ## 给 Claude Code 的首次指令
 

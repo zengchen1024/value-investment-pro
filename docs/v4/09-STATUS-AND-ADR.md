@@ -3,11 +3,11 @@
 ## 当前状态
 - 计划版本：V4.0 工程设计基线。
 - 目标仓库：value-investment-pro / dev。
-- 当前 HEAD：`dev` 分支 P0-02 完成提交（P0-02 起始 HEAD `a25d281`；具体哈希以 `git log -1` 为准）。
-- 当前任务：P0-02（独立可安装软件包、统一入口、配置与日志基础）已完成开发，等待独立审查；阶段报告 `docs/v4/status/P0-02.md`。
-- 已有实现：V3.0.0 核心业务模块已迁入可安装包 `src/vip/`（提供 `vip` 与 `vip-mcp`）；`scripts/` 保留为兼容包装；Skill 已独立到 `skills/value-investing-pro/`；配置优先级、stderr 日志、doctor 临时库/退出码基线已完成。实际盘点见 `docs/v4/BASELINE-ACTUAL.md`，P0-01 已通过独立审查。
-- 当前阻塞：P0-02 无阻塞。真实数据源方面 `eastmoney_price` 在本轮实测仍失败（留给 P1-01）；Tushare 无 token 未验证；`10-BASELINE.md` 所述 V2.1 历史 ZIP 不在当前仓库；默认路径既有 SQLite 文件未触碰，去留待负责人决定。
-- 用户待批准：P0-03 及后续阶段启动、默认路径历史冒烟 SQLite 文件的保留/清理、重大方法论/数据破坏/风险政策变更。
+- 当前 HEAD：`dev` 分支 P0-02 补修提交（P0-02 的起始 HEAD 为 `a25d281`；补修起始 HEAD 为 `5b98139`；具体哈希以 `git log -1` 为准）。
+- 当前任务：P0-02 已通过独立审查并完成补修（`docs/v4/status/P0-02-fix.md`），P0-03（数据库版本管理、备份恢复、迁移机制及工程测试规范）待执行。
+- 已有实现：V3.0.0 核心业务模块已迁入可安装包 `src/vip/`（提供 `vip` 与 `vip-mcp`）；`scripts/` 保留为兼容包装；Skill 已独立到 `skills/value-investing-pro/`；配置优先级、stderr 日志、doctor 临时库/退出码基线已完成；`vip build-case` 配置传递与 `--offline` 语义已补修；版本语义（包 4.0.0.dev0 / API 3.0.0 / 模型 2.1.0 / MCP 协议会话协商）已明确。实际盘点见 `docs/v4/BASELINE-ACTUAL.md`，P0-01 已通过独立审查。
+- 当前阻塞：P0-02 补修无阻塞。真实数据源方面 `eastmoney_price` 在本轮实测仍失败（留给 P1-01）；Tushare 无 token 未验证；`10-BASELINE.md` 所述 V2.1 历史 ZIP 不在当前仓库；默认路径既有 SQLite 文件未触碰，去留待负责人决定。
+- 用户待批准：P0-03 及后续阶段、默认路径历史冒烟 SQLite 文件的保留/清理、重大方法论/数据破坏/风险政策变更。
 
 ## 初始设计决策（建议随文档提交确认）
 | ADR | 决策 | 理由/代价 |
@@ -47,3 +47,5 @@ P0-01 额外附当前模块映射、现有修复证据、旧测试兼容情况�
 
 - 2026-12-19：P0-01（当前工程基线盘点）已通过 ChatGPT 独立审查（判定通过）。独立测试在安装 `pypdf` 后 114 项全部通过；审查发现 `tests/test_skill_contract.py` 的 `test_frontmatter` 依赖仓库根目录名称，要求在软件包与 Skill 分离时修正为检查实际发布的 Skill 目录，而不是删除测试（已在 P0-02 修正）。基线报告：`docs/v4/status/P0-01.md`、`docs/v4/BASELINE-ACTUAL.md`。
 - 2026-12-20：P0-02（独立可安装软件包、统一入口、配置管理和日志基础）完成开发，等待独立审查。交付：`pyproject.toml`、`src/vip/`（`vip` / `vip-mcp` 入口、旧 `scripts/` 兼容包装）、统一配置优先级、stderr 日志、doctor 隔离临时库与非零退出码、独立 Skill 目录 `skills/value-investing-pro/`、根 `CLAUDE.md`、测试更新与新增、安装/使用/开发文档更新。未修改财务模型、估值/决策规则，未迁移真实用户数据库，未 push。阶段报告：`docs/v4/status/P0-02.md`。
+
+- 2026-12-20：P0-02 已通过 ChatGPT 独立审查（137 项测试全部通过无跳过、wheel 构建安装、目录外运行、29 工具、四情景 DCF/IRR/买入上限一致、doctor/demo 不污染正式数据目录）。审查发现 `vip build-case` 未传递完整配置解析后的数据库路径；已补修：标准研究模式使用统一配置路径、新增 `--offline` 纯离线模式、旧 `scripts/build_case.py` 保持无 `--db` 即离线的旧语义，并明确包/API/模型/MCP 协议/Schema 版本语义（MCP `serverInfo.version` 由硬编码 3.0.0 改为包版本并记录解释）。补修报告：`docs/v4/status/P0-02-fix.md`；测试日志：`docs/v4/status/P0-02-fix-test-log.txt`；P0-02 关闭。

@@ -1,4 +1,4 @@
-"""Compatibility wrapper for case scaffold building; same logic as `vip build-case`.
+"""Compatibility wrapper for case scaffold building; preserves legacy build_case.py behavior (no --db means offline build).
 
 Dispatches to the installed ``vip`` package with ``python -m`` so the
 repository's ``scripts/vip.py`` filename cannot shadow the ``vip`` package.
@@ -17,4 +17,4 @@ def _dispatch(module, args):
 
 
 if __name__ == '__main__':
-    raise SystemExit(_dispatch('vip.cli', ['build-case', *sys.argv[1:]]))
+    raise SystemExit(_dispatch('vip.build_case', sys.argv[1:]))

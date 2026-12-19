@@ -5,6 +5,7 @@ from .providers import symbol_ok
 from .data import snapshot,metrics
 from .primary import verify_claim
 from .independent import reconstruct
+from .. import API_VERSION
 from ..engine import forecast,check_actual,close,decide
 from ..analytics import sensitivity,portfolio_stress
 
@@ -111,6 +112,6 @@ def evaluate(store,case,alternative_run_ids=(),save=True):
         old=store.load_run(rid);cc=compute(store,old['case']);x=cc['comparison'];need(x['name'] not in seen,'duplicate or self alternative');seen.add(x['name']);x['basis']={'run_id':rid,'recomputed':True};candidates.append(x)
     gates['opportunity']=opportunities(c['comparison'],candidates)
     # Only separate user-controlled review policy is accepted; ignore LLM case booleans.
-    policy=rv.get('risk_policy',{}) if rv else {};decision=decide({'held':case['held'],'checks':gates,'risk_policy':policy});out={'version':'3.0.0','case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'warnings':['Not a trade; scenario values are conditional.','Source numerical matches do not prove semantic validity; independent local review required.','Year-end convention only; vendor snapshots are not certified point-in-time history.']}
+    policy=rv.get('risk_policy',{}) if rv else {};decision=decide({'held':case['held'],'checks':gates,'risk_policy':policy});out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'warnings':['Not a trade; scenario values are conditional.','Source numerical matches do not prove semantic validity; independent local review required.','Year-end convention only; vendor snapshots are not certified point-in-time history.']}
     if save:out['run_id']=store.save_run(b['symbol'],b['cutoff'],case,out)
     return out

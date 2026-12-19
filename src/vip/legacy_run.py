@@ -6,6 +6,7 @@ from .engine import forecast, decide, check_actual, require, close, risk
 from .validate import reconcile, opportunities
 from .audit import audit_model
 from .analytics import sensitivity, portfolio_stress
+from . import MODEL_VERSION
 
 def run(case):
     as_of=case['as_of']; actual=case['actual']; check_actual(actual)
@@ -52,7 +53,7 @@ def run(case):
     target={'name':'target','currency':'CNY','as_of':as_of,'horizon':10,'base_irr':b['investor_irr'],'stress_loss':max(0,min(1,1-results['stress']['valuation']['per_share']/price)),'verified':checks['audit']['status']=='PASS','basis':'shared forecast; stress intrinsic value loss proxy'}
     checks['opportunity']=opportunities(target,case.get('alternatives',[]))
     decision=decide({'held':case['held'],'checks':checks,'risk_policy':case['risk_policy']})
-    return {'version':'2.1.0','input_sha256':hashlib.sha256(json.dumps(case,sort_keys=True,ensure_ascii=False).encode()).hexdigest(),'scenarios':results,'arithmetic_audit':arithmetic,'sensitivity':sensitivity(base,b,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'gates':checks,'decision':decision,'warnings':['Year-end convention; approximation is not exact-date valuation.','Source and qualitative verification require independent review.','Stress intrinsic-value loss is not a maximum market drawdown.','No automatic trading.']}
+    return {'version':MODEL_VERSION,'input_sha256':hashlib.sha256(json.dumps(case,sort_keys=True,ensure_ascii=False).encode()).hexdigest(),'scenarios':results,'arithmetic_audit':arithmetic,'sensitivity':sensitivity(base,b,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'gates':checks,'decision':decision,'warnings':['Year-end convention; approximation is not exact-date valuation.','Source and qualitative verification require independent review.','Stress intrinsic-value loss is not a maximum market drawdown.','No automatic trading.']}
 
 def main(argv=None):
     args=sys.argv[1:] if argv is None else list(argv)

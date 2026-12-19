@@ -67,6 +67,7 @@ def build_parser():
     q.add_argument('spec'); q.add_argument('--out', required=True)
     q.add_argument('--db', dest='build_db', default=None); q.add_argument('--config', dest='build_config', default=None)
     q.add_argument('--log-level', dest='build_log_level', default=None)
+    q.add_argument('--offline', action='store_true', help='build without opening any research database (ignores db config)')
     sub.add_parser('demo', help='run the offline synthetic end-to-end demo')
     return p
 
@@ -117,8 +118,12 @@ def main(argv=None):
     if args.command == 'build-case':
         from .build_case import build_from_files
         try:
-            build_db = args.build_db if args.build_db is not None else args.db
-            out = build_from_files(args.spec, args.out, build_db)
+            if args.offline and (args.build_db is not None or args.db is not None):
+                raise ValueError('--offline cannot be combined with --db')
+            # Standard research mode uses the fully resolved configuration path
+            # (CLI > VIP_DB/config/log-level rules already applied by resolve_config).
+            db_path = None if args.offline else cfg.db_path
+            out = build_from_files(args.spec, args.out, db_path)
             print(json.dumps(out, ensure_ascii=False, indent=2))
             return 0
         except Exception as exc:
