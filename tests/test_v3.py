@@ -101,6 +101,12 @@ class V3(unittest.TestCase):
         with self.assertRaises(ValueError):self.db.load_run(r['run_id'])
     def test_mcp_bad_args(self):
         with self.assertRaises(ValueError):invoke(self.db,'run_portfolio_stress',{'weight':True,'declines':[.5]})
+    def test_tool_arg_defaults_and_errors(self):
+        with self.assertRaisesRegex(ValueError,'missing=\['+chr(39)+'declines'+chr(39)+'\]'):invoke(self.db,'run_portfolio_stress',{'weight':.4})
+        with self.assertRaisesRegex(ValueError,'unexpected=\['+chr(39)+'extra'+chr(39)+'\]'):invoke(self.db,'run_portfolio_stress',{'weight':.4,'declines':[.5],'extra':1})
+        with self.assertRaisesRegex(ValueError,'arguments.weight: expected number'):invoke(self.db,'run_portfolio_stress',{'weight':'0.4','declines':[.5]})
+        r=invoke(self.db,'run_wealth_scenario',{'initial':100,'years':2,'annual_return':.1});self.assertAlmostEqual(r['ending_wealth'],121)
+        r=invoke(self.db,'run_research',{'case':case()});self.assertEqual(r['decision']['action'],'DEFER');self.assertIn('run_id',r)
     def test_mcp_malformed_params(self):
         req=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':'oops'},{'jsonrpc':'2.0','id':2,'method':'initialize','params':{'protocolVersion':'2025-11-25'}},{'jsonrpc':'2.0','method':'notifications/initialized'},{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':[1,2]}},{'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':.4,'declines':[.7]}}}]
         p=subprocess.run([sys.executable,str(ROOT/'scripts/mcp_server.py')],input='\n'.join(json.dumps(x) for x in req)+'\n',text=True,capture_output=True,env={**os.environ,'VIP_DB':str(Path(self.t.name)/'mcp-bad.sqlite')},timeout=10)

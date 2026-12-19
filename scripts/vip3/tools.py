@@ -1,12 +1,12 @@
 """One tool registry powers CLI and MCP; no arbitrary URLs, paths, shell or order tools."""
-import json,os
+import copy,json,os
 from .store import Store,need
 from . import providers,data,pipeline,backtest,primary
 from analytics import reverse_dcf,multibagger,portfolio_stress,wealth
 from engine import forecast
 from .independent import reconstruct
 
-def obj(**properties):return {'type':'object','properties':properties,'required':list(properties),'additionalProperties':False}
+def obj(**properties):return {'type':'object','properties':properties,'required':[k for k,v in properties.items() if 'default' not in v],'additionalProperties':False}
 S={'type':'string'};N={'type':'number'};I={'type':'integer'};O={'type':'object'};L={'type':'array','items':S}
 TOOLS={}
 def tool(name,desc,schema):
@@ -14,11 +14,11 @@ def tool(name,desc,schema):
     return dec
 @tool('get_company_profile','Fetch current SH/SZ A-share profile from CNINFO; archive response.',obj(symbol=S))
 def t_profile(db,symbol):return providers.profile(db,symbol)
-@tool('get_financial_statements','Fetch mapped income, balance or cashflow report data from Eastmoney. Third-party; not primary proof.',obj(symbol=S,kind={'type':'string','enum':['income','balance','cashflow']},start=S,cutoff=S))
+@tool('get_financial_statements','Fetch mapped income, balance or cashflow report data from Eastmoney. Third-party; not primary proof.',obj(symbol=S,kind={'type':'string','enum':['income','balance','cashflow']},start={'type':'string','default':'2010-01-01'},cutoff=S))
 def t_fin(db,symbol,kind,start,cutoff):return providers.financials(db,symbol,kind,cutoff,start)
 @tool('get_stock_price','Fetch and archive unadjusted daily closing prices for specified dates.',obj(symbol=S,start=S,end=S))
 def t_price(db,symbol,start,end):return providers.prices(db,symbol,start,end)
-@tool('get_announcements','Search CNINFO filing index for a company and dates; bounded pages.',obj(symbol=S,start=S,end=S,max_pages=I))
+@tool('get_announcements','Search CNINFO filing index for a company and dates; bounded pages.',obj(symbol=S,start=S,end=S,max_pages={'type':'integer','default':5}))
 def t_filings(db,symbol,start,end,max_pages):return providers.filings(db,symbol,start,end,max_pages)
 @tool('download_filing','Download indexed official PDF and archive its bytes and hash.',obj(filing_id=S))
 def t_download(db,filing_id):return providers.download_filing(db,filing_id)
@@ -36,7 +36,7 @@ def t_evidence(db,case):return pipeline.materialize(db,case)
 @tool('run_financial_model','Run unified ten-year forecast and independent arithmetic reconstruction. Diagnostic, no decision.',obj(model=O))
 def t_model(db,model):
     r=forecast(model);return {'model':r,'independent_audit':reconstruct(model,r),'warning':'Conditional on assumptions, not source verified.'}
-@tool('run_research','Run full four-scenario research with independently reconstructed results, source and review gates, save run. Alternatives must be stored run IDs.',obj(case=O,alternative_run_ids=L))
+@tool('run_research','Run full four-scenario research with independently reconstructed results, source and review gates, save run. Alternatives must be stored run IDs.',obj(case=O,alternative_run_ids={'type':'array','items':S,'default':[]}))
 def t_run(db,case,alternative_run_ids):return pipeline.evaluate(db,case,alternative_run_ids)
 @tool('get_research_run','Retrieve stored case and result by content hash.',obj(run_id=S))
 def t_get(db,run_id):return db.load_run(run_id)
@@ -44,7 +44,7 @@ def t_get(db,run_id):return db.load_run(run_id)
 def t_compare(db,run_ids):
     from validate import opportunities
     need(3<=len(run_ids)<=31 and len(set(run_ids))==len(run_ids),'require target and >=2 distinct run IDs');xs=[pipeline.compute(db,db.load_run(i)['case'])['comparison'] for i in run_ids];need(len({x['name'] for x in xs})==len(xs),'duplicate company');return {'comparables':xs,'comparison':opportunities(xs[0],xs[1:])}
-@tool('screen_stocks','Accounting pre-screen supplied symbol universe from local archive; never a buy list.',obj(symbols=L,cutoff=S,min_margin=N,min_fcf=N))
+@tool('screen_stocks','Accounting pre-screen supplied symbol universe from local archive; never a buy list.',obj(symbols=L,cutoff=S,min_margin={'type':'number','default':0.08},min_fcf={'type':'number','default':0}))
 def t_screen(db,symbols,cutoff,min_margin,min_fcf):return data.screen(db,symbols,cutoff,min_margin,min_fcf)
 @tool('run_backtest','Walk-forward equal-weight simulation on explicitly supplied dated universe and total returns; not certified alpha.',obj(spec=O))
 def t_backtest(db,spec):return backtest.simulate(spec)
@@ -54,22 +54,28 @@ def t_reverse(db,**a):return reverse_dcf(**a)
 def t_multi(db,**a):return multibagger(**a)
 @tool('run_portfolio_stress','Compute direct portfolio loss from single-stock weight and hypothetical drawdowns.',obj(weight=N,declines={'type':'array','items':N}))
 def t_stress(db,**a):return portfolio_stress(**a)
-@tool('run_wealth_scenario','Hypothetical compound wealth path, with end-year contributions.',obj(initial=N,years=I,annual_return=N,contribution=N))
+@tool('run_wealth_scenario','Hypothetical compound wealth path, with end-year contributions.',obj(initial=N,years=I,annual_return=N,contribution={'type':'number','default':0}))
 def t_wealth(db,**a):return wealth(**a)
 
-def validate_arg(v,s):
-    t=s['type'];valid={'object':isinstance(v,dict),'array':isinstance(v,list),'string':isinstance(v,str),'number':type(v) in (int,float),'integer':type(v) is int}[t];need(valid,'invalid argument type: '+t)
-    if 'enum' in s:need(v in s['enum'],'invalid enumeration')
+def validate_arg(v,s,path='arguments'):
+    t=s['type'];valid={'object':isinstance(v,dict),'array':isinstance(v,list),'string':isinstance(v,str),'number':type(v) in (int,float),'integer':type(v) is int}[t];need(valid,f'{path}: expected {t}')
+    if 'enum' in s:need(v in s['enum'],f'{path}: must be one of {s["enum"]}')
     if t=='array':
-        need(len(v)<=5000,'array too long')
-        for x in v:validate_arg(x,s['items'])
+        need(len(v)<=5000,f'{path}: array too long')
+        return [validate_arg(x,s['items'],f'{path}[{i}]') for i,x in enumerate(v)]
     if t=='object' and 'properties' in s:
-        need(set(v)==set(s['required']),'missing or unexpected tool arguments')
-        for k,x in v.items():validate_arg(x,s['properties'][k])
+        props=s['properties'];required=s.get('required',list(props));missing=[k for k in required if k not in v];extra=[k for k in v if k not in props]
+        need(not missing and not extra,f'{path}: missing={missing} unexpected={extra}')
+        out={}
+        for k in props:
+            if k in v:out[k]=validate_arg(v[k],props[k],f'{path}.{k}')
+            elif 'default' in props[k]:out[k]=copy.deepcopy(props[k]['default'])
+        return out
+    return v
 def invoke(db,name,args):
-    need(name in TOOLS,'unknown tool');schema,fn=TOOLS[name];validate_arg(args,schema['inputSchema']);return fn(db,**args)
+    need(name in TOOLS,'unknown tool');schema,fn=TOOLS[name];args=validate_arg(args,schema['inputSchema']);return fn(db,**args)
 
-@tool('collect_company','Collect all three mapped statements, recent unadjusted prices and official filing index. Partial failures are reported, not hidden.',obj(symbol=S,start=S,cutoff=S,filing_pages=I))
+@tool('collect_company','Collect all three mapped statements, recent unadjusted prices and official filing index. Partial failures are reported, not hidden.',obj(symbol=S,start=S,cutoff=S,filing_pages={'type':'integer','default':5}))
 def t_collect(db,symbol,start,cutoff,filing_pages):
     from datetime import date,timedelta
     from .store import day
@@ -98,7 +104,7 @@ def t_find(db,raw_id,metric,raw_unit):
         for row in primary.row_candidates(p['text'],metric,raw_unit):out.append({'page':p['page'],**row})
     return {'raw_id':raw_id,'candidates':out[:100],'total_candidates':len(out),'warning':'Candidate matches only; inspect reporting period, column and scope.'}
 
-@tool('download_recent_reports','Download bounded full periodic reports from already archived official filing index, newest first. Excludes summaries and English editions.',obj(symbol=S,cutoff=S,max_count=I))
+@tool('download_recent_reports','Download bounded full periodic reports from already archived official filing index, newest first. Excludes summaries and English editions.',obj(symbol=S,cutoff=S,max_count={'type':'integer','default':10}))
 def t_reports(db,symbol,cutoff,max_count):
     import re
     from .store import day
