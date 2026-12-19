@@ -1,0 +1,111 @@
+import unittest, tempfile, sys, copy, json, subprocess
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / 'scripts'))
+from vip3.store import Store
+from vip3 import providers, pipeline
+from build_case import build, DRIVERS
+
+S = '300750.SZ'; P = '2025-12-31'; C = '2026-12-18'
+
+
+def fixture(store):
+    fields = {
+        'income': dict(TOTAL_OPERATE_INCOME=423700000000, OPERATE_COST=300000000000, PARENT_NETPROFIT=72200000000, BASIC_EPS=16.14),
+        'balance': dict(TOTAL_ASSETS=1000000000000, TOTAL_LIABILITIES=600000000000, TOTAL_EQUITY=400000000000),
+        'cashflow': dict(NETCASH_OPERATE=133220000000, CONSTRUCT_LONG_ASSET=42340000000),
+    }
+    from vip3.store import canonical
+    for kind, f in fields.items():
+        body = canonical({'result': {'data': [dict(SECUCODE=S, REPORT_DATE=P, NOTICE_DATE='2026-03-10', **f)], 'pages': 1}})
+        providers.ingest(store, S, kind, 'https://datacenter-web.eastmoney.com/api/data/v1/get', body, 'fixture')
+    price = canonical({'data': {'code': S[:6], 'klines': [f'{C},30,30,31,29,100,1000']}})
+    providers.ingest(store, S, 'price', 'https://push2his.eastmoney.com/api/qt/stock/kline/get', price, 'fixture')
+
+
+def driver(over=None):
+    d = dict(volume_growth=.05, price_growth=.01, ebit_margin=.15, tax_rate=.2, da=4, capex=5, nwc_ratio=-.1,
+             interest_rate=.03, investment_income=.2, minority_profit=.5, minority_dividend=.2, payout=.4,
+             buyback=.5, buyback_price=30, debt_change=0)
+    d.update(over or {}); return d
+
+
+def spec():
+    prov = {k: {'kind': 'estimate', 'rationale': 'synthetic test assumption', 'metrics': ['revenue']}
+            for k in ('revenue', 'nwc', 'cash', 'debt', 'shares', 'ppe', 'equity', 'minority_equity', 'investments',
+                      'bridge.cash', 'bridge.restricted_cash', 'bridge.operating_cash', 'bridge.investments',
+                      'bridge.debt', 'bridge.minority_value', 'bridge.other_claims')}
+    prov['price'] = {'kind': 'actual', 'rationale': 'archived close', 'use_price': True}
+    return {
+        'symbol': S, 'as_of': C, 'actual_period': P, 'held': True, 'valuation_date_basis': 'year_end_approximation',
+        'model': {
+            'base_year': 2026, 'valuation_date': '2026-12-31', 'wacc': .09, 'exit_pe': 12, 'required_return': .15,
+            'margin': .25, 'minimum_cash': 8, 'terminal': {'growth': .02, 'incremental_roic': .15},
+            'base': dict(revenue=100, nwc=-10, cash=40, debt=20, shares=2, ppe=40, equity=60, minority_equity=5, investments=10),
+            'bridge': dict(restricted_cash=2, operating_cash=8, minority_value=5, other_claims=0),
+            'provenance': prov,
+        },
+        'scenario_rationales': {k: f'synthetic {k} rationale' for k in ('bear', 'base', 'bull', 'stress')},
+        'scenarios': {
+            'bear': {'flat': driver(dict(volume_growth=.01, ebit_margin=.12))},
+            'base': {'flat': driver()},
+            'bull': {'start': driver(), 'end': driver(dict(volume_growth=.08, ebit_margin=.18))},
+            'stress': {'start': driver(dict(volume_growth=-.05, ebit_margin=.08)), 'end': driver(dict(volume_growth=-.10, ebit_margin=.05))},
+        },
+    }
+
+
+class BuildCaseTests(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory(); self.db = Store(Path(self.t.name) / 'db.sqlite'); fixture(self.db)
+    def tearDown(self):
+        self.db.close(); self.t.cleanup()
+
+    def test_build_and_evaluate(self):
+        case, info = build(spec(), self.db)
+        self.assertEqual(info['forecast_check'], {k: 'PASS' for k in ('bear', 'base', 'bull', 'stress')})
+        self.assertEqual(case['scenarios']['base']['price'], 30)
+        self.assertEqual(len(case['scenarios']['base']['years']), 10)
+        self.assertEqual([y['year'] for y in case['scenarios']['base']['years']], list(range(2027, 2037)))
+        r = pipeline.evaluate(self.db, case)
+        self.assertEqual(r['missing_baseline_provenance'], [])
+        self.assertEqual(r['decision']['action'], 'DEFER')
+        self.assertTrue(all(v['status'] == 'PASS' for v in r['independent_audit'].values()))
+
+    def test_interpolation_and_flat(self):
+        case, _ = build(spec(), self.db)
+        bear = case['scenarios']['bear']['years']
+        self.assertEqual(bear[0]['volume_growth'], .01); self.assertEqual(bear[-1]['volume_growth'], .01)
+        bull = case['scenarios']['bull']['years']
+        self.assertAlmostEqual(bull[0]['volume_growth'], .05); self.assertAlmostEqual(bull[-1]['volume_growth'], .08)
+        self.assertAlmostEqual(bull[1]['volume_growth'], .05 + (.08 - .05) / 9)
+        self.assertEqual(set(bull[0]), {'year', *DRIVERS})
+
+    def test_unresolved_provenance_stays_blocked(self):
+        s = spec(); del s['model']['provenance']['revenue']
+        case, info = build(s, self.db)
+        self.assertEqual(case['baseline_provenance']['revenue']['evidence_ids'], [])
+        self.assertIn('provenance unresolved: revenue', info['warnings'])
+        r = pipeline.evaluate(self.db, case)
+        self.assertIn('revenue', r['missing_baseline_provenance'])
+
+    def test_price_mismatch_and_validation_errors(self):
+        s = spec(); s['model']['price'] = 99
+        with self.assertRaisesRegex(ValueError, 'does not match archived price'): build(s, self.db)
+        s = spec(); s['scenarios']['base']['flat']['volume_growths'] = .1
+        with self.assertRaisesRegex(ValueError, 'missing=.*unexpected='): build(s, self.db)
+        s = spec(); s['scenarios']['base']['flat']['volume_growth'] = 'fast'
+        with self.assertRaisesRegex(ValueError, 'number required'): build(s, self.db)
+        s = spec(); s['scenario_rationales']['bear'] = '   '
+        with self.assertRaisesRegex(ValueError, 'non-empty string'): build(s, self.db)
+
+    def test_cli_roundtrip(self):
+        sp = Path(self.t.name) / 'spec.json'; out = Path(self.t.name) / 'case.json'
+        sp.write_text(json.dumps(spec()), encoding='utf-8')
+        p = subprocess.run([sys.executable, str(ROOT / 'scripts/build_case.py'), str(sp), '--out', str(out), '--db', str(self.db.path)], text=True, capture_output=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)['status'], 'WRITTEN')
+        self.assertTrue(json.loads(out.read_text(encoding='utf-8'))['scenarios']['base']['years'])
+
+
+if __name__ == '__main__':
+    unittest.main()
