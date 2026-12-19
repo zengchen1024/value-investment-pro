@@ -16,7 +16,7 @@ python scripts/demo_v3.py
 python scripts/vip.py doctor --online
 ```
 
-The demo is synthetic and must return DEFER. `tests/RESULTS.txt` records the actual local tests; `tests/ONLINE-CHECK.json` records the actual provider smoke-check failures (sandbox DNS). Locally repeat `doctor --online` before trusting any provider. Passing offline tests does not prove live endpoint availability. A network failure must remain a failure, not synthetic success.
+The demo is synthetic and must return DEFER. `tests/RESULTS.txt` records the actual local tests; `tests/ONLINE-CHECK.json` records both the original sandbox DNS failures and a 2026-12-19 local-network check where `doctor --online` passed and CATL statements, a report PDF and a primary numeric match were fetched successfully. Endpoints can change, so repeat `doctor --online` locally before trusting any provider. Passing offline tests does not prove live endpoint availability. A network failure must remain a failure, not synthetic success.
 
 ## 2. Local MCP (optional but recommended)
 
@@ -65,6 +65,6 @@ Use `python scripts/vip.py tools` for complete tool input schemas. `python scrip
 
 ## 5. Scope and limitations
 
-This is a usable local **V3.0 engineering baseline**, not a certified live investment platform. Development DNS blocked CNINFO and Eastmoney smoke checks; endpoint/schema assumptions and optional authenticated Tushare must be verified locally. No H-share, US-share or Beijing-exchange data adapter, no full-market database download, AkShare/BaoStock/Lixinger adapter, automatic OCR/table semantic extraction, authenticated historical vintage/delisting dataset or real strategy backtest is bundled. Screening covers the supplied/archived universe only; backtest requires genuine historical universes/total returns. Optional Tushare may require points or paid permission. No autonomous background scheduling or automatic trades.
+This is a usable local **V3.0 engineering baseline**, not a certified live investment platform. CNINFO and Eastmoney smoke checks passed on 2026-12-19 from a local network (see `tests/ONLINE-CHECK.json`), but endpoints and schemas can change and optional authenticated Tushare remains unverified, so recheck locally. No H-share, US-share or Beijing-exchange data adapter, no full-market database download, AkShare/BaoStock/Lixinger adapter, automatic OCR/table semantic extraction, authenticated historical vintage/delisting dataset or real strategy backtest is bundled. Screening covers the supplied/archived universe only; backtest requires genuine historical universes/total returns. Optional Tushare may require points or paid permission. No autonomous background scheduling or automatic trades.
 
 Source hashes and reparse establish byte/field consistency, not that a provider is truthful or a PDF column was selected correctly. Human review is a separate local attestation, not cryptographic proof of identity. Model inputs/forecasts and economic judgments still need independent evidence. The simplified non-financial enterprise model supports year-end and explicit <=31-day approximation, not arbitrary exact-date discounting or bankruptcy/bank/insurance accounting. Software tests are not financial validation or investment return evidence. Nothing here is personalized financial advice; no return is guaranteed.

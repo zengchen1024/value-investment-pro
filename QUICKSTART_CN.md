@@ -12,7 +12,7 @@ python scripts/demo_v3.py
 python scripts/vip.py doctor --online
 ```
 
-本地开发验收 98 项全部通过，合成演示返回 DEFER。联网自检在开发环境因 DNS 失败，必须在自己的电脑复测。`pypdf` 只负责文本型 PDF 的提取，不包含扫描件 OCR。默认免费路径无须理杏仁或其他付费 API。
+离线验收 98 项通过（需安装 `pypdf`），合成演示返回 DEFER。联网自检最初在开发沙箱因 DNS 失败，2026-12-19 在可联网环境复测通过（三条免费路由及宁德时代报表/PDF/原始行匹配，详见 `tests/ONLINE-CHECK.json`）；接口可能变化，仍须在自己的电脑运行 `doctor --online` 复测。`pypdf` 只负责文本型 PDF 的提取，不包含扫描件 OCR。默认免费路径无须理杏仁或其他付费 API。
 
 ## 配置 MCP（推荐，非强制）
 Windows PowerShell：

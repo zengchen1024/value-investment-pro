@@ -1,7 +1,7 @@
 # V3 data acquisition, ETL and tool contracts
 
 ## Runtime and provenance
-Python 3.10+ standard library for SQLite, transport, math, CLI and minimal local MCP. Install `pypdf` (`python -m pip install -r requirements-pdf.txt`) for text PDF extraction. No OCR included. Always check live provider behavior locally; upstream schema, authentication, rate limits and availability can change. Development network DNS prevented live success. Follow provider terms, respect limits and stop on access denial; no bypass.
+Python 3.10+ standard library for SQLite, transport, math, CLI and minimal local MCP. Install `pypdf` (`python -m pip install -r requirements-pdf.txt`) for text PDF extraction. No OCR included. Always check live provider behavior locally; upstream schema, authentication, rate limits and availability can change. The original development sandbox had no DNS, but a 2026-12-19 local-network smoke check passed (see tests/ONLINE-CHECK.json); recheck locally because endpoints change. Follow provider terms, respect limits and stop on access denial; no bypass.
 
 Set `VIP_DB` to a persistent absolute path, preferably one per research workspace, or pass `--db PATH` **before** the CLI subcommand. MCP uses environment `VIP_DB`, default `~/.value-investing-pro/research.sqlite3`. Do not store tokens in case JSON, tool args, database or report. Optional `TUSHARE_TOKEN` is read from the environment and sent only over HTTPS to the Tushare endpoint. Provider errors are sanitized. Keep data local and share research archives only intentionally.
 

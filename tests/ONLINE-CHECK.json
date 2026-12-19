@@ -17,5 +17,53 @@
       "status": "FAIL",
       "error": "<urlopen error [Errno -3] Temporary failure in name resolution>"
     }
+  },
+  "network_check_2026-12-19": {
+    "python": "3.14.4",
+    "environment": "local machine with working DNS",
+    "pypdf_version": "5.1.0",
+    "doctor_online": {
+      "cninfo": "PASS",
+      "eastmoney_price": "PASS",
+      "eastmoney_income": "PASS"
+    },
+    "workflow": {
+      "collect_company": {
+        "status": "PARTIAL",
+        "note": "three statements and recent prices fetched; filing_index reached the 10-page cap (300 filings)",
+        "snapshot_facts": 480,
+        "snapshot_periods": 40,
+        "conflicts": 0
+      },
+      "download_recent_reports": {
+        "title": "2026年三季度报告",
+        "published": "2026-10-21",
+        "bytes": 588939
+      },
+      "suggest_primary_claims": {
+        "matched_metrics": [
+          "revenue",
+          "cost",
+          "ocf",
+          "assets",
+          "liabilities",
+          "equity",
+          "eps"
+        ],
+        "missing": [
+          "capex",
+          "shares",
+          "net_income_parent",
+          "eps_basis_shares"
+        ],
+        "note": "wrapped rows and footnote share counts remain UNKNOWN by design"
+      },
+      "verify_primary_claim": {
+        "metric": "assets",
+        "status": "NUMERIC_MATCH",
+        "semantic_status": "UNKNOWN"
+      }
+    },
+    "note": "Point-in-time smoke check only; endpoints and schemas can change and must be retested locally with doctor --online."
   }
 }
