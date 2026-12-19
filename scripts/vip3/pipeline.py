@@ -56,23 +56,49 @@ def get_review(store,case,bundle):
     need(sha(r['body'])==r['digest'],'review hash mismatch');j=__import__('json').loads(r['body']);return j if j['bundle_sha256']==bundle['digest'] else None
 
 def compute(store,case):
-    b=materialize(store,case);models=case['scenarios'];need(set(models)=={'bear','base','bull','stress'},'four scenarios required');base=models['base'];cutoff=b['cutoff'];need(str(base['base_year'])==cutoff[:4],'base year mismatch');basis=case['valuation_date_basis'];need(basis in ('year_end_actual','year_end_approximation'),'unsupported valuation convention');gap=(date.fromisoformat(base['valuation_date'])-date.fromisoformat(cutoff)).days;need((basis=='year_end_actual' and gap==0) or (basis=='year_end_approximation' and 0<=gap<=31),'unsupported valuation date');
+    bundle=materialize(store,case);models=case['scenarios'];need(set(models)=={'bear','base','bull','stress'},'four scenarios required');base_model=models['base'];cutoff=bundle['cutoff']
+    need(str(base_model['base_year'])==cutoff[:4],'base year mismatch')
+    basis=case['valuation_date_basis'];need(basis in ('year_end_actual','year_end_approximation'),'unsupported valuation convention')
+    gap=(date.fromisoformat(base_model['valuation_date'])-date.fromisoformat(cutoff)).days
+    need((basis=='year_end_actual' and gap==0) or (basis=='year_end_approximation' and 0<=gap<=31),'unsupported valuation date')
     if basis=='year_end_actual':
-        need(b['actual_period']==cutoff,'year-end actual period mismatch')
-        for k in ('revenue','shares','equity'):
-            if k in b['actual']:need(close(b['actual'][k],base['base'][k],.0005),'actual/model mismatch: '+k)
-    if b['price'] is not None:need(close(base['price'],b['price']['value'],.0005),'model price not bound to data')
-    provenance=case['baseline_provenance'];known=set(b['source_ids']);missing_provenance=[]
-    for k in (*base['base'],*('bridge.'+x for x in base['bridge']),'price'):
-        p=provenance.get(k,{})
-        if p.get('kind') not in ('actual','estimate','judgment') or not p.get('rationale') or not p.get('evidence_ids') or not set(p['evidence_ids'])<=known:missing_provenance.append(k)
-    for name,m in models.items():
+        need(bundle['actual_period']==cutoff,'year-end actual period mismatch')
+        for key in ('revenue','shares','equity'):
+            if key in bundle['actual']:need(close(bundle['actual'][key],base_model['base'][key],.0005),'actual/model mismatch: '+key)
+    if bundle['price'] is not None:need(close(base_model['price'],bundle['price']['value'],.0005),'model price not bound to data')
+
+    known_ids=set(bundle['source_ids']);provenance=case['baseline_provenance'];missing_provenance=[]
+    for key in (*base_model['base'],*('bridge.'+x for x in base_model['bridge']),'price'):
+        entry=provenance.get(key,{})
+        if (entry.get('kind') not in ('actual','estimate','judgment') or not entry.get('rationale')
+                or not entry.get('evidence_ids') or not set(entry['evidence_ids'])<=known_ids):
+            missing_provenance.append(key)
+    for name,model in models.items():
         need(bool(case['scenario_rationales'][name]),'missing scenario rationale')
-        for k in ('base','bridge','base_year','valuation_date','price','unit','share_unit','required_return','margin','minimum_cash'):
-            need(m[k]==base[k],'scenario starting point differs: '+k)
-    results={k:forecast(m) for k,m in models.items()};audit={k:reconstruct(models[k],v) for k,v in results.items()};v=results['base'];need(results['bear']['valuation']['per_share']<=v['valuation']['per_share']<=results['bull']['valuation']['per_share'] and results['stress']['valuation']['per_share']<=v['valuation']['per_share'],'scenario ordering invalid');review=get_review(store,case,b);source_ready=not b['missing'] and not b['errors'] and set(b['proofs'])==set(ACTUAL) and b['price'] is not None and b['price']['origin']=='network';
-    evidence_status=review['source_status'] if review and source_ready else 'UNKNOWN';audit_status=review['economic_status'] if review and not missing_provenance and not b['errors'] and not b['missing'] else 'UNKNOWN';price=base['price'];comparison={'name':b['symbol'],'currency':'CNY','as_of':cutoff,'horizon':10,'base_irr':v['investor_irr'],'stress_loss':max(0,min(1,1-results['stress']['valuation']['per_share']/price)),'verified':evidence_status==audit_status=='PASS','basis':'recomputed common forecast; stress intrinsic-value loss proxy'}
-    return {'bundle':b,'review_present':review is not None,'missing_baseline_provenance':missing_provenance,'source_status':evidence_status,'economic_status':audit_status,'results':results,'independent_audit':audit,'comparison':comparison,'review':review}
+        for key in ('base','bridge','base_year','valuation_date','price','unit','share_unit','required_return','margin','minimum_cash'):
+            need(model[key]==base_model[key],'scenario starting point differs: '+key)
+
+    results={name:forecast(model) for name,model in models.items()}
+    audit={name:reconstruct(models[name],result) for name,result in results.items()}
+    base_result=results['base'];base_per_share=base_result['valuation']['per_share']
+    need(results['bear']['valuation']['per_share']<=base_per_share<=results['bull']['valuation']['per_share']
+         and results['stress']['valuation']['per_share']<=base_per_share,'scenario ordering invalid')
+
+    review=get_review(store,case,bundle)
+    source_ready=(not bundle['missing'] and not bundle['errors'] and set(bundle['proofs'])==set(ACTUAL)
+                  and bundle['price'] is not None and bundle['price']['origin']=='network')
+    evidence_status=review['source_status'] if review and source_ready else 'UNKNOWN'
+    audit_status=(review['economic_status']
+                  if review and not missing_provenance and not bundle['errors'] and not bundle['missing'] else 'UNKNOWN')
+    price=base_model['price']
+    comparison={'name':bundle['symbol'],'currency':'CNY','as_of':cutoff,'horizon':10,'base_irr':base_result['investor_irr'],
+                'stress_loss':max(0,min(1,1-results['stress']['valuation']['per_share']/price)),
+                'verified':evidence_status=='PASS' and audit_status=='PASS',
+                'basis':'recomputed common forecast; stress intrinsic-value loss proxy'}
+    return {'bundle':bundle,'review_present':review is not None,'missing_baseline_provenance':missing_provenance,
+            'source_status':evidence_status,'economic_status':audit_status,'results':results,
+            'independent_audit':audit,'comparison':comparison,'review':review}
+
 
 def evaluate(store,case,alternative_run_ids=(),save=True):
     from validate import opportunities
