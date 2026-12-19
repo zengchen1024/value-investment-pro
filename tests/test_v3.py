@@ -101,6 +101,16 @@ class V3(unittest.TestCase):
         with self.assertRaises(ValueError):self.db.load_run(r['run_id'])
     def test_mcp_bad_args(self):
         with self.assertRaises(ValueError):invoke(self.db,'run_portfolio_stress',{'weight':True,'declines':[.5]})
+    def test_mcp_malformed_params(self):
+        req=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':'oops'},{'jsonrpc':'2.0','id':2,'method':'initialize','params':{'protocolVersion':'2025-11-25'}},{'jsonrpc':'2.0','method':'notifications/initialized'},{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':[1,2]}},{'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':.4,'declines':[.7]}}}]
+        p=subprocess.run([sys.executable,str(ROOT/'scripts/mcp_server.py')],input='\n'.join(json.dumps(x) for x in req)+'\n',text=True,capture_output=True,env={**os.environ,'VIP_DB':str(Path(self.t.name)/'mcp-bad.sqlite')},timeout=10)
+        self.assertEqual(p.returncode,0,p.stderr)
+        r=[json.loads(l) for l in p.stdout.splitlines()]
+        self.assertEqual(len(r),4)
+        self.assertEqual(r[0]['error']['code'],-32602)
+        self.assertEqual(r[1]['result']['protocolVersion'],'2025-11-25')
+        self.assertEqual(r[2]['error']['code'],-32602)
+        self.assertAlmostEqual(json.loads(r[3]['result']['content'][0]['text'])[0]['direct_portfolio_loss'],.28)
     def test_mcp_stdio(self):
         req=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-11-25','capabilities':{},'clientInfo':{'name':'test','version':'1'}}},{'jsonrpc':'2.0','method':'notifications/initialized'},{'jsonrpc':'2.0','id':2,'method':'tools/list'},{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':.4,'declines':[.7]}}},{'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':True,'declines':[.7]}}}];p=subprocess.run([sys.executable,str(ROOT/'scripts/mcp_server.py')],input='\n'.join(json.dumps(x) for x in req)+'\n',text=True,capture_output=True,env={**os.environ,'VIP_DB':str(Path(self.t.name)/'mcp.sqlite')},timeout=10,check=True);r=[json.loads(l) for l in p.stdout.splitlines()];self.assertEqual(len(r[1]['result']['tools']),len(TOOLS));self.assertAlmostEqual(json.loads(r[2]['result']['content'][0]['text'])[0]['direct_portfolio_loss'],.28);self.assertTrue(r[3]['result']['isError'])
 
