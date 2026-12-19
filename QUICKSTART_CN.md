@@ -1,7 +1,7 @@
 # V3.0 中文快速开始
 
 ## 安装与验证
-解压 `skill.zip`，得到完整的 `value-investing-pro` 文件夹。先将旧版移出 Skill 搜索目录备份，再将新版复制到 Windows `%USERPROFILE%\.claude\skills\` 或 macOS/Linux `~/.claude/skills/`。WorkBuddy 通过其实际版本支持的本地 Skill 导入方式安装。安装不等于联网验证。
+准备完整的 `value-investing-pro` 文件夹（本仓库或发布包）。先将旧版移出 Skill 搜索目录备份，再将新版文件夹复制到 Windows `%USERPROFILE%\.claude\skills\` 或 macOS/Linux `~/.claude/skills/`。WorkBuddy 通过其实际版本支持的本地 Skill 导入方式安装。安装不等于联网验证。
 
 进入 Skill 文件夹，在终端执行（Python 3.10+）：
 
@@ -48,7 +48,7 @@ python scripts/vip.py call calculate_financial_metrics examples/snapshot_catl.js
 
 ## 给 Claude Code 的首次指令
 
-使用 `/value-investing-pro`，确认 V3.0.0，保持 GLM-5.4 与旧测试条件一致。以 2026-12-18 为信息截止日，分析宁德时代 300750.SZ，成本 213 元，仓位 30%—50%，期限 1—3 年以上，十年复利目标，风险预算未知。先实际执行本地测试和数据工具；优先使用 MCP/CLI 数据管道，不得手工填入本可由程序取得的历史事实。保留原始数据、SQLite、证据匹配、预测输入、四种情景结果、独立重建审计及真实日志。商业研究和预测假设由模型负责；不得自行批准来源审核、经济审核或用户风险政策。机会成本必须重算其他独立研究案例。证据或风险不足时输出 DEFER，不得改动 Skill 以绕过门槛。导出完整研究目录和数据库以供复核。
+使用 `/value-investing-pro`，确认 V3.0.0。以 2026-12-18 为信息截止日，分析宁德时代 300750.SZ，成本 213 元，仓位 30%—50%，期限 1—3 年以上，十年复利目标，风险预算未知。先实际执行本地测试和数据工具；优先使用 MCP/CLI 数据管道，不得手工填入本可由程序取得的历史事实。保留原始数据、SQLite、证据匹配、预测输入、四种情景结果、独立重建审计及真实日志。商业研究和预测假设由模型负责；不得自行批准来源审核、经济审核或用户风险政策。机会成本必须重算其他独立研究案例。证据或风险不足时输出 DEFER，不得改动 Skill 以绕过门槛。导出完整研究目录和数据库以供复核。
 
 ## 必须理解的新纪律
 - PDF 数字匹配不等于知道正确列、期间及合并口径；只有真正的独立审核才能记录语义确认。`examples/review_template.json` 是默认 UNKNOWN 的人工审核模板，不允许分析 Agent 自己生成通过记录。审核记录是本地声明，不是身份签名。

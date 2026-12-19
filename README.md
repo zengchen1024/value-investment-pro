@@ -6,7 +6,7 @@ V3.0 is an in-place extension of the available V2.1 source tree, preserving its 
 
 ## 1. Install
 
-Unzip `skill.zip` into the directory `value-investing-pro`. Install the full folder into `~/.claude/skills/` (Windows `%USERPROFILE%\.claude\skills\`) or project `.claude/skills/`. Move older same-name Skills outside search directories. For WorkBuddy, import the complete folder using its installed version's supported local Skill mechanism. The platform integrations have not been tested in the development environment.
+Keep the complete folder named `value-investing-pro` (from this repository or a release archive). Install the full folder into `~/.claude/skills/` (Windows `%USERPROFILE%\.claude\skills\`) or project `.claude/skills/`. Move older same-name Skills outside search directories. For WorkBuddy, import the complete folder using its installed version's supported local Skill mechanism. The platform integrations have not been tested in the development environment.
 
 Python 3.10+; core uses standard library. PDF extraction requires optional `pypdf`: from the Skill folder run `python -m pip install -r requirements-pdf.txt`. No mandatory paid API, no Tushare token needed for free providers. Network access and site permissions required. Never use a proxy or other workaround to bypass access restrictions.
 
@@ -62,6 +62,7 @@ Use `python scripts/vip.py tools` for complete tool input schemas. `python scrip
 - Retained V2.1 unified annual forecast with 4 scenario flow, FCFF, investor returns, valuation, liquidity, equity bridge, terminal reinvestment and three-state risk; new independent Decimal statement rebuild from assumptions.
 - Candidate run archive and actual recomputation for opportunity comparison; current universe, local accounting screen, historical valuation percentile (optional data), research-only walk-forward simulator and archive-derived simple score.
 - Local MCP/CLI with 29 registered tools, subprocess handshake/list/call test, offline demo, tests and live smoke check log. All financial decisions are review actions, never automated orders.
+- Legacy V2.1 normalization notes remain in `references/evidence-and-schema.md` for regression context only; they do not authorize V3 gates.
 
 ## 5. Scope and limitations
 
