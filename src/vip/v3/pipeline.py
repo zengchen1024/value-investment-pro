@@ -5,8 +5,8 @@ from .providers import symbol_ok
 from .data import snapshot,metrics
 from .primary import verify_claim
 from .independent import reconstruct
-from engine import forecast,check_actual,close,decide
-from analytics import sensitivity,portfolio_stress
+from ..engine import forecast,check_actual,close,decide
+from ..analytics import sensitivity,portfolio_stress
 
 ACTUAL=('revenue','cost','ocf','capex','assets','liabilities','equity','shares','net_income_parent','eps_basis_shares','eps')
 
@@ -101,7 +101,7 @@ def compute(store,case):
 
 
 def evaluate(store,case,alternative_run_ids=(),save=True):
-    from validate import opportunities
+    from ..validate import opportunities
     c=compute(store,case);b=c['bundle'];base=case['scenarios']['base'];v=c['results']['base'];rv=c['review'];gates={k:{'status':'UNKNOWN','basis':None} for k in ('quality','fatal_risk_absent')}
     if rv:
         for k in gates:gates[k]={'status':rv['judgments'][k]['status'],'basis':{'rationale':rv['judgments'][k].get('rationale'),'evidence_ids':rv['judgments'][k].get('evidence_ids')}}

@@ -1,9 +1,10 @@
 import unittest, tempfile, sys, copy, json, subprocess
 from pathlib import Path
-ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / 'scripts'))
-from vip3.store import Store
-from vip3 import providers, pipeline
-from build_case import build, DRIVERS
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _support import ROOT, subprocess_env
+from vip.v3.store import Store
+from vip.v3 import providers, pipeline
+from vip.build_case import build, DRIVERS
 
 S = '300750.SZ'; P = '2025-12-31'; C = '2026-12-18'
 
@@ -14,7 +15,7 @@ def fixture(store):
         'balance': dict(TOTAL_ASSETS=1000000000000, TOTAL_LIABILITIES=600000000000, TOTAL_EQUITY=400000000000),
         'cashflow': dict(NETCASH_OPERATE=133220000000, CONSTRUCT_LONG_ASSET=42340000000),
     }
-    from vip3.store import canonical
+    from vip.v3.store import canonical
     for kind, f in fields.items():
         body = canonical({'result': {'data': [dict(SECUCODE=S, REPORT_DATE=P, NOTICE_DATE='2026-03-10', **f)], 'pages': 1}})
         providers.ingest(store, S, kind, 'https://datacenter-web.eastmoney.com/api/data/v1/get', body, 'fixture')
@@ -101,10 +102,22 @@ class BuildCaseTests(unittest.TestCase):
     def test_cli_roundtrip(self):
         sp = Path(self.t.name) / 'spec.json'; out = Path(self.t.name) / 'case.json'
         sp.write_text(json.dumps(spec()), encoding='utf-8')
-        p = subprocess.run([sys.executable, str(ROOT / 'scripts/build_case.py'), str(sp), '--out', str(out), '--db', str(self.db.path)], text=True, capture_output=True)
+        p = subprocess.run([sys.executable, str(ROOT / 'scripts/build_case.py'), str(sp), '--out', str(out), '--db', str(self.db.path)], text=True, capture_output=True, env=subprocess_env())
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(json.loads(p.stdout)['status'], 'WRITTEN')
         self.assertTrue(json.loads(out.read_text(encoding='utf-8'))['scenarios']['base']['years'])
+    def test_new_cli_build_case_matches_legacy_wrapper(self):
+        sp = Path(self.t.name) / 'spec2.json'; out_new = Path(self.t.name) / 'new.json'; out_old = Path(self.t.name) / 'old.json'
+        sp.write_text(json.dumps(spec()), encoding='utf-8')
+        env = subprocess_env()
+        new = subprocess.run([sys.executable, '-m', 'vip', 'build-case', str(sp), '--out', str(out_new), '--db', str(self.db.path)], text=True, capture_output=True, env=env)
+        old = subprocess.run([sys.executable, str(ROOT / 'scripts/build_case.py'), str(sp), '--out', str(out_old), '--db', str(self.db.path)], text=True, capture_output=True, env=env)
+        self.assertEqual(new.returncode, 0, new.stdout + new.stderr)
+        self.assertEqual(old.returncode, 0, old.stdout + old.stderr)
+        self.assertEqual(json.loads(out_new.read_text(encoding='utf-8')), json.loads(out_old.read_text(encoding='utf-8')))
+        new_summary = {k: v for k, v in json.loads(new.stdout).items() if k != 'out'}
+        old_summary = {k: v for k, v in json.loads(old.stdout).items() if k != 'out'}
+        self.assertEqual(new_summary, old_summary)
 
 
 if __name__ == '__main__':

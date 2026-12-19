@@ -1,0 +1,42 @@
+{
+  "synthetic_case": "examples/v3_case.json",
+  "old_head": "a25d281",
+  "pre_migration_run_sha256": "b28ff1b6209fd00bccfce8c47406ce0c383b23e605921407884a66ce61b0db18",
+  "post_migration_run_sha256": "b28ff1b6209fd00bccfce8c47406ce0c383b23e605921407884a66ce61b0db18",
+  "run_output_identical": true,
+  "demo_output_except_run_id_identical": true,
+  "note": "demo run_id varies across fresh temporary-database runs because raw retrieval timestamps enter the bundle digest (existing behavior; verified the pre-migration worktree demo run_id also differs). All economic fields and gates are identical.",
+  "scenario_results": {
+    "bear": {
+      "per_share": 72.79448408436429,
+      "investor_irr": 0.1448750909140678,
+      "buy_ceiling": 28.932849133143783
+    },
+    "base": {
+      "per_share": 116.09785345595128,
+      "investor_irr": 0.2222499975100708,
+      "buy_ceiling": 49.21588672962173
+    },
+    "bull": {
+      "per_share": 172.35664259996213,
+      "investor_irr": 0.28970972134666007,
+      "buy_ceiling": 76.13883013188672
+    },
+    "stress": {
+      "per_share": 44.086298136934786,
+      "investor_irr": 0.05548279337879769,
+      "buy_ceiling": 14.728568603943913
+    }
+  },
+  "gates": {
+    "quality": "UNKNOWN",
+    "fatal_risk_absent": "UNKNOWN",
+    "evidence": "UNKNOWN",
+    "audit": "UNKNOWN",
+    "return": "PASS",
+    "margin": "PASS",
+    "opportunity": "UNKNOWN"
+  },
+  "decision": "DEFER",
+  "run_id_after": "8b39c7292341de68d5b6ef679045b201efb2b3556857e12b85ebc4c46ec5c0f9"
+}

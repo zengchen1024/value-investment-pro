@@ -1,5 +1,5 @@
 """Evidence-to-model reconciliation, quarter/TTM calculations and comparable opportunities."""
-from engine import require, number, close, normalize, evidence
+from .engine import require, number, close, normalize, evidence
 
 def reconcile(records, facts, as_of):
     evidence(records,as_of); by_id={r['id']:r for r in records}

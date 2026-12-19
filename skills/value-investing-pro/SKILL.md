@@ -15,9 +15,9 @@ description: Conduct code-first, evidence-led long-term value investment researc
 
 ## Execute in order
 1. **Preflight.**
-   - Use the complete installed folder. Run `python -m unittest discover -s tests -v`; record actual output. Run `python scripts/vip.py doctor --online` when starting a new network environment; record provider failures. Identify actual runtime/model/service version or mark unknown.
+   - Use the installed `vip` package and this Skill directory. Run `vip doctor`; when starting a new network environment run `vip doctor --online` (temporary database; non-zero exit if a required provider fails) and record provider failures. Identify actual runtime/model/service version or mark unknown. In the source repository, `python -m unittest discover -s tests -v` runs the automated tests.
    - Read [v3-data-pipeline.md](references/v3-data-pipeline.md) for setup and tool contracts. Use MCP if available; otherwise call the same Python registry via CLI.
-   - Set one external `VIP_DB` or pass `--db`; preserve the database between calls and keep it outside Skill code.
+   - Set one external research database: precedence is explicit CLI `--db` > `VIP_DB` environment > local config file `~/.value-investing-pro/config.json` (`db_path`) > default `~/.value-investing-pro/research.sqlite3`. Preserve the database between calls and keep it outside Skill code.
 2. **Collect.**
    - Call `collect_company(symbol,start,cutoff,filing_pages)` for three statement mappings, recent raw prices and CNINFO index; check every step and page cap. Call `download_recent_reports` and specific `download_filing` for original reports/announcements.
    - Fetch optional Tushare only when user has provided a local environment token and relevant permissions.
@@ -28,7 +28,7 @@ description: Conduct code-first, evidence-led long-term value investment researc
    - Distinguish current facts from assumptions. Identify falsification triggers, no-holding test, market-implied expectations and material gaps. Do not substitute broad sector narratives for evidence.
 4. **Model.** Read [model-contract.md](references/model-contract.md) and [v3-case-and-review.md](references/v3-case-and-review.md).
    - Use `prepare_evidence` to populate actual values and source IDs from archived bytes. Do not invent missing facts; proposed assumptions are clearly estimates.
-   - Expand a compact assumption spec into a validated case scaffold with `python scripts/build_case.py SPEC.json --out CASE.json --db DB`; it generates the ten-year driver rows and checks each scenario, but every base value, driver and rationale must come from you, and unresolved provenance remains blocked.
+   - Expand a compact assumption spec into a validated case scaffold with `vip build-case SPEC.json --out CASE.json --db DB`; it generates the ten-year driver rows and checks each scenario, but every base value, driver and rationale must come from you, and unresolved provenance remains blocked.
    - Construct a shared opening balance and four ten-year scenarios bear/base/bull/stress, using volume/price/mix, margins, capex, working capital, interest, minority profit and distribution. Derive FCFF, EPS, dividends, buybacks, liquidity, enterprise/equity value and investor IRR together. Document rationale and archive IDs for every baseline field.
    - Use `run_financial_model` to check single cases, `run_research` for full pipeline; code independently reconstructs annual statements with Decimal and backward discounting. Do not call V2 legacy output a V3 valuation.
    - Use reverse DCF, multibagger, ROIC and stress tools only with explicit inputs. Terminal growth must have feasible reinvestment; distinguish discount-rate inversion from shareholder IRR.
@@ -39,7 +39,7 @@ description: Conduct code-first, evidence-led long-term value investment researc
    - Screening uses available archived facts for a supplied universe. Backtest only with explicit historical universe, dated facts, total returns, delistings and costs; current universe or unadjusted price bars are not an authenticated backtest.
    - Read [v3-data-pipeline.md](references/v3-data-pipeline.md) and [audit-and-decisions.md](references/audit-and-decisions.md).
 6. **Decision.**
-   - Run `scripts/run.py CASE --db DB` or `run_research(case,alternative_run_ids)`; report exact `run_id`, code-calculated gates and DEFER reasons. Only the separately registered user-controlled review can supply risk policy and qualitative gates.
+   - Run `vip run CASE --db DB` or `run_research(case,alternative_run_ids)`; report exact `run_id`, code-calculated gates and DEFER reasons. Only the separately registered user-controlled review can supply risk policy and qualitative gates.
    - For unknown weight/budget, compute stress at range endpoints without inventing a target weight. A confirmed risk breach can be reviewed independently of business valuation.
    - All actions are review suggestions, not orders. A validation error or failed audit blocks unsupported actions; do not relabel DEFER as HOLD or SELL. Explain what additional evidence/policy could change it.
 7. **Deliver and learn.** Read [report-template.md](references/report-template.md).
@@ -49,13 +49,13 @@ description: Conduct code-first, evidence-led long-term value investment researc
 ## Quick commands
 From Skill root, Python 3.10+ (pypdf optional for original PDF extraction):
 ```bash
-python -m unittest discover -s tests -v
-python scripts/vip.py doctor --online
-python scripts/demo_v3.py
-python scripts/vip.py tools
-python scripts/vip.py call collect_company examples/collect_catl.json
-python scripts/vip.py call get_snapshot examples/snapshot_catl.json
-python scripts/build_case.py --help
-python scripts/run.py examples/v3_case.json
+vip doctor
+vip doctor --online
+vip demo
+vip tools
+vip call collect_company examples/collect_catl.json
+vip call get_snapshot examples/snapshot_catl.json
+vip build-case --help
+vip run examples/v3_case.json
 ```
-The demo is synthetic and must return DEFER. The final command is an example, not actual CATL research. See README and referenced files for local MCP configuration, database selection and review schema.
+Install the package once with `python -m pip install -e .` from the source repository; the legacy wrappers (`python scripts/vip.py`, `scripts/run.py`, `scripts/build_case.py`, `scripts/mcp_server.py`) delegate to the same package. The demo is synthetic and must return DEFER. The final command is an example, not actual CATL research. Example JSON files live in the source repository `examples/`. See README and referenced files for local MCP configuration, database selection and review schema.

@@ -1,0 +1,24 @@
+Command: python3 -m venv <venv> && <venv>/bin/python -m pip install -e .
+Exit code: 0
+
+Obtaining file://<repo>
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: value-investing-pro
+  Building editable for value-investing-pro (pyproject.toml): started
+  Building editable for value-investing-pro (pyproject.toml): finished with status 'done'
+  Created wheel for value-investing-pro: filename=value_investing_pro-4.0.0.dev0-0.editable-py3-none-any.whl size=1801 sha256=d9f34aca17f14d5ffb702bac50de230276d62b920c8c389572e2def9adce39aa
+  Stored in directory: <pip-cache>/wheels/55/09/2f/a866401869c1e265d3fce7c8d2938741c82a0df81e190c458d
+Successfully built value-investing-pro
+Installing collected packages: value-investing-pro
+Successfully installed value-investing-pro-4.0.0.dev0
+
+Follow-up command: <venv>/bin/python -m pip install -e ".[pdf]"
+Exit code: 0
+Installed pypdf-7.4.2 with value-investing-pro-4.0.0.dev0

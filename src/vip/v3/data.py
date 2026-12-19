@@ -2,7 +2,7 @@
 from collections import defaultdict
 from .store import need,sha,canonical,day,numeric
 from .providers import parse,symbol_ok
-from engine import close
+from ..engine import close
 
 def revalidate(store,rows):
     parsed={}
@@ -34,7 +34,7 @@ def snapshot(store,symbol,cutoff):
     return {'symbol':symbol,'cutoff':cutoff,'facts':chosen,'conflicts':conflicts,'provenance':'BYTE_REPARSED','source_authenticity':'NOT_CERTIFIED','point_in_time':'Publication-date filtered; vendor revisions may be retrospective.'}
 
 def metrics(snap):
-    from validate import ttm
+    from ..validate import ttm
     fs=snap['facts']; ix={}
     for r in fs:
         key=(r['metric'],r['period'])

@@ -1,10 +1,8 @@
 {
   "mcpServers": {
     "value-investing-pro": {
-      "command": "python",
-      "args": [
-        "/absolute/path/value-investing-pro/scripts/mcp_server.py"
-      ],
+      "command": "vip-mcp",
+      "args": [],
       "env": {
         "VIP_DB": "/absolute/path/research.sqlite3"
       }

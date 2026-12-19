@@ -2,8 +2,8 @@
 import copy,json,os
 from .store import Store,need
 from . import providers,data,pipeline,backtest,primary
-from analytics import reverse_dcf,multibagger,portfolio_stress,wealth
-from engine import forecast
+from ..analytics import reverse_dcf,multibagger,portfolio_stress,wealth
+from ..engine import forecast
 from .independent import reconstruct
 
 def obj(**properties):return {'type':'object','properties':properties,'required':[k for k,v in properties.items() if 'default' not in v],'additionalProperties':False}
@@ -42,7 +42,7 @@ def t_run(db,case,alternative_run_ids):return pipeline.evaluate(db,case,alternat
 def t_get(db,run_id):return db.load_run(run_id)
 @tool('compare_opportunities','Recompute alternative research cases from archived inputs, compare return and stress on common basis.',obj(run_ids=L))
 def t_compare(db,run_ids):
-    from validate import opportunities
+    from ..validate import opportunities
     need(3<=len(run_ids)<=31 and len(set(run_ids))==len(run_ids),'require target and >=2 distinct run IDs');xs=[pipeline.compute(db,db.load_run(i)['case'])['comparison'] for i in run_ids];need(len({x['name'] for x in xs})==len(xs),'duplicate company');return {'comparables':xs,'comparison':opportunities(xs[0],xs[1:])}
 @tool('screen_stocks','Accounting pre-screen supplied symbol universe from local archive; never a buy list.',obj(symbols=L,cutoff=S,min_margin={'type':'number','default':0.08},min_fcf={'type':'number','default':0}))
 def t_screen(db,symbols,cutoff,min_margin,min_fcf):return data.screen(db,symbols,cutoff,min_margin,min_fcf)
@@ -128,7 +128,7 @@ def t_reports(db,symbol,cutoff,max_count):
 @tool('suggest_primary_claims','Scan one archived report once for supported metrics; match extracted numbers to selected vendor period facts. All suggestions require semantic column/scope review.',obj(symbol=S,cutoff=S,period=S,filing_id=S,raw_id=S))
 def t_claim_candidates(db,symbol,cutoff,period,filing_id,raw_id):
     from .store import day
-    from engine import close
+    from ..engine import close
     day(period);need(period<=cutoff,'future period');r=db.raw(raw_id);need(r['symbol']==symbol and r['kind']=='pdf' and r['provider']=='cninfo','not matching archived report');snap=data.snapshot(db,symbol,cutoff);facts={f['metric']:f for f in snap['facts'] if f['period']==period};pages=providers.extract_pdf(db,raw_id)['pages'];contexts=primary.page_contexts(pages);out={};missing=[]
     for metric in pipeline.ACTUAL:
         f=facts.get(metric);hits=[];units=('CNY/share',) if metric=='eps' else ('shares','shares_10000','shares_100m') if metric in ('shares','eps_basis_shares') else ('CNY','CNY_thousand','CNY_10000','CNY_million','CNY_100m')

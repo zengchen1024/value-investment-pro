@@ -1,7 +1,7 @@
 """Explicit-unit local CSV import; never upgrade an uploaded spreadsheet to verified primary evidence."""
 import csv,io
 from .store import need,day,numeric
-from engine import normalize,close
+from ..engine import normalize,close
 FIELDS={'symbol','metric','period','published','scope','raw_value','raw_unit','normalized_value','unit','source_url','locator'}
 UNITS={'CNY_bn':('CNY','CNY_thousand','CNY_million','CNY_100m','CNY_bn'),'shares_bn':('shares','shares_100m','shares_bn'),'ratio':('ratio','percent'),'CNY/share':('CNY/share',),'GWh':('GWh',)}
 def parse(r):

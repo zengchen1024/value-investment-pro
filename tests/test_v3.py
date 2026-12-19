@@ -1,12 +1,13 @@
 import unittest,tempfile,sys,json,copy,os,subprocess
 from pathlib import Path
 from unittest.mock import patch
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
-from vip3.store import Store,canonical,sha
-from vip3 import providers,data,pipeline,backtest,primary
-from vip3.independent import reconstruct
-from vip3.tools import invoke,TOOLS
-from engine import forecast
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _support import ROOT, subprocess_env
+from vip.v3.store import Store,canonical,sha
+from vip.v3 import providers,data,pipeline,backtest,primary
+from vip.v3.independent import reconstruct
+from vip.v3.tools import invoke,TOOLS
+from vip.engine import forecast
 from test_engine import model
 S='300750.SZ'; P='2025-12-31'; C='2026-12-18'
 def raw(kind,rows=None,pub='2026-03-10',period=P,**kwargs):
@@ -60,7 +61,7 @@ class V3(unittest.TestCase):
     def test_screen(self):
         self.fixture();r=data.screen(self.db,[S,'600519.SH'],C);self.assertEqual({x['symbol']:x['status'] for x in r['rows']},{S:'PASS','600519.SH':'UNKNOWN'})
     def test_provider_http_mock(self):
-        with patch('vip3.providers.fetch',return_value=('https://datacenter-web.eastmoney.com/api/data/v1/get',raw('income'))) as f:
+        with patch('vip.v3.providers.fetch',return_value=('https://datacenter-web.eastmoney.com/api/data/v1/get',raw('income'))) as f:
             r=providers.financials(self.db,S,'income',C);self.assertTrue(r['complete_pages']);self.assertEqual(f.call_count,1);self.assertIn('SECURITY_CODE',f.call_args.args[1]['filter'])
     def test_no_arbitrary_host(self):
         with self.assertRaises(ValueError):providers.fetch('https://example.com/')
@@ -102,17 +103,17 @@ class V3(unittest.TestCase):
     def test_mcp_bad_args(self):
         with self.assertRaises(ValueError):invoke(self.db,'run_portfolio_stress',{'weight':True,'declines':[.5]})
     def test_tool_arg_defaults_and_errors(self):
-        with self.assertRaisesRegex(ValueError,'missing=\['+chr(39)+'declines'+chr(39)+'\]'):invoke(self.db,'run_portfolio_stress',{'weight':.4})
-        with self.assertRaisesRegex(ValueError,'unexpected=\['+chr(39)+'extra'+chr(39)+'\]'):invoke(self.db,'run_portfolio_stress',{'weight':.4,'declines':[.5],'extra':1})
+        with self.assertRaisesRegex(ValueError, r"missing=\['declines'\]"):invoke(self.db,'run_portfolio_stress',{'weight':.4})
+        with self.assertRaisesRegex(ValueError, r"unexpected=\['extra'\]"):invoke(self.db,'run_portfolio_stress',{'weight':.4,'declines':[.5],'extra':1})
         with self.assertRaisesRegex(ValueError,'arguments.weight: expected number'):invoke(self.db,'run_portfolio_stress',{'weight':'0.4','declines':[.5]})
         r=invoke(self.db,'run_wealth_scenario',{'initial':100,'years':2,'annual_return':.1});self.assertAlmostEqual(r['ending_wealth'],121)
         r=invoke(self.db,'run_research',{'case':case()});self.assertEqual(r['decision']['action'],'DEFER');self.assertIn('run_id',r)
     def test_package_imports(self):
-        p=subprocess.run([sys.executable,'-c','import scripts.vip3.pipeline, scripts.vip3.tools, scripts.legacy_run'],cwd=str(ROOT),text=True,capture_output=True)
+        p=subprocess.run([sys.executable,'-c','import vip.v3.pipeline, vip.v3.tools, vip.legacy_run'],cwd=str(ROOT),text=True,capture_output=True,env=subprocess_env())
         self.assertEqual(p.returncode,0,p.stderr)
     def test_mcp_malformed_params(self):
         req=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':'oops'},{'jsonrpc':'2.0','id':2,'method':'initialize','params':{'protocolVersion':'2025-11-25'}},{'jsonrpc':'2.0','method':'notifications/initialized'},{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':[1,2]}},{'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':.4,'declines':[.7]}}}]
-        p=subprocess.run([sys.executable,str(ROOT/'scripts/mcp_server.py')],input='\n'.join(json.dumps(x) for x in req)+'\n',text=True,capture_output=True,env={**os.environ,'VIP_DB':str(Path(self.t.name)/'mcp-bad.sqlite')},timeout=10)
+        p=subprocess.run([sys.executable,str(ROOT/'scripts/mcp_server.py')],input='\n'.join(json.dumps(x) for x in req)+'\n',text=True,capture_output=True,env=subprocess_env(VIP_DB=str(Path(self.t.name)/'mcp-bad.sqlite')),timeout=10)
         self.assertEqual(p.returncode,0,p.stderr)
         r=[json.loads(l) for l in p.stdout.splitlines()]
         self.assertEqual(len(r),4)
@@ -121,7 +122,7 @@ class V3(unittest.TestCase):
         self.assertEqual(r[2]['error']['code'],-32602)
         self.assertAlmostEqual(json.loads(r[3]['result']['content'][0]['text'])[0]['direct_portfolio_loss'],.28)
     def test_mcp_stdio(self):
-        req=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-11-25','capabilities':{},'clientInfo':{'name':'test','version':'1'}}},{'jsonrpc':'2.0','method':'notifications/initialized'},{'jsonrpc':'2.0','id':2,'method':'tools/list'},{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':.4,'declines':[.7]}}},{'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':True,'declines':[.7]}}}];p=subprocess.run([sys.executable,str(ROOT/'scripts/mcp_server.py')],input='\n'.join(json.dumps(x) for x in req)+'\n',text=True,capture_output=True,env={**os.environ,'VIP_DB':str(Path(self.t.name)/'mcp.sqlite')},timeout=10,check=True);r=[json.loads(l) for l in p.stdout.splitlines()];self.assertEqual(len(r[1]['result']['tools']),len(TOOLS));self.assertAlmostEqual(json.loads(r[2]['result']['content'][0]['text'])[0]['direct_portfolio_loss'],.28);self.assertTrue(r[3]['result']['isError'])
+        req=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-11-25','capabilities':{},'clientInfo':{'name':'test','version':'1'}}},{'jsonrpc':'2.0','method':'notifications/initialized'},{'jsonrpc':'2.0','id':2,'method':'tools/list'},{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':.4,'declines':[.7]}}},{'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'run_portfolio_stress','arguments':{'weight':True,'declines':[.7]}}}];p=subprocess.run([sys.executable,str(ROOT/'scripts/mcp_server.py')],input='\n'.join(json.dumps(x) for x in req)+'\n',text=True,capture_output=True,env=subprocess_env(VIP_DB=str(Path(self.t.name)/'mcp.sqlite')),timeout=10,check=True);r=[json.loads(l) for l in p.stdout.splitlines()];self.assertEqual(len(r[1]['result']['tools']),len(TOOLS));self.assertAlmostEqual(json.loads(r[2]['result']['content'][0]['text'])[0]['direct_portfolio_loss'],.28);self.assertTrue(r[3]['result']['isError'])
 
 def bt():
     return dict(fee_bps=10,top_n=1,return_basis='total_return',dataset_kind='synthetic',periods=[dict(signal_date=f'{y}-01-01',trade_date=f'{y}-01-02',end_date=f'{y}-12-31',universe=['A','B'],scores={'A':{'available_at':f'{y-1}-12-31','score':2,'source_id':'synthetic-a'},'B':{'available_at':f'{y-1}-12-31','score':1,'source_id':'synthetic-b'}},returns={'A':.1,'B':.2},benchmark_return=.05) for y in (2024,2025)])

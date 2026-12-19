@@ -1,0 +1,26 @@
+{
+  "cwd": "<arbitrary named directory>",
+  "commands": {
+    "vip tools": {
+      "exit_code": 0,
+      "tool_count": 29
+    },
+    "vip doctor": {
+      "exit_code": 0,
+      "online": "NOT_TESTED"
+    },
+    "vip demo": {
+      "exit_code": 0,
+      "decision": "DEFER"
+    },
+    "vip import-local-facts": {
+      "exit_code": 0
+    }
+  },
+  "cwd_files_after": [],
+  "home_default_db": "~/.value-investing-pro/research.sqlite3",
+  "vip_mcp": {
+    "protocol": "2025-11-25",
+    "tools": 29
+  }
+}

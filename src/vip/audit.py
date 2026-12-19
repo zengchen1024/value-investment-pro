@@ -1,5 +1,5 @@
 """Second computational route using backward discounting, not a second independent agent."""
-from engine import require, close
+from .engine import require, close
 
 def audit_model(model, result):
     a=result['valuation']; r=model['wacc']; g=model['terminal']['growth']; rows=result['rows']

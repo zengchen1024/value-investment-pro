@@ -1,7 +1,8 @@
 """Optional authenticated HTTPS Tushare provider. Token is read from environment only."""
-import json,os,urllib.request,urllib.error
+import json,urllib.request,urllib.error
 from datetime import date,timedelta
 from .store import need,day,canonical,numeric
+from ..config import resolve_tushare_token
 from .providers import NoRedirect,symbol_ok
 MAP={
 'income':('income',{'total_revenue':('revenue','CNY'),'oper_cost':('cost','CNY'),'n_income_attr_p':('net_income_parent','CNY'),'basic_eps':('eps','CNY/share')}),
@@ -25,7 +26,7 @@ def parse(r):
     need(out,'no mapped Tushare facts');return out
 
 def request(kind,symbol,start,end):
-    token=os.environ.get('TUSHARE_TOKEN');need(token,'TUSHARE_TOKEN not set; optional service unavailable');need(kind in MAP,'invalid Tushare endpoint');api,m=MAP[kind];params={'ts_code':symbol,'start_date':start.replace('-',''),'end_date':end.replace('-','')};keys=['ts_code','trade_date'] if kind=='daily_basic' else ['ts_code','ann_date','f_ann_date','end_date','report_type','comp_type'];
+    token=resolve_tushare_token();need(token,'TUSHARE_TOKEN not set; optional service unavailable');need(kind in MAP,'invalid Tushare endpoint');api,m=MAP[kind];params={'ts_code':symbol,'start_date':start.replace('-',''),'end_date':end.replace('-','')};keys=['ts_code','trade_date'] if kind=='daily_basic' else ['ts_code','ann_date','f_ann_date','end_date','report_type','comp_type'];
     if kind!='daily_basic':params.update(report_type='1',comp_type='1')
     fields=','.join(keys+list(m));url='https://api.tushare.pro';req=urllib.request.Request(url,data=canonical({'api_name':api,'token':token,'params':params,'fields':fields}),headers={'Content-Type':'application/json','User-Agent':'ValueInvestingPro/3.0'},method='POST')
     try:

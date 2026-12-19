@@ -1,3 +1,9 @@
+# 4.0.0.dev0 — P0-02 engineering baseline
+
+- Added installable `src/vip/` package (`pyproject.toml`), `vip` CLI and `vip-mcp` stdio entry point; existing `scripts/` entry points are thin wrappers dispatching to the same package.
+- Added unified configuration resolution (CLI > environment > local config file > default) with `VIP_DB`/default path compatibility, stderr-only logging and temporary-database doctor checks with per-provider status and non-zero exit on required-source failure.
+- Moved the published Skill to `skills/value-investing-pro/` (methodology and references only); added root `CLAUDE.md` pointing to V4 rules; updated install/use/development docs. No financial model, valuation or decision logic changed.
+
 # 3.0.0 — Code-first data and evidence upgrade
 
 - Preserve available V2.1 core source and regression fixtures; route production run.py to V3 and isolate legacy V2 runner for tests.

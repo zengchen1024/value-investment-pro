@@ -1,11 +1,12 @@
 import unittest, json, copy, sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from legacy_run import run
-from audit import audit_model
-from engine import forecast, decide
-from analytics import reverse_dcf, multibagger, wealth, portfolio_stress
-from validate import opportunities, reconcile
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _support import ROOT
+from vip.legacy_run import run
+from vip.audit import audit_model
+from vip.engine import forecast, decide
+from vip.analytics import reverse_dcf, multibagger, wealth, portfolio_stress
+from vip.validate import opportunities, reconcile
 from test_engine import model, decision, ev, fact
 
 def case():return json.loads((Path(__file__).resolve().parents[1]/'examples/synthetic_case.json').read_text())

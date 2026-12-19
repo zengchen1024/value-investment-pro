@@ -320,7 +320,7 @@ python3 scripts/vip.py --db <temp_dir>/doctor_online.sqlite doctor --online
 
 ### F-05 营运资本分类 — **部分实现（分类与敏感性未实现）**
 
-- 已有：预测 NWC = revenue × `nwc_ratio`（`engine.py:102`），FCFF 使用绝对变化 `delta_nwc = nwc − previous.nwc`（`engine.py:103-104`），因此负 NWC 向更负变化时确实按绝对额流出处理，而不是比率差；基年平衡恒等式包含 NWC（`engine.py:77-79`）；`audit.py:20` 的 legacy 审计会标记“net operating working capital negative; test unwind”。
+- 已有：预测 NWC = revenue × `nwc_ratio`（原 `scripts/engine.py:102`，P0-02 后位于 `src/vip/engine.py`），FCFF 使用绝对变化 `delta_nwc = nwc − previous.nwc`，再以 `FCFF = NOPAT + D&A − capex − delta_nwc` 扣减（原 `engine.py:103-104`）：负 NWC 变得更负（如 −10→−12）时 `delta_nwc = −2`，`−delta_nwc = +2`，在 FCFF 中形成现金流入；负 NWC 反转/向零回升（如 −10→−5）时 `delta_nwc = +5`，形成现金流出。原 P0-01 文本将方向写成“向更负变化……流出”，方向有误；按独立审查意见在 P0-02 更正（见文末更正记录）。基年平衡恒等式包含 NWC（`engine.py:77-79`）；`audit.py:20` 的 legacy 审计会标记“net operating working capital negative; test unwind”。
 - 缺口：没有版本化经营性/融资性/非经营科目映射，无法把预计负债、递延收益、递延税项等按依据分类并做敏感性；`nwc_ratio` 仍是简单收入比例，不区分负 NWC 的反转情景与绝对额路径；负 NWC 警示只在 legacy `audit.py`（`run.py`/V3 输出不使用），V3 `evaluate` warnings 不含该项；无负 NWC 反转专项测试。
 - 结论：P2-02 需建立分类映射版本、披露与敏感性，并把负 NWC 反转警示接入 V3 输出。
 
@@ -390,3 +390,11 @@ python3 scripts/vip.py --db <temp_dir>/doctor_online.sqlite doctor --online
 - 保留规范要点：先读取当前代码与 Git 状态、先测试后修改、保留 dev 已有修复、当前任务外发现写入 backlog、不删除原数据/不提交私密数据、不自动交易、不绕过访问限制、未经许可不 push/force/reset、重大变更登记 ADR；
 - 说明当前仓库为 V3.0.0 基线（`scripts/` 平铺 + Skill 同目录），V4 目标为 `src/vip/` 独立包 + 薄 Skill，Phase 0 阶段按 `06-BACKLOG.md` 顺序推进；
 - 如负责人已有本地 CLAUDE.md，应保留其个人/团队规则，只追加引用与冲突说明，不覆盖。
+
+
+## 更正记录
+
+- 更正日期：2026-12-19（P0-02 期间）。
+- 位置：第 9 节 F-05 营运资本分类。
+- 原文误述：“负 NWC 向更负变化时确实按绝对额流出处理”，方向错误。实际代码 `FCFF = NOPAT + D&A − capex − delta_nwc`：负 NWC 变得更负（−10→−12）时 `delta_nwc = −2`，`−delta_nwc = +2`，是现金流入；负 NWC 反转/回升（−10→−5）时 `delta_nwc = +5`，产生现金流出（供应商融资回吐/支付）。该公式本身按绝对变化额计算，未把比率变化误当作现金释放。
+- 历史记录保留：P0-01 阶段报告（`docs/v4/status/P0-01.md`）与 P0-01 提交（`a25d281`）作为当时盘点记录保持原样，未改写历史；本文件仅就地更正此段并在此登记更正说明。

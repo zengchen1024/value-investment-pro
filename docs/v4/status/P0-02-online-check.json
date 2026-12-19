@@ -1,0 +1,32 @@
+{
+  "command": "<venv>/bin/vip doctor --online (executed from an arbitrary directory with temporary HOME)",
+  "exit_code": 1,
+  "database": "temporary (removed)",
+  "version": "3.0.0",
+  "package_version": "4.0.0.dev0",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "pypdf_available": true,
+  "optional": {
+    "tushare": {
+      "status": "UNVERIFIED",
+      "reason": "TUSHARE_TOKEN not configured"
+    }
+  },
+  "online": {
+    "cninfo": {
+      "status": "PASS",
+      "symbol": "300750.SZ",
+      "raw_id": "d52c7b6b1d448f09b5b9e80381b629e29ecb2fca46ea4ff89e6525bf1cf53eff"
+    },
+    "eastmoney_price": {
+      "status": "FAIL",
+      "error": "Remote end closed connection without response"
+    },
+    "eastmoney_income": {
+      "status": "PASS",
+      "snapshots": 1,
+      "complete_pages": true
+    }
+  },
+  "note": "Required endpoint failure yields exit code 1; temporary database removed; HOME contained no new files from doctor. Network state can change; P1-01 owns endpoint repair."
+}

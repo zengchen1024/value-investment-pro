@@ -1,9 +1,10 @@
 import sys, unittest, copy, json
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from engine import *
-from validate import *
-from legacy_run import run
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _support import ROOT
+from vip.engine import *
+from vip.validate import *
+from vip.legacy_run import run
 
 BRIDGE=dict(cash=40,restricted_cash=2,operating_cash=8,investments=10,debt=20,minority_value=5,other_claims=0)
 def model():

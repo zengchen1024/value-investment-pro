@@ -1,6 +1,6 @@
 """Rebuild annual statements from raw model assumptions using Decimal, not main outputs."""
 from decimal import Decimal as D, localcontext
-from engine import require, close
+from ..engine import require, close
 
 
 def reconstruct(m, result):

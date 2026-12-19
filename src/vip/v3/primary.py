@@ -4,7 +4,7 @@ A matching token does NOT establish the financial column, reporting period or ac
 import re, json, io
 from .store import need, day, numeric
 from .providers import extract_pdf
-from engine import normalize, close
+from ..engine import normalize, close
 # Explicit permitted row labels; avoid substring matching e.g. total cost vs cost of sales.
 LABELS = {
     'revenue': ('营业总收入', '营业收入'),

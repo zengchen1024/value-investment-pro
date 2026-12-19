@@ -1,0 +1,178 @@
+"""Unified CLI for Value Investing Pro.
+
+All entry points (new ``vip`` command and legacy scripts) dispatch to the same
+application functions and the same 29-tool registry. stdout carries JSON only;
+diagnostic logging goes to stderr.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import API_VERSION, __version__
+from .config import default_db, resolve_config
+from .doctor import run_doctor
+from .logging_setup import configure_logging, get_logger
+from .v3.pipeline import evaluate, register_review
+from .v3.providers import ingest
+from .v3.store import Store
+from .v3.tools import TOOLS, invoke
+
+log = get_logger('cli')
+COMMANDS = ('tools', 'call', 'import-vendor', 'import-local-facts', 'register-review',
+            'export-raw', 'doctor', 'run', 'build-case', 'demo')
+
+
+def _read(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def _error_payload(message, include_version=False):
+    payload = {'status': 'ERROR', 'error': str(message), 'decision': {'action': 'DEFER', 'automatic_trade': False}}
+    if include_version:
+        payload = {'version': API_VERSION, 'error': str(message),
+                   'decision': {'action': 'DEFER', 'automatic_trade': False}}
+    return payload
+
+
+def _evaluate_case(db_path, case_path, alternative_run_ids=()):
+    with Store(db_path) as db:
+        return evaluate(db, _read(case_path), list(alternative_run_ids))
+
+
+def build_parser():
+    p = argparse.ArgumentParser(prog='vip', description=f'Value Investing Pro {__version__} unified CLI')
+    p.add_argument('--db', default=None, help='research database path (overrides VIP_DB/config/default)')
+    p.add_argument('--config', default=None, help='local JSON config file path (overrides VIP_CONFIG)')
+    p.add_argument('--log-level', default=None, help='DEBUG/INFO/WARNING/ERROR/CRITICAL')
+    sub = p.add_subparsers(dest='command', required=True)
+    sub.add_parser('tools', help='print the 29 tool schemas as JSON')
+    q = sub.add_parser('call', help='call one registered tool with a JSON arguments file')
+    q.add_argument('tool', choices=sorted(TOOLS)); q.add_argument('args_json')
+    q = sub.add_parser('import-vendor', help='import an Eastmoney response file as local data')
+    q.add_argument('symbol'); q.add_argument('kind', choices=['income', 'balance', 'cashflow', 'price']); q.add_argument('file')
+    q = sub.add_parser('import-local-facts', help='import explicit-unit local CSV facts')
+    q.add_argument('symbol'); q.add_argument('file')
+    q = sub.add_parser('register-review', help='register a separately completed human review')
+    q.add_argument('case'); q.add_argument('review')
+    q = sub.add_parser('export-raw', help='export archived raw bytes to a new file')
+    q.add_argument('raw_id'); q.add_argument('file')
+    q = sub.add_parser('doctor', help='environment self-check (never touches the formal database)')
+    q.add_argument('--online', action='store_true')
+    q = sub.add_parser('run', help='run a V3 case and print the saved research result')
+    q.add_argument('case'); q.add_argument('--alternative-run-id', action='append', default=[])
+    q.add_argument('--db', dest='run_db', default=None); q.add_argument('--config', dest='run_config', default=None)
+    q.add_argument('--log-level', dest='run_log_level', default=None)
+    q = sub.add_parser('build-case', help='build a case scaffold from a compact assumption spec')
+    q.add_argument('spec'); q.add_argument('--out', required=True)
+    q.add_argument('--db', dest='build_db', default=None); q.add_argument('--config', dest='build_config', default=None)
+    q.add_argument('--log-level', dest='build_log_level', default=None)
+    sub.add_parser('demo', help='run the offline synthetic end-to-end demo')
+    return p
+
+
+def _first(*values):
+    for value in values:
+        if value is not None:
+            return value
+    return None
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        db_arg = _first(getattr(args, 'run_db', None), getattr(args, 'build_db', None), args.db)
+        config_arg = _first(getattr(args, 'run_config', None), getattr(args, 'build_config', None), args.config)
+        log_arg = _first(getattr(args, 'run_log_level', None), getattr(args, 'build_log_level', None), args.log_level)
+        cfg = resolve_config(db=db_arg, log_level=log_arg, config_path=config_arg)
+        configure_logging(cfg.log_level)
+    except Exception as exc:
+        print(json.dumps(_error_payload(exc), ensure_ascii=False))
+        return 2
+    log.debug('command=%s', args.command)
+
+    if args.command == 'doctor':
+        payload, code = run_doctor(online=args.online)
+        print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
+        return code
+    if args.command == 'tools':
+        print(json.dumps([x[0] for x in TOOLS.values()], ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    if args.command == 'demo':
+        from . import demo_v3
+        try:
+            demo_v3.main()
+            return 0
+        except Exception as exc:
+            print(json.dumps(_error_payload(exc), ensure_ascii=False))
+            return 2
+    if args.command == 'run':
+        try:
+            out = _evaluate_case(cfg.db_path, args.case, args.alternative_run_id)
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
+        except Exception as exc:
+            print(json.dumps(_error_payload(exc, include_version=True), ensure_ascii=False))
+            return 2
+    if args.command == 'build-case':
+        from .build_case import build_from_files
+        try:
+            build_db = args.build_db if args.build_db is not None else args.db
+            out = build_from_files(args.spec, args.out, build_db)
+            print(json.dumps(out, ensure_ascii=False, indent=2))
+            return 0
+        except Exception as exc:
+            print(json.dumps({'status': 'ERROR', 'error': str(exc)}, ensure_ascii=False))
+            return 2
+
+    try:
+        with Store(cfg.db_path) as db:
+            if args.command == 'call':
+                out = invoke(db, args.tool, _read(args.args_json))
+            elif args.command == 'import-vendor':
+                out = ingest(db, args.symbol, args.kind, 'local://' + Path(args.file).name, Path(args.file).read_bytes(), 'local')
+            elif args.command == 'import-local-facts':
+                from .v3.providers import parse, symbol_ok
+                raw_id = db.save('local_csv', 'facts', symbol_ok(args.symbol), 'local://' + Path(args.file).name,
+                                 Path(args.file).read_bytes(), 'local')
+                rows = parse(db.raw(raw_id)); db.add(raw_id, rows)
+                out = {'raw_id': raw_id, 'facts': len(rows), 'origin': 'local', 'warning': 'Not independently authenticated'}
+            elif args.command == 'register-review':
+                out = register_review(db, _read(args.case), _read(args.review))
+            elif args.command == 'export-raw':
+                r = db.raw(args.raw_id); p = Path(args.file); p.parent.mkdir(parents=True, exist_ok=True)
+                with p.open('xb') as f:
+                    f.write(r['body'])
+                out = {k: v for k, v in r.items() if k != 'body'}
+            else:
+                raise ValueError('unknown command: ' + str(args.command))
+        print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    except Exception as exc:
+        print(json.dumps(_error_payload(exc), ensure_ascii=False))
+        return 2
+
+
+def run_main(argv=None):
+    """Legacy ``run.py`` CLI surface; shares the same evaluation function as ``vip run``."""
+    p = argparse.ArgumentParser(prog='run.py')
+    p.add_argument('case'); p.add_argument('--db', default=None)
+    p.add_argument('--alternative-run-id', action='append', default=[])
+    p.add_argument('--config', default=None); p.add_argument('--log-level', default=None)
+    args = p.parse_args(argv)
+    try:
+        cfg = resolve_config(db=args.db, log_level=args.log_level, config_path=args.config)
+        configure_logging(cfg.log_level)
+        out = _evaluate_case(cfg.db_path, args.case, args.alternative_run_id)
+        print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+        return 0
+    except Exception as exc:
+        print(json.dumps(_error_payload(exc, include_version=True), ensure_ascii=False))
+        return 2
+
+
+__all__ = ['main', 'run_main', 'build_parser', 'default_db', 'COMMANDS']
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,10 +1,11 @@
 import unittest,tempfile,json,sys,os,io,copy
 from pathlib import Path
 from unittest.mock import patch
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
-from vip3.store import Store,canonical
-from vip3 import providers,data,tushare_adapter,primary
-from vip3.tools import invoke
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _support import ROOT
+from vip.v3.store import Store,canonical
+from vip.v3 import providers,data,tushare_adapter,primary
+from vip.v3.tools import invoke
 from test_v3 import raw,S,P,C,pc
 class AdapterTests(unittest.TestCase):
     def setUp(self):self.t=tempfile.TemporaryDirectory();self.db=Store(Path(self.t.name)/'db.sqlite')
@@ -29,16 +30,16 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'conversion mismatch'):providers.parse(self.db.raw(rid))
     def test_universe_mock(self):
         b=canonical({'stockList':[{'code':'300750','zwjc':'synthetic','orgId':'org1'},{'code':'600519','zwjc':'synthetic2','orgId':'org2'},{'code':'00700','zwjc':'excluded'}]})
-        with patch('vip3.providers.fetch',return_value=('https://www.cninfo.com.cn/new/data/szse_stock.json',b)):
+        with patch('vip.v3.providers.fetch',return_value=('https://www.cninfo.com.cn/new/data/szse_stock.json',b)):
             r=invoke(self.db,'get_market_universe',{});self.assertEqual({x['symbol'] for x in r['symbols']},{S,'600519.SH'})
     def test_cninfo_index_and_pdf_mock(self):
         from datetime import datetime,timezone,timedelta
         t=int(datetime(2026,3,10,tzinfo=timezone(timedelta(hours=8))).timestamp()*1000);j={'announcements':[{'secCode':S[:6],'announcementId':'a1','announcementTitle':'2025\u5e74\u5e74\u5ea6\u62a5\u544a','announcementTime':t,'adjunctUrl':'finalpage/2026-03-10/a1.PDF'}],'hasMore':False,'totalpages':1};u='https://www.cninfo.com.cn/new/data/szse_stock.json';v='https://www.cninfo.com.cn/new/hisAnnouncement/query';w='https://static.cninfo.com.cn/finalpage/2026-03-10/a1.PDF';
-        with patch('vip3.providers.fetch',side_effect=[(u,canonical({'stockList':[{'code':S[:6],'orgId':'org1'}]})),(v,canonical(j)),(w,b'%PDF-mocked')]):
+        with patch('vip.v3.providers.fetch',side_effect=[(u,canonical({'stockList':[{'code':S[:6],'orgId':'org1'}]})),(v,canonical(j)),(w,b'%PDF-mocked')]):
             f=providers.filings(self.db,S,'2026-01-01',C);self.assertTrue(f['complete_pages']);r=invoke(self.db,'download_recent_reports',{'symbol':S,'cutoff':C,'max_count':1});self.assertEqual(r['reports'][0]['status'],'FETCHED');rid=r['reports'][0]['raw_id']
         # mocked PDF text verifies source-index bindings and page/token extraction; NOT live proof.
         text='\u5355\u4f4d\uff1a\u4eba\u6c11\u5e01\u5343\u5143\n\u8425\u4e1a\u6536\u5165 423,701,834 362,013,123';claim={'raw_id':rid,'filing_id':'a1','symbol':S,'page':1,'metric':'revenue','raw_unit':'CNY_thousand','numeric_index':0,'expected_value':423.701834}
-        with patch('vip3.primary.extract_pdf',return_value={'pages':[{'page':1,'text':text}]}):
+        with patch('vip.v3.primary.extract_pdf',return_value={'pages':[{'page':1,'text':text}]}):
             p=primary.verify_claim(self.db,claim,C);self.assertEqual(p['status'],'NUMERIC_MATCH');self.assertEqual(p['semantic_status'],'UNKNOWN')
             claim['expected_value']*=10
             with self.assertRaisesRegex(ValueError,'numeric mismatch'):primary.verify_claim(self.db,claim,C)
@@ -56,15 +57,15 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(primary.row_candidates(t2,'shares','CNY_thousand',prior_unit='CNY_thousand'),[])
     def test_primary_claim_line_and_continuation_unit(self):
         from datetime import datetime,timezone,timedelta
-        from vip3.store import canonical
+        from vip.v3.store import canonical
         t=int(datetime(2026,3,10,tzinfo=timezone(timedelta(hours=8))).timestamp()*1000)
         j={'announcements':[{'secCode':S[:6],'announcementId':'a1','announcementTitle':'2025年年度报告','announcementTime':t,'adjunctUrl':'finalpage/2026-03-10/a1.PDF'}],'hasMore':False,'totalpages':1}
         u='https://www.cninfo.com.cn/new/data/szse_stock.json';v='https://www.cninfo.com.cn/new/hisAnnouncement/query';w='https://static.cninfo.com.cn/finalpage/2026-03-10/a1.PDF'
-        with patch('vip3.providers.fetch',side_effect=[(u,canonical({'stockList':[{'code':S[:6],'orgId':'org1'}]})),(v,canonical(j)),(w,b'%PDF-mocked')]):
+        with patch('vip.v3.providers.fetch',side_effect=[(u,canonical({'stockList':[{'code':S[:6],'orgId':'org1'}]})),(v,canonical(j)),(w,b'%PDF-mocked')]):
             providers.filings(self.db,S,'2026-01-01',C);r=invoke(self.db,'download_recent_reports',{'symbol':S,'cutoff':C,'max_count':1});rid=r['reports'][0]['raw_id']
         pages=[{'page':1,'text':'单位：人民币千元\n合并资产负债表\n二、营业总收入 100,000 90,000\n三、营业总收入 200,000 180,000'},{'page':2,'text':'负债合计 400,000,000 380,000,000'}]
         base={'raw_id':rid,'filing_id':'a1','symbol':S}
-        with patch('vip3.primary.extract_pdf',return_value={'pages':pages}):
+        with patch('vip.v3.primary.extract_pdf',return_value={'pages':pages}):
             with self.assertRaisesRegex(ValueError,'set line'):primary.verify_claim(self.db,dict(base,page=1,metric='revenue',raw_unit='CNY_thousand',numeric_index=0,expected_value=.2),C)
             p=primary.verify_claim(self.db,dict(base,page=1,line=4,metric='revenue',raw_unit='CNY_thousand',numeric_index=0,expected_value=.2),C)
             self.assertEqual(p['line'],4)
@@ -72,6 +73,6 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(p2['value'],400.0)
     def test_roic_small_denominator(self):self.assertEqual(invoke(self.db,'calculate_roic',dict(core_ebit=10,tax_rate=.15,opening_invested_capital=-1,closing_invested_capital=0,revenue=100))['status'],'UNKNOWN')
     def test_collect_partial(self):
-        with patch('vip3.providers.financials',side_effect=ValueError('mock error')),patch('vip3.providers.prices',return_value={'snapshots':[]}),patch('vip3.providers.filings',return_value={'complete_pages':False}):
+        with patch('vip.v3.providers.financials',side_effect=ValueError('mock error')),patch('vip.v3.providers.prices',return_value={'snapshots':[]}),patch('vip.v3.providers.filings',return_value={'complete_pages':False}):
             r=invoke(self.db,'collect_company',{'symbol':S,'start':'2026-01-01','cutoff':C,'filing_pages':1});self.assertEqual(r['status'],'PARTIAL');self.assertEqual(r['steps']['income']['status'],'ERROR')
 if __name__=='__main__':unittest.main()

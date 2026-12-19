@@ -1,5 +1,5 @@
 """Auxiliary diagnostics. These are scenario calculations, not forecasts."""
-from engine import require, number, dcf, irr
+from .engine import require, number, dcf, irr
 
 def reverse_dcf(price, shares, net_nonoperating, normalized_fcff, wacc, g, years=10):
     require(price>0 and shares>0 and normalized_fcff>0 and 0<=g<wacc<1 and years==10,'invalid reverse DCF inputs')
