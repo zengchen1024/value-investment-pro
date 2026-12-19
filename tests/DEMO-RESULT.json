@@ -1,0 +1,43 @@
+{
+  "dataset": "SYNTHETIC ONLY",
+  "archived_facts": 10,
+  "metrics": {
+    "revenue": 100.0,
+    "cost": 70.0,
+    "net_income_parent": 10.0,
+    "ocf": 15.000000000000002,
+    "capex": 5.0,
+    "assets": 100.0,
+    "liabilities": 40.0,
+    "equity": 60.00000000000001,
+    "eps": 5.0,
+    "fcf": 10.000000000000002,
+    "gross_margin": 0.3,
+    "net_margin": 0.1,
+    "ttm_revenue": 100.0,
+    "ttm_net_income_parent": 10.0,
+    "ttm_ocf": 15.000000000000002,
+    "ttm_capex": 5.0
+  },
+  "four_scenario_arithmetic": {
+    "bear": "PASS",
+    "base": "PASS",
+    "bull": "PASS",
+    "stress": "PASS"
+  },
+  "missing_actuals": [
+    "shares",
+    "eps_basis_shares"
+  ],
+  "decision": {
+    "action": "DEFER",
+    "reason": "data or audit gate not passed",
+    "risk": {
+      "status": "UNKNOWN",
+      "max_weight": null
+    },
+    "automatic_trade": false
+  },
+  "run_id": "d3894ed573f4f9e87da5d1dd21223270c2b0770f4323370a2382d04972d71b29",
+  "note": "Temporary demo DB deleted automatically; no live data or investment result."
+}

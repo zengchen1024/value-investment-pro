@@ -1,0 +1,1001 @@
+{
+  "version": "2.1.0",
+  "input_sha256": "d1ffe2c07dcac36909bc12ccf5590b8d0a4fb42170291b2c3250d5c0bb2df768",
+  "scenarios": {
+    "bear": {
+      "rows": [
+        {
+          "year": 2027,
+          "revenue": 102.51499999999999,
+          "ebit": 12.301799999999998,
+          "nopat": 9.841439999999999,
+          "nwc": -10.2515,
+          "fcff": 9.092939999999999,
+          "net_income_parent": 9.021439999999998,
+          "shares": 1.9833333333333334,
+          "eps": 4.548625210084032,
+          "dividend_per_share": 1.819450084033613,
+          "cash": 44.464363999999996,
+          "debt": 20,
+          "ppe": 41,
+          "equity": 65.212864,
+          "minority_equity": 5.3,
+          "investments": 10
+        },
+        {
+          "year": 2028,
+          "revenue": 105.09325224999998,
+          "ebit": 12.611190269999996,
+          "nopat": 10.088952215999997,
+          "nwc": -10.509325224999998,
+          "fcff": 9.346777440999995,
+          "net_income_parent": 9.268952215999997,
+          "shares": 1.9666666666666668,
+          "eps": 4.713026550508473,
+          "dividend_per_share": 1.8852106202033891,
+          "cash": 49.083560554599984,
+          "debt": 20,
+          "ppe": 42,
+          "equity": 70.5742353296,
+          "minority_equity": 5.6,
+          "investments": 10
+        },
+        {
+          "year": 2029,
+          "revenue": 107.73634754408748,
+          "ebit": 12.928361705290497,
+          "nopat": 10.342689364232399,
+          "nwc": -10.773634754408748,
+          "fcff": 9.60699889364115,
+          "net_income_parent": 9.522689364232399,
+          "shares": 1.9500000000000002,
+          "eps": 4.883430443196102,
+          "dividend_per_share": 1.9533721772784407,
+          "cash": 53.86148370254817,
+          "debt": 20,
+          "ppe": 43,
+          "equity": 76.08784894813942,
+          "minority_equity": 5.8999999999999995,
+          "investments": 10
+        },
+        {
+          "year": 2030,
+          "revenue": 110.44591668482127,
+          "ebit": 13.253510002178553,
+          "nopat": 10.602808001742844,
+          "nwc": -11.044591668482127,
+          "fcff": 9.873764915816222,
+          "net_income_parent": 9.782808001742843,
+          "shares": 1.9333333333333336,
+          "eps": 5.060073104349746,
+          "dividend_per_share": 2.0240292417398984,
+          "cash": 58.802125417667256,
+          "debt": 20,
+          "ppe": 44,
+          "equity": 81.75753374918511,
+          "minority_equity": 6.199999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2031,
+          "revenue": 113.22363148944451,
+          "ebit": 13.586835778733342,
+          "nopat": 10.869468622986673,
+          "nwc": -11.322363148944453,
+          "fcff": 10.147240103448999,
+          "net_income_parent": 10.049468622986673,
+          "shares": 1.916666666666667,
+          "eps": 5.243201020688698,
+          "dividend_per_share": 2.0972804082754792,
+          "cash": 63.90957807192157,
+          "debt": 20,
+          "ppe": 45,
+          "equity": 87.58721492297711,
+          "minority_equity": 6.499999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2032,
+          "revenue": 116.07120582140404,
+          "ebit": 13.928544698568484,
+          "nopat": 11.142835758854787,
+          "nwc": -11.607120582140404,
+          "fcff": 10.427593192050738,
+          "net_income_parent": 10.322835758854787,
+          "shares": 1.9000000000000004,
+          "eps": 5.433071452028834,
+          "dividend_per_share": 2.173228580811534,
+          "cash": 69.18803696043038,
+          "debt": 20,
+          "ppe": 46,
+          "equity": 93.58091637828998,
+          "minority_equity": 6.799999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2033,
+          "revenue": 118.99039664781235,
+          "ebit": 14.278847597737482,
+          "nopat": 11.423078078189986,
+          "nwc": -11.899039664781235,
+          "fcff": 10.714997160830817,
+          "net_income_parent": 10.603078078189986,
+          "shares": 1.8833333333333337,
+          "eps": 5.629952961870788,
+          "dividend_per_share": 2.251981184748315,
+          "cash": 74.6418028899852,
+          "debt": 20,
+          "ppe": 47,
+          "equity": 99.74276322520397,
+          "minority_equity": 7.099999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2034,
+          "revenue": 121.98300512350481,
+          "ebit": 14.637960614820576,
+          "nopat": 11.710368491856462,
+          "nwc": -12.198300512350482,
+          "fcff": 11.00962933942571,
+          "net_income_parent": 10.890368491856462,
+          "shares": 1.8666666666666671,
+          "eps": 5.834125977780246,
+          "dividend_per_share": 2.3336503911120983,
+          "cash": 80.27528483266832,
+          "debt": 20,
+          "ppe": 48,
+          "equity": 106.07698432031785,
+          "minority_equity": 7.399999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2035,
+          "revenue": 125.05087770236095,
+          "ebit": 15.006105324283313,
+          "nopat": 12.004884259426651,
+          "nwc": -12.505087770236095,
+          "fcff": 11.311671517312266,
+          "net_income_parent": 11.184884259426651,
+          "shares": 1.8500000000000005,
+          "eps": 6.045883383473864,
+          "dividend_per_share": 2.4183533533895454,
+          "cash": 86.09300264620991,
+          "debt": 20,
+          "ppe": 49,
+          "equity": 112.58791487597384,
+          "minority_equity": 7.699999999999998,
+          "investments": 10
+        },
+        {
+          "year": 2036,
+          "revenue": 128.19590727657533,
+          "ebit": 15.383508873189038,
+          "nopat": 12.306807098551232,
+          "nwc": -12.819590727657534,
+          "fcff": 11.621310055972671,
+          "net_income_parent": 11.486807098551232,
+          "shares": 1.833333333333334,
+          "eps": 6.2655311446643065,
+          "dividend_per_share": 2.5062124578657228,
+          "cash": 92.09958986276207,
+          "debt": 20,
+          "ppe": 50,
+          "equity": 119.27999913510456,
+          "minority_equity": 7.999999999999999,
+          "investments": 10
+        }
+      ],
+      "valuation": {
+        "enterprise_value": 130.58896816872857,
+        "explicit_pv": 64.93898199645975,
+        "terminal_pv": 65.64998617226884,
+        "net_nonoperating": 15,
+        "equity_value": 145.58896816872857,
+        "per_share": 72.79448408436429,
+        "terminal_share_ev": 0.5027222980079391
+      },
+      "terminal_fcff": 10.87921747511929,
+      "exit_price": 75.18637373597167,
+      "investor_irr": 0.1448750909140678,
+      "buy_ceiling": 28.932849133143783,
+      "return_ceiling": 28.932849133143783
+    },
+    "base": {
+      "rows": [
+        {
+          "year": 2027,
+          "revenue": 106.05,
+          "ebit": 15.907499999999999,
+          "nopat": 12.725999999999999,
+          "nwc": -10.605,
+          "fcff": 12.331,
+          "net_income_parent": 11.905999999999999,
+          "shares": 1.9833333333333334,
+          "eps": 6.003025210084033,
+          "dividend_per_share": 2.4012100840336132,
+          "cash": 46.5486,
+          "debt": 20,
+          "ppe": 41,
+          "equity": 66.9436,
+          "minority_equity": 5.3,
+          "investments": 10
+        },
+        {
+          "year": 2028,
+          "revenue": 112.466025,
+          "ebit": 16.86990375,
+          "nopat": 13.495923,
+          "nwc": -11.246602500000002,
+          "fcff": 13.137525499999999,
+          "net_income_parent": 12.675922999999997,
+          "shares": 1.9666666666666668,
+          "eps": 6.445384576271184,
+          "dividend_per_share": 2.578153830508474,
+          "cash": 53.5957563,
+          "debt": 20,
+          "ppe": 42,
+          "equity": 74.3491538,
+          "minority_equity": 5.6,
+          "investments": 10
+        },
+        {
+          "year": 2029,
+          "revenue": 119.27021951250002,
+          "ebit": 17.890532926875004,
+          "nopat": 14.312426341500004,
+          "nwc": -11.927021951250003,
+          "fcff": 13.992845792750005,
+          "net_income_parent": 13.492426341500002,
+          "shares": 1.9500000000000002,
+          "eps": 6.919192995641025,
+          "dividend_per_share": 2.767677198256411,
+          "cash": 61.17163155615,
+          "debt": 20,
+          "ppe": 43,
+          "equity": 82.24460960489999,
+          "minority_equity": 5.8999999999999995,
+          "investments": 10
+        },
+        {
+          "year": 2030,
+          "revenue": 126.48606779300628,
+          "ebit": 18.972910168950943,
+          "nopat": 15.178328135160754,
+          "nwc": -12.648606779300628,
+          "fcff": 14.89991296321138,
+          "net_income_parent": 14.358328135160754,
+          "shares": 1.9333333333333336,
+          "eps": 7.426721449221079,
+          "dividend_per_share": 2.9706885796884315,
+          "cash": 69.30821326529707,
+          "debt": 20,
+          "ppe": 44,
+          "equity": 90.65960648599645,
+          "minority_equity": 6.199999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2031,
+          "revenue": 134.13847489448318,
+          "ebit": 20.120771234172476,
+          "nopat": 16.09661698733798,
+          "nwc": -13.413847489448319,
+          "fcff": 15.861857697485672,
+          "net_income_parent": 15.276616987337981,
+          "shares": 1.916666666666667,
+          "eps": 7.970408862958945,
+          "dividend_per_share": 3.188163545183578,
+          "cash": 78.03942416784754,
+          "debt": 20,
+          "ppe": 45,
+          "equity": 99.62557667839923,
+          "minority_equity": 6.499999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2032,
+          "revenue": 142.25385262559942,
+          "ebit": 21.338077893839912,
+          "nopat": 17.070462315071932,
+          "nwc": -14.225385262559943,
+          "fcff": 16.882000088183556,
+          "net_income_parent": 16.25046231507193,
+          "shares": 1.9000000000000004,
+          "eps": 8.552874902669434,
+          "dividend_per_share": 3.421149961067774,
+          "cash": 87.40123933000233,
+          "debt": 20,
+          "ppe": 46,
+          "equity": 109.17585406744239,
+          "minority_equity": 6.799999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2033,
+          "revenue": 150.86021070944818,
+          "ebit": 22.629031606417225,
+          "nopat": 18.10322528513378,
+          "nwc": -15.086021070944819,
+          "fcff": 17.96386109351866,
+          "net_income_parent": 17.283225285133778,
+          "shares": 1.8833333333333337,
+          "eps": 9.176933779717048,
+          "dividend_per_share": 3.670773511886819,
+          "cash": 97.43181030946747,
+          "debt": 20,
+          "ppe": 47,
+          "equity": 119.34578923852266,
+          "minority_equity": 7.099999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2034,
+          "revenue": 159.9872534573698,
+          "ebit": 23.99808801860547,
+          "nopat": 19.198470414884376,
+          "nwc": -15.99872534573698,
+          "fcff": 19.111174689676538,
+          "net_income_parent": 18.378470414884372,
+          "shares": 1.8666666666666671,
+          "eps": 9.845609150830912,
+          "dividend_per_share": 3.9382436603323647,
+          "cash": 108.17159683319025,
+          "debt": 20,
+          "ppe": 48,
+          "equity": 130.17287148745328,
+          "minority_equity": 7.399999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2035,
+          "revenue": 169.6664822915407,
+          "ebit": 25.4499723437311,
+          "nopat": 20.35997787498488,
+          "nwc": -16.96664822915407,
+          "fcff": 20.327900758401974,
+          "net_income_parent": 19.53997787498488,
+          "shares": 1.8500000000000005,
+          "eps": 10.562150202694527,
+          "dividend_per_share": 4.224860081077811,
+          "cash": 119.66350644159827,
+          "debt": 20,
+          "ppe": 49,
+          "equity": 141.69685821244423,
+          "minority_equity": 7.699999999999998,
+          "investments": 10
+        },
+        {
+          "year": 2036,
+          "revenue": 179.9313044701789,
+          "ebit": 26.989695670526835,
+          "nopat": 21.59175653642147,
+          "nwc": -17.99313044701789,
+          "fcff": 21.61823875428529,
+          "net_income_parent": 20.771756536421467,
+          "shares": 1.833333333333334,
+          "eps": 11.330049019866252,
+          "dividend_per_share": 4.5320196079465,
+          "cash": 131.953042581315,
+          "debt": 20,
+          "ppe": 50,
+          "equity": 153.95991213429713,
+          "minority_equity": 7.999999999999999,
+          "investments": 10
+        }
+      ],
+      "valuation": {
+        "enterprise_value": 217.19570691190256,
+        "explicit_pv": 102.01566819837355,
+        "terminal_pv": 115.18003871352902,
+        "net_nonoperating": 15,
+        "equity_value": 232.19570691190256,
+        "per_share": 116.09785345595128,
+        "terminal_share_ev": 0.5303053193415446
+      },
+      "terminal_fcff": 19.08711277819658,
+      "exit_price": 135.96058823839502,
+      "investor_irr": 0.2222499975100708,
+      "buy_ceiling": 49.21588672962173,
+      "return_ceiling": 49.21588672962173
+    },
+    "bull": {
+      "rows": [
+        {
+          "year": 2027,
+          "revenue": 109.08,
+          "ebit": 19.6344,
+          "nopat": 15.70752,
+          "nwc": -10.908000000000001,
+          "fcff": 15.615520000000004,
+          "net_income_parent": 14.887519999999999,
+          "shares": 1.9833333333333334,
+          "eps": 7.506312605042016,
+          "dividend_per_share": 3.0025250420168064,
+          "cash": 48.640512,
+          "debt": 20,
+          "ppe": 41,
+          "equity": 68.732512,
+          "minority_equity": 5.3,
+          "investments": 10
+        },
+        {
+          "year": 2028,
+          "revenue": 118.98446400000002,
+          "ebit": 21.41720352,
+          "nopat": 17.133762816,
+          "nwc": -11.898446400000003,
+          "fcff": 17.124209216000004,
+          "net_income_parent": 16.313762816,
+          "shares": 1.9666666666666668,
+          "eps": 8.295133635254237,
+          "dividend_per_share": 3.318053454101695,
+          "cash": 58.21921608959999,
+          "debt": 20,
+          "ppe": 42,
+          "equity": 78.32076968959998,
+          "minority_equity": 5.6,
+          "investments": 10
+        },
+        {
+          "year": 2029,
+          "revenue": 129.78825333120002,
+          "ebit": 23.361885599616002,
+          "nopat": 18.6895084796928,
+          "nwc": -12.978825333120003,
+          "fcff": 18.7698874128128,
+          "net_income_parent": 17.8695084796928,
+          "shares": 1.9500000000000002,
+          "eps": 9.163850502406564,
+          "dividend_per_share": 3.6655402009626257,
+          "cash": 68.82130011053566,
+          "debt": 20,
+          "ppe": 43,
+          "equity": 88.84247477741566,
+          "minority_equity": 5.8999999999999995,
+          "investments": 10
+        },
+        {
+          "year": 2030,
+          "revenue": 141.573026733673,
+          "ebit": 25.48314481206114,
+          "nopat": 20.386515849648916,
+          "nwc": -14.157302673367301,
+          "fcff": 20.564993189896214,
+          "net_income_parent": 19.566515849648912,
+          "shares": 1.9333333333333336,
+          "eps": 10.120611646370126,
+          "dividend_per_share": 4.04824465854805,
+          "cash": 80.5396869605723,
+          "debt": 20,
+          "ppe": 44,
+          "equity": 100.382384287205,
+          "minority_equity": 6.199999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2031,
+          "revenue": 154.42785756109052,
+          "ebit": 27.797014360996293,
+          "nopat": 22.237611488797036,
+          "nwc": -15.442785756109053,
+          "fcff": 22.52309457153879,
+          "net_income_parent": 21.417611488797036,
+          "shares": 1.916666666666667,
+          "eps": 11.174405994154974,
+          "dividend_per_share": 4.469762397661989,
+          "cash": 93.47573693659227,
+          "debt": 20,
+          "ppe": 45,
+          "equity": 113.03295118048322,
+          "minority_equity": 6.499999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2032,
+          "revenue": 168.44990702763755,
+          "ebit": 30.320983264974757,
+          "nopat": 24.256786611979805,
+          "nwc": -16.844990702763756,
+          "fcff": 24.658991558634508,
+          "net_income_parent": 23.436786611979805,
+          "shares": 1.9000000000000004,
+          "eps": 12.335150848410422,
+          "dividend_per_share": 4.934060339364168,
+          "cash": 107.74001385043485,
+          "debt": 20,
+          "ppe": 46,
+          "equity": 126.89502314767111,
+          "minority_equity": 6.799999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2033,
+          "revenue": 183.74515858574705,
+          "ebit": 33.07412854543447,
+          "nopat": 26.459302836347575,
+          "nwc": -18.374515858574707,
+          "fcff": 26.988827992158527,
+          "net_income_parent": 25.63930283634758,
+          "shares": 1.8833333333333337,
+          "eps": 13.613789116644728,
+          "dividend_per_share": 5.445515646657892,
+          "cash": 123.45312070805434,
+          "debt": 20,
+          "ppe": 47,
+          "equity": 142.07860484947966,
+          "minority_equity": 7.099999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2034,
+          "revenue": 200.4292189853329,
+          "ebit": 36.07725941735992,
+          "nopat": 28.861807533887937,
+          "nwc": -20.042921898533294,
+          "fcff": 29.530213573846527,
+          "net_income_parent": 28.041807533887937,
+          "shares": 1.8666666666666671,
+          "eps": 15.022396893154248,
+          "dividend_per_share": 6.008958757261699,
+          "cash": 140.74661126834573,
+          "debt": 20,
+          "ppe": 48,
+          "equity": 158.70368936981245,
+          "minority_equity": 7.399999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2035,
+          "revenue": 218.62819206920116,
+          "ebit": 39.35307457245621,
+          "nopat": 31.482459657964966,
+          "nwc": -21.86281920692012,
+          "fcff": 32.302356966351795,
+          "net_income_parent": 30.66245965796497,
+          "shares": 1.8500000000000005,
+          "eps": 16.574302517818897,
+          "dividend_per_share": 6.62972100712756,
+          "cash": 159.76398437151155,
+          "debt": 20,
+          "ppe": 49,
+          "equity": 176.90116516459145,
+          "minority_equity": 7.699999999999998,
+          "investments": 10
+        },
+        {
+          "year": 2036,
+          "revenue": 238.47963190908465,
+          "ebit": 42.92633374363523,
+          "nopat": 34.34106699490819,
+          "nwc": -23.847963190908466,
+          "fcff": 35.32621097889654,
+          "net_income_parent": 33.52106699490819,
+          "shares": 1.833333333333334,
+          "eps": 18.284218360859008,
+          "dividend_per_share": 7.313687344343603,
+          "cash": 180.66176855244484,
+          "debt": 20,
+          "ppe": 50,
+          "equity": 196.81380536153637,
+          "minority_equity": 7.999999999999999,
+          "investments": 10
+        }
+      ],
+      "valuation": {
+        "enterprise_value": 329.71328519992426,
+        "explicit_pv": 146.52275045740106,
+        "terminal_pv": 183.19053474252317,
+        "net_nonoperating": 15,
+        "equity_value": 344.71328519992426,
+        "per_share": 172.35664259996213,
+        "terminal_share_ev": 0.5556055608479474
+      },
+      "terminal_fcff": 30.357503223498842,
+      "exit_price": 219.4106203303081,
+      "investor_irr": 0.28970972134666007,
+      "buy_ceiling": 76.13883013188672,
+      "return_ceiling": 76.13883013188672
+    },
+    "stress": {
+      "rows": [
+        {
+          "year": 2027,
+          "revenue": 101.50499999999998,
+          "ebit": 7.612874999999998,
+          "nopat": 6.090299999999999,
+          "nwc": -10.1505,
+          "fcff": 5.240799999999998,
+          "net_income_parent": 5.270299999999999,
+          "shares": 2.0,
+          "eps": 2.6351499999999994,
+          "dividend_per_share": 1.0540599999999998,
+          "cash": 42.61268,
+          "debt": 20,
+          "ppe": 41,
+          "equity": 63.46217999999999,
+          "minority_equity": 5.3,
+          "investments": 10
+        },
+        {
+          "year": 2028,
+          "revenue": 103.03265024999997,
+          "ebit": 7.727448768749998,
+          "nopat": 6.181959014999999,
+          "nwc": -10.303265024999998,
+          "fcff": 5.334724039999998,
+          "net_income_parent": 5.361959014999999,
+          "shares": 2.0,
+          "eps": 2.6809795074999996,
+          "dividend_per_share": 1.072391803,
+          "cash": 45.282620433999995,
+          "debt": 20,
+          "ppe": 42,
+          "equity": 66.97935540899998,
+          "minority_equity": 5.6,
+          "investments": 10
+        },
+        {
+          "year": 2029,
+          "revenue": 104.58329163626246,
+          "ebit": 7.843746872719684,
+          "nopat": 6.274997498175748,
+          "nwc": -10.458329163626246,
+          "fcff": 5.4300616368019945,
+          "net_income_parent": 5.454997498175748,
+          "shares": 2.0,
+          "eps": 2.727498749087874,
+          "dividend_per_share": 1.0909994996351497,
+          "cash": 48.01068307153169,
+          "debt": 20,
+          "ppe": 43,
+          "equity": 70.55235390790541,
+          "minority_equity": 5.8999999999999995,
+          "investments": 10
+        },
+        {
+          "year": 2030,
+          "revenue": 106.15727017538819,
+          "ebit": 7.961795263154114,
+          "nopat": 6.369436210523292,
+          "nwc": -10.61572701753882,
+          "fcff": 5.526834064435866,
+          "net_income_parent": 5.549436210523292,
+          "shares": 2.0,
+          "eps": 2.774718105261646,
+          "dividend_per_share": 1.1098872421046584,
+          "cash": 50.797742651758234,
+          "debt": 20,
+          "ppe": 44,
+          "equity": 74.1820156342194,
+          "minority_equity": 6.199999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2031,
+          "revenue": 107.75493709152776,
+          "ebit": 8.081620281864582,
+          "nopat": 6.465296225491667,
+          "nwc": -10.775493709152776,
+          "fcff": 5.625062917105623,
+          "net_income_parent": 5.645296225491666,
+          "shares": 2.0,
+          "eps": 2.822648112745833,
+          "dividend_per_share": 1.1290592450983332,
+          "cash": 53.64468707866719,
+          "debt": 20,
+          "ppe": 45,
+          "equity": 77.86919336951439,
+          "minority_equity": 6.499999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2032,
+          "revenue": 109.37664889475525,
+          "ebit": 8.203248667106644,
+          "nopat": 6.562598933685315,
+          "nwc": -10.937664889475526,
+          "fcff": 5.724770114008065,
+          "net_income_parent": 5.742598933685316,
+          "shares": 2.0,
+          "eps": 2.871299466842658,
+          "dividend_per_share": 1.1485197867370631,
+          "cash": 56.55241761920113,
+          "debt": 20,
+          "ppe": 46,
+          "equity": 81.61475272972558,
+          "minority_equity": 6.799999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2033,
+          "revenue": 111.0227674606213,
+          "ebit": 8.326707559546596,
+          "nopat": 6.661366047637277,
+          "nwc": -11.102276746062131,
+          "fcff": 5.8259779042238815,
+          "net_income_parent": 5.841366047637278,
+          "shares": 2.0,
+          "eps": 2.920683023818639,
+          "dividend_per_share": 1.1682732095274557,
+          "cash": 59.5218491043701,
+          "debt": 20,
+          "ppe": 47,
+          "equity": 85.41957235830795,
+          "minority_equity": 7.099999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2034,
+          "revenue": 112.69366011090364,
+          "ebit": 8.452024508317772,
+          "nopat": 6.761619606654218,
+          "nwc": -11.269366011090364,
+          "fcff": 5.928708871682451,
+          "net_income_parent": 5.941619606654218,
+          "shares": 2.0,
+          "eps": 2.970809803327109,
+          "dividend_per_share": 1.1883239213308436,
+          "cash": 62.55391013339085,
+          "debt": 20,
+          "ppe": 48,
+          "equity": 89.28454412230047,
+          "minority_equity": 7.399999999999999,
+          "investments": 10
+        },
+        {
+          "year": 2035,
+          "revenue": 114.38969969557272,
+          "ebit": 8.579227477167953,
+          "nopat": 6.863381981734363,
+          "nwc": -11.438969969557272,
+          "fcff": 6.0329859402012715,
+          "net_income_parent": 6.043381981734362,
+          "shares": 2.0,
+          "eps": 3.021690990867181,
+          "dividend_per_share": 1.2086763963468725,
+          "cash": 65.64954328089837,
+          "debt": 20,
+          "ppe": 49,
+          "equity": 93.21057331134108,
+          "minority_equity": 7.699999999999998,
+          "investments": 10
+        },
+        {
+          "year": 2036,
+          "revenue": 116.11126467599108,
+          "ebit": 8.70834485069933,
+          "nopat": 6.966675880559464,
+          "nwc": -11.611126467599108,
+          "fcff": 6.1388323786013,
+          "net_income_parent": 6.146675880559464,
+          "shares": 2.0,
+          "eps": 3.073337940279732,
+          "dividend_per_share": 1.229335176111893,
+          "cash": 68.80970530727588,
+          "debt": 20,
+          "ppe": 50,
+          "equity": 97.19857883967674,
+          "minority_equity": 7.999999999999999,
+          "investments": 10
+        }
+      ],
+      "valuation": {
+        "enterprise_value": 73.17259627386957,
+        "explicit_pv": 36.00924662818864,
+        "terminal_pv": 37.16334964568094,
+        "net_nonoperating": 15,
+        "equity_value": 88.17259627386957,
+        "per_share": 44.086298136934786,
+        "terminal_share_ev": 0.5078861696609257
+      },
+      "terminal_fcff": 6.158541478414566,
+      "exit_price": 36.88005528335678,
+      "investor_irr": 0.05548279337879769,
+      "buy_ceiling": 14.728568603943913,
+      "return_ceiling": 14.728568603943913
+    }
+  },
+  "arithmetic_audit": {
+    "bear": {
+      "arithmetic": "PASS",
+      "terminal_share_ev": 0.5027222980079391,
+      "flags": [
+        "net operating working capital negative; test unwind"
+      ],
+      "economic_assumptions": "NOT_CERTIFIED"
+    },
+    "base": {
+      "arithmetic": "PASS",
+      "terminal_share_ev": 0.5303053193415446,
+      "flags": [
+        "net operating working capital negative; test unwind"
+      ],
+      "economic_assumptions": "NOT_CERTIFIED"
+    },
+    "bull": {
+      "arithmetic": "PASS",
+      "terminal_share_ev": 0.5556055608479474,
+      "flags": [
+        "net operating working capital negative; test unwind"
+      ],
+      "economic_assumptions": "NOT_CERTIFIED"
+    },
+    "stress": {
+      "arithmetic": "PASS",
+      "terminal_share_ev": 0.5078861696609257,
+      "flags": [
+        "net operating working capital negative; test unwind"
+      ],
+      "economic_assumptions": "NOT_CERTIFIED"
+    }
+  },
+  "sensitivity": [
+    {
+      "wacc": 0.08,
+      "growth": 0.01,
+      "per_share": 128.4231238477193
+    },
+    {
+      "wacc": 0.08,
+      "growth": 0.02,
+      "per_share": 134.75719249624018
+    },
+    {
+      "wacc": 0.08,
+      "growth": 0.025,
+      "per_share": 138.74250363155357
+    },
+    {
+      "wacc": 0.08,
+      "growth": 0.03,
+      "per_share": 143.49153979051636
+    },
+    {
+      "wacc": 0.09,
+      "growth": 0.01,
+      "per_share": 112.24331784666558
+    },
+    {
+      "wacc": 0.09,
+      "growth": 0.02,
+      "per_share": 116.09785345595128
+    },
+    {
+      "wacc": 0.09,
+      "growth": 0.025,
+      "per_share": 118.43479617204692
+    },
+    {
+      "wacc": 0.09,
+      "growth": 0.03,
+      "per_share": 121.13589436498951
+    },
+    {
+      "wacc": 0.1,
+      "growth": 0.01,
+      "per_share": 99.70867911362168
+    },
+    {
+      "wacc": 0.1,
+      "growth": 0.02,
+      "per_share": 102.1058431665104
+    },
+    {
+      "wacc": 0.1,
+      "growth": 0.025,
+      "per_share": 103.5163930754449
+    },
+    {
+      "wacc": 0.1,
+      "growth": 0.03,
+      "per_share": 105.10862974079956
+    },
+    {
+      "wacc": 0.11,
+      "growth": 0.01,
+      "per_share": 89.72292705741029
+    },
+    {
+      "wacc": 0.11,
+      "growth": 0.02,
+      "per_share": 91.2268849583499
+    },
+    {
+      "wacc": 0.11,
+      "growth": 0.025,
+      "per_share": 92.08920054266258
+    },
+    {
+      "wacc": 0.11,
+      "growth": 0.03,
+      "per_share": 93.04346332184437
+    },
+    {
+      "wacc": 0.12,
+      "growth": 0.01,
+      "per_share": 81.58858981470635
+    },
+    {
+      "wacc": 0.12,
+      "growth": 0.02,
+      "per_share": 82.528158787472
+    },
+    {
+      "wacc": 0.12,
+      "growth": 0.025,
+      "per_share": 83.05382511976865
+    },
+    {
+      "wacc": 0.12,
+      "growth": 0.03,
+      "per_share": 83.62502480799512
+    }
+  ],
+  "gates": {
+    "quality": {
+      "status": "UNKNOWN"
+    },
+    "fatal_risk_absent": {
+      "status": "UNKNOWN"
+    },
+    "evidence": {
+      "status": "UNKNOWN",
+      "basis": [
+        "revenue",
+        "cost",
+        "ocf",
+        "capex",
+        "fcf",
+        "assets",
+        "liabilities",
+        "equity",
+        "shares",
+        "net_income_parent",
+        "eps_basis_shares",
+        "eps"
+      ]
+    },
+    "audit": {
+      "status": "UNKNOWN",
+      "basis": {
+        "reviewed": false,
+        "reviewer": null,
+        "findings": [],
+        "unresolved_material_errors": null
+      }
+    },
+    "return": {
+      "status": "PASS",
+      "basis": {
+        "irr": 0.2222499975100708,
+        "threshold": 0.15
+      }
+    },
+    "margin": {
+      "status": "PASS",
+      "basis": {
+        "price": 30,
+        "ceiling": 49.21588672962173
+      }
+    },
+    "opportunity": {
+      "status": "UNKNOWN",
+      "reason": "insufficient comparable alternatives"
+    }
+  },
+  "decision": {
+    "action": "DEFER",
+    "reason": "data or audit gate not passed",
+    "risk": {
+      "status": "UNKNOWN",
+      "max_weight": null
+    },
+    "automatic_trade": false
+  },
+  "warnings": [
+    "Year-end convention; approximation is not exact-date valuation.",
+    "Source and qualitative verification require independent review.",
+    "Stress intrinsic-value loss is not a maximum market drawdown.",
+    "No automatic trading."
+  ]
+}

@@ -1,0 +1,13 @@
+# Legacy V2.1 normalization reference
+
+This describes legacy data contracts retained for regression. Production V3 uses archived byte-derived facts and the case/source-bound review documented in `v3-data-pipeline.md` and `v3-case-and-review.md`. Do not use this older schema to authorize V3 decision gates.
+
+# Evidence and normalization
+
+Freeze `as_of` (ISO date). Each record: `id`, `metric`, `scope`, `value`, `unit`, `published_at`, `period_end`, `source`, `locator`, `grade`. Grade A: original issuer/regulator source actually inspected; B: credible secondary/market source; C: estimate or indirect source. Forecasts belong in separate scenario assumptions, not actual evidence. Keep original raw source artifact and quote/locator, currency, period start, original units and any adjustments. Link every critical model baseline to original evidence or transparent forecast assumption.
+
+Canonical units: CNY_bn, shares_bn, ratio, CNY/share, GWh. `normalize` handles CNY, CNY_thousand, CNY_million, CNY_100m, CNY_bn, shares, shares_100m, shares_bn, ratio, percent. A fact records `evidence_id`, `metric`, `scope`, `raw_value`, `raw_unit`, `value`, `unit`, `period_end`. Reconciliation checks grade A and equal converted values, period and scope. CNY/share and GWh support identity conversion only; never force a non-monetary measure into CNY units. Currency conversion requires dated FX evidence and original currency; supplied implementation accepts only normalized CNY for finance.
+
+`actual`: revenue, cost, ocf, capex, fcf, assets, liabilities, equity (total consolidated), shares (economic ending shares), net_income_parent, eps_basis_shares (matching weighted average), eps. All numeric fields must have corresponding fact records; derived facts retain original components and arithmetic. Use FCF=OCF−capex, assets=liabilities+equity, EPS=parent net income/weighted average shares. This schema checks a summary, not full GAAP statements. Reconcile cumulative quarters before differencing, and TTM=prior annual+current YTD−prior comparable YTD. Handle restatements explicitly; no lookahead. Keep unit-aware CSV headers (e.g. `revenue_CNY_bn`, `economic_shares_bn`). Use a distinct `forecast` tag and provenance for all estimates.
+
+Manual checks not automated: authenticity of PDFs, reported financial definitions, unit metadata accuracy, FX, corporate action dates, cash restrictions, source reconciliation of full balance sheet, operating versus financing classification, historical valuation adjusted-price series. Code cannot prove a fabricated ledger is real. Have reviewer inspect source links/extracts; do not claim source review without doing it.

@@ -1,0 +1,24 @@
+{
+  "case_sha256": "REPLACE_FROM_RESULT",
+  "bundle_sha256": "REPLACE_FROM_RESULT",
+  "reviewer": "HUMAN_REVIEWER_NAME",
+  "source_status": "UNKNOWN",
+  "economic_status": "UNKNOWN",
+  "source_findings": "Document actual independent source review; do not self-certify.",
+  "economic_findings": "Document actual independent economic review.",
+  "judgments": {
+    "quality": {
+      "status": "UNKNOWN"
+    },
+    "fatal_risk_absent": {
+      "status": "UNKNOWN"
+    }
+  },
+  "risk_policy": {
+    "user_confirmed": false,
+    "weight": null,
+    "loss_budget": null,
+    "stress_decline": null,
+    "proposed_weight": null
+  }
+}

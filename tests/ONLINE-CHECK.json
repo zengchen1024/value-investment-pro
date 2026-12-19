@@ -1,0 +1,21 @@
+{
+  "version": "3.0.0",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "database": "/tmp/vip3-online-acceptance.sqlite",
+  "pypdf_available": true,
+  "tools": 29,
+  "online": {
+    "cninfo": {
+      "status": "FAIL",
+      "error": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+    },
+    "eastmoney_price": {
+      "status": "FAIL",
+      "error": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+    },
+    "eastmoney_income": {
+      "status": "FAIL",
+      "error": "<urlopen error [Errno -3] Temporary failure in name resolution>"
+    }
+  }
+}

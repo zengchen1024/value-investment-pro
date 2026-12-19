@@ -1,0 +1,1311 @@
+{
+  "as_of": "2026-12-31",
+  "valuation_date_basis": "year_end_actual",
+  "actual": {
+    "revenue": 100,
+    "cost": 70,
+    "ocf": 15,
+    "capex": 5,
+    "fcf": 10,
+    "assets": 100,
+    "liabilities": 40,
+    "equity": 60,
+    "shares": 2,
+    "net_income_parent": 10,
+    "eps_basis_shares": 2,
+    "eps": 5
+  },
+  "evidence": [
+    {
+      "id": "revenue",
+      "metric": "revenue",
+      "scope": "synthetic",
+      "value": 100,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row revenue",
+      "grade": "A"
+    },
+    {
+      "id": "cost",
+      "metric": "cost",
+      "scope": "synthetic",
+      "value": 70,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row cost",
+      "grade": "A"
+    },
+    {
+      "id": "ocf",
+      "metric": "ocf",
+      "scope": "synthetic",
+      "value": 15,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row ocf",
+      "grade": "A"
+    },
+    {
+      "id": "capex",
+      "metric": "capex",
+      "scope": "synthetic",
+      "value": 5,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row capex",
+      "grade": "A"
+    },
+    {
+      "id": "fcf",
+      "metric": "fcf",
+      "scope": "synthetic",
+      "value": 10,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row fcf",
+      "grade": "A"
+    },
+    {
+      "id": "assets",
+      "metric": "assets",
+      "scope": "synthetic",
+      "value": 100,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row assets",
+      "grade": "A"
+    },
+    {
+      "id": "liabilities",
+      "metric": "liabilities",
+      "scope": "synthetic",
+      "value": 40,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row liabilities",
+      "grade": "A"
+    },
+    {
+      "id": "equity",
+      "metric": "equity",
+      "scope": "synthetic",
+      "value": 60,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row equity",
+      "grade": "A"
+    },
+    {
+      "id": "shares",
+      "metric": "shares",
+      "scope": "synthetic",
+      "value": 2,
+      "unit": "shares_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row shares",
+      "grade": "A"
+    },
+    {
+      "id": "net_income_parent",
+      "metric": "net_income_parent",
+      "scope": "synthetic",
+      "value": 10,
+      "unit": "CNY_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row net_income_parent",
+      "grade": "A"
+    },
+    {
+      "id": "eps_basis_shares",
+      "metric": "eps_basis_shares",
+      "scope": "synthetic",
+      "value": 2,
+      "unit": "shares_bn",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row eps_basis_shares",
+      "grade": "A"
+    },
+    {
+      "id": "eps",
+      "metric": "eps",
+      "scope": "synthetic",
+      "value": 5,
+      "unit": "CNY/share",
+      "published_at": "2026-12-31",
+      "period_end": "2026-12-31",
+      "source": "https://example.com/synthetic-not-real",
+      "locator": "synthetic row eps",
+      "grade": "A"
+    }
+  ],
+  "facts": [
+    {
+      "evidence_id": "revenue",
+      "metric": "revenue",
+      "scope": "synthetic",
+      "raw_value": 100,
+      "raw_unit": "CNY_bn",
+      "value": 100,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "cost",
+      "metric": "cost",
+      "scope": "synthetic",
+      "raw_value": 70,
+      "raw_unit": "CNY_bn",
+      "value": 70,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "ocf",
+      "metric": "ocf",
+      "scope": "synthetic",
+      "raw_value": 15,
+      "raw_unit": "CNY_bn",
+      "value": 15,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "capex",
+      "metric": "capex",
+      "scope": "synthetic",
+      "raw_value": 5,
+      "raw_unit": "CNY_bn",
+      "value": 5,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "fcf",
+      "metric": "fcf",
+      "scope": "synthetic",
+      "raw_value": 10,
+      "raw_unit": "CNY_bn",
+      "value": 10,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "assets",
+      "metric": "assets",
+      "scope": "synthetic",
+      "raw_value": 100,
+      "raw_unit": "CNY_bn",
+      "value": 100,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "liabilities",
+      "metric": "liabilities",
+      "scope": "synthetic",
+      "raw_value": 40,
+      "raw_unit": "CNY_bn",
+      "value": 40,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "equity",
+      "metric": "equity",
+      "scope": "synthetic",
+      "raw_value": 60,
+      "raw_unit": "CNY_bn",
+      "value": 60,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "shares",
+      "metric": "shares",
+      "scope": "synthetic",
+      "raw_value": 2,
+      "raw_unit": "shares_bn",
+      "value": 2,
+      "unit": "shares_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "net_income_parent",
+      "metric": "net_income_parent",
+      "scope": "synthetic",
+      "raw_value": 10,
+      "raw_unit": "CNY_bn",
+      "value": 10,
+      "unit": "CNY_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "eps_basis_shares",
+      "metric": "eps_basis_shares",
+      "scope": "synthetic",
+      "raw_value": 2,
+      "raw_unit": "shares_bn",
+      "value": 2,
+      "unit": "shares_bn",
+      "period_end": "2026-12-31"
+    },
+    {
+      "evidence_id": "eps",
+      "metric": "eps",
+      "scope": "synthetic",
+      "raw_value": 5,
+      "raw_unit": "CNY/share",
+      "value": 5,
+      "unit": "CNY/share",
+      "period_end": "2026-12-31"
+    }
+  ],
+  "scenarios": {
+    "bear": {
+      "unit": "CNY_bn",
+      "share_unit": "shares_bn",
+      "base_year": 2026,
+      "valuation_date": "2026-12-31",
+      "base": {
+        "revenue": 100,
+        "nwc": -10,
+        "cash": 40,
+        "debt": 20,
+        "shares": 2,
+        "ppe": 40,
+        "equity": 60,
+        "minority_equity": 5,
+        "investments": 10
+      },
+      "bridge": {
+        "cash": 40,
+        "restricted_cash": 2,
+        "operating_cash": 8,
+        "investments": 10,
+        "debt": 20,
+        "minority_value": 5,
+        "other_claims": 0
+      },
+      "years": [
+        {
+          "year": 2027,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2028,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2029,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2030,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2031,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2032,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2033,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2034,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2035,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2036,
+          "volume_growth": 0.015,
+          "price_growth": 0.01,
+          "ebit_margin": 0.12,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        }
+      ],
+      "terminal": {
+        "growth": 0.02,
+        "incremental_roic": 0.15
+      },
+      "wacc": 0.09,
+      "exit_pe": 12,
+      "price": 30,
+      "required_return": 0.15,
+      "margin": 0.25,
+      "minimum_cash": 8
+    },
+    "base": {
+      "unit": "CNY_bn",
+      "share_unit": "shares_bn",
+      "base_year": 2026,
+      "valuation_date": "2026-12-31",
+      "base": {
+        "revenue": 100,
+        "nwc": -10,
+        "cash": 40,
+        "debt": 20,
+        "shares": 2,
+        "ppe": 40,
+        "equity": 60,
+        "minority_equity": 5,
+        "investments": 10
+      },
+      "bridge": {
+        "cash": 40,
+        "restricted_cash": 2,
+        "operating_cash": 8,
+        "investments": 10,
+        "debt": 20,
+        "minority_value": 5,
+        "other_claims": 0
+      },
+      "years": [
+        {
+          "year": 2027,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2028,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2029,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2030,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2031,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2032,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2033,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2034,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2035,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2036,
+          "volume_growth": 0.05,
+          "price_growth": 0.01,
+          "ebit_margin": 0.15,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        }
+      ],
+      "terminal": {
+        "growth": 0.02,
+        "incremental_roic": 0.15
+      },
+      "wacc": 0.09,
+      "exit_pe": 12,
+      "price": 30,
+      "required_return": 0.15,
+      "margin": 0.25,
+      "minimum_cash": 8
+    },
+    "bull": {
+      "unit": "CNY_bn",
+      "share_unit": "shares_bn",
+      "base_year": 2026,
+      "valuation_date": "2026-12-31",
+      "base": {
+        "revenue": 100,
+        "nwc": -10,
+        "cash": 40,
+        "debt": 20,
+        "shares": 2,
+        "ppe": 40,
+        "equity": 60,
+        "minority_equity": 5,
+        "investments": 10
+      },
+      "bridge": {
+        "cash": 40,
+        "restricted_cash": 2,
+        "operating_cash": 8,
+        "investments": 10,
+        "debt": 20,
+        "minority_value": 5,
+        "other_claims": 0
+      },
+      "years": [
+        {
+          "year": 2027,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2028,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2029,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2030,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2031,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2032,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2033,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2034,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2035,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2036,
+          "volume_growth": 0.08,
+          "price_growth": 0.01,
+          "ebit_margin": 0.18,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0.5,
+          "buyback_price": 30,
+          "debt_change": 0
+        }
+      ],
+      "terminal": {
+        "growth": 0.02,
+        "incremental_roic": 0.15
+      },
+      "wacc": 0.09,
+      "exit_pe": 12,
+      "price": 30,
+      "required_return": 0.15,
+      "margin": 0.25,
+      "minimum_cash": 8
+    },
+    "stress": {
+      "unit": "CNY_bn",
+      "share_unit": "shares_bn",
+      "base_year": 2026,
+      "valuation_date": "2026-12-31",
+      "base": {
+        "revenue": 100,
+        "nwc": -10,
+        "cash": 40,
+        "debt": 20,
+        "shares": 2,
+        "ppe": 40,
+        "equity": 60,
+        "minority_equity": 5,
+        "investments": 10
+      },
+      "bridge": {
+        "cash": 40,
+        "restricted_cash": 2,
+        "operating_cash": 8,
+        "investments": 10,
+        "debt": 20,
+        "minority_value": 5,
+        "other_claims": 0
+      },
+      "years": [
+        {
+          "year": 2027,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2028,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2029,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2030,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2031,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2032,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2033,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2034,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2035,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        },
+        {
+          "year": 2036,
+          "volume_growth": 0.005,
+          "price_growth": 0.01,
+          "ebit_margin": 0.075,
+          "tax_rate": 0.2,
+          "da": 4,
+          "capex": 5,
+          "nwc_ratio": -0.1,
+          "interest_rate": 0.03,
+          "investment_income": 0.2,
+          "minority_profit": 0.5,
+          "minority_dividend": 0.2,
+          "payout": 0.4,
+          "buyback": 0,
+          "buyback_price": 30,
+          "debt_change": 0
+        }
+      ],
+      "terminal": {
+        "growth": 0.02,
+        "incremental_roic": 0.15
+      },
+      "wacc": 0.09,
+      "exit_pe": 12,
+      "price": 30,
+      "required_return": 0.15,
+      "margin": 0.25,
+      "minimum_cash": 8
+    }
+  },
+  "held": true,
+  "primary_sources_reviewed": false,
+  "audit": {
+    "reviewed": false,
+    "reviewer": null,
+    "findings": [],
+    "unresolved_material_errors": null
+  },
+  "judgments": {
+    "quality": {
+      "status": "UNKNOWN"
+    },
+    "fatal_risk_absent": {
+      "status": "UNKNOWN"
+    }
+  },
+  "risk_policy": {
+    "user_confirmed": false,
+    "weight": null,
+    "loss_budget": null,
+    "stress_decline": null,
+    "proposed_weight": null
+  },
+  "alternatives": [],
+  "baseline_provenance": {
+    "revenue": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "nwc": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "cash": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "debt": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "shares": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "ppe": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "equity": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "minority_equity": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "investments": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "bridge.cash": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "bridge.restricted_cash": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "bridge.operating_cash": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "bridge.investments": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "bridge.debt": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "bridge.minority_value": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "bridge.other_claims": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "price": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    }
+  },
+  "scenario_rationales": {
+    "bear": "Synthetic illustrative scenario, not a company forecast.",
+    "base": "Synthetic illustrative scenario, not a company forecast.",
+    "bull": "Synthetic illustrative scenario, not a company forecast.",
+    "stress": "Synthetic illustrative scenario, not a company forecast."
+  }
+}
