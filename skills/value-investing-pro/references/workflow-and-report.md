@@ -4,9 +4,16 @@ The CLI and MCP tools call the same application services (`src/vip/v3/workflow.p
 `adversarial.py`, `report.py`) over SQLite schema v3. Research runs are persistent,
 resumable, hash-verifiable and content-addressed; no background daemon is required.
 
+## Research modes (explicit `research_mode` in request)
+- `ordinary_research` (`ordinary`): single-pass conditional research; skips `NEEDS_REVIEW` automatically with explicit disclosure (source/economic gates stay UNKNOWN without a real human review), requires no adversarial review, and cannot certify positive action (`positive_action_certification=UNKNOWN`; never `BUY_REVIEW`).
+- `deep_research` (`deep`): skips human review like ordinary but requires a current independent adversarial AI review with no unresolved `CRITICAL`/`MAJOR` findings. Missing/stale/unresolved-major review sets workflow `NEEDS_ADVERSARIAL_REVIEW`; submitting or re-reviewing the adversarial review auto-resumes and updates decision/report, still without positive action certification.
+- `formal_action_review` (`formal`): rejects `allow_unreviewed:true`; requires separate local human `register-review` plus a current valid adversarial review (`NEEDS_ADVERSARIAL_REVIEW` until then) plus all deterministic gates. Only formal mode can produce `BUY_REVIEW` and `positive_action_certified=true` through `positive_action_certification=PASS` (formal mode + adversarial gate PASS with no unresolved CRITICAL/MAJOR + all other gates PASS).
+- Omitting `research_mode` preserves legacy behavior for backward compatibility. Status exposes `research_mode`, `awaiting` (`structured_ai_handoff`/`human_review`/`adversarial_review`), `adversarial_review_gate`, `positive_action_certification`, `positive_action_certified`, and masks stale decision summaries with a warning.
+
 ## Stages and statuses
 Stages are fixed and ordered:
 `collect → normalize → snapshot → historical_metrics → NEEDS_AI → forecast → valuation → mathematical_audit → NEEDS_REVIEW → opportunity_risk → decision → report → archive`.
+Stage statuses are `PENDING/RUNNING/PASSED/FAILED/NEEDS_AI/NEEDS_REVIEW/SKIPPED`; workflow statuses additionally include `PAUSED`, `NEEDS_ADVERSARIAL_REVIEW`, `STALE`, `CORRUPT`, `COMPLETED`. `SKIPPED` is only allowed for NEEDS_REVIEW with a logged reason (explicit `allow_unreviewed` legacy or ordinary/deep mode) and never substitutes for a human approval or required gate.
 
 Each stage attempt is stored append-only (`workflow_stages`) with `PENDING/RUNNING/PASSED/FAILED/NEEDS_AI/NEEDS_REVIEW/SKIPPED`, attempt number, input digest, input/output artifact IDs, JSON log and error. `SKIPPED` requires a non-empty reason and is only used for an explicitly allowed skipped human-review step; it never substitutes for a required gate. Failures/interruption leave records in place; `resume` retries the failed/unfinished stage, reuses valid upstream stages, and invalidates downstream stages when inputs/upstream artifacts change. Old attempts and artifacts are never deleted. Two workflows with the same `idempotency_key` reuse the same run; an identical request returns `idempotent_replay=true` with no new attempts/artifacts; changed inputs update the run and recompute stale downstream stages.
 
@@ -22,6 +29,7 @@ Request JSON:
   "actual_period": "2025-12-31",
   "collect": {"fetch": false, "start": "2024-01-01", "filing_pages": 1},
   "held": false,
+  "research_mode": "ordinary_research|deep_research|formal_action_review",
   "allow_unreviewed": false,
   "alternative_run_ids": [],
   "assumptions": {"...": "structured compact build spec OR wrapper {'schema':'vip-ai-assumptions-1','assumptions': spec, ...}"},
@@ -29,7 +37,7 @@ Request JSON:
   "narrative": {"executive_summary": "Qualitative text using {{field:valuation.base.per_share}} only for key values."}
 }
 ```
-Exactly one of `case` / `assumptions` may be present (or neither to pause at `NEEDS_AI`). `collect.fetch=true` performs bounded provider collection inside the collect stage; default archived mode makes no network request. `allow_unreviewed=true` must be explicit; it skips the human review step with a recorded reason while source/economic gates remain UNKNOWN and decision remains DEFER. Never use it to claim review approval.
+Exactly one of `case` / `assumptions` may be present (or neither to pause at `NEEDS_AI`). `collect.fetch=true` performs bounded provider collection inside the collect stage; default archived mode makes no network request. `research_mode` selects ordinary/deep/formal semantics above (formal rejects `allow_unreviewed:true`). `allow_unreviewed=true` is only a legacy explicit skip; it records a reason while source/economic gates remain UNKNOWN and decision remains DEFER. Never use it to claim review approval.
 
 CLI:
 ```bash
@@ -65,7 +73,8 @@ AI/MCP tools cannot register or approve this review. Local registration is an at
 2. An independent adversarial reviewer submits `submit_adversarial_review` with `reviewer`, optional binding hashes (must match current), `findings` (`finding_id`, `severity` CRITICAL/MAJOR/MINOR/INFO, `claim`, `evidence`, optional `evidence_ids`, `suggested_fix`) and optional `summary`. It cannot approve gates, cannot use a human role, and cannot set human review/status fields.
 3. Primary researcher records `submit_review_response` with `changes_summary` and per-finding responses. This is not independent closure; findings stay open.
 4. After revising inputs, the next independent review supplies `supersedes` (or defaults to the latest) and `responses_to_previous` covering every prior `finding_id` with status RESOLVED/ADDRESSED/PARTIAL/NOT_ADDRESSED/STILL_OPEN plus rationale. All prior findings must be addressed; new findings remain open until a later re-review.
-5. Any case/bundle/result change makes bound reviews stale automatically (`stale=true`); stale reviews cannot be claimed current and must be re-reviewed with `submit_adversarial_review`. The platform cannot prove reviewer independence; every record sets `identity_authenticated=false` with a limitation note and never claims certified independent or human review. Submitting a review invalidates and recomputes the report stage on resume so the current review status is shown.
+5. Any case/bundle/result/evaluation/decision change (including substantive human review content or alternatives) makes bound reviews stale automatically (`stale=true`); stale reviews cannot be claimed current and must be re-reviewed with `submit_adversarial_review`. Review self-submission does not stale itself; the evaluation binding hash excludes adversarial gate fields only. The platform cannot prove reviewer independence; every record sets `identity_authenticated=false` with a limitation note and never claims certified independent or human review.
+6. Positive-action gate: `adversarial_review` is PASS only for a current review with no unresolved CRITICAL/MAJOR findings (open minor/info disclosed); missing review is UNKNOWN, stale/invalid review or unresolved major/critical is FAIL, identity_authenticated=false is always disclosed in gate basis, warnings, status and report. `positive_action_certification` is PASS only in explicit formal_action_review mode with all gates and adversarial gate PASS. Workflow decision/report re-finalize on review submission; deep/formal workflows auto-resume on adversarial review submission when waiting at NEEDS_ADVERSARIAL_REVIEW.
 
 ## Program report, manifest and tamper detection
 The report stage generates three artifacts: structured `report_data` (program fields + tables), `report_markdown`, and `report_manifest`. Program fields cover historical actuals (UNKNOWN for missing, never zero), scenario valuation/exit/IRR, value range, stress/combined stress, sensitivities, deterministic gates, decision and metadata, each with field ID, value, unit, format, display, status and source path. Tables reference field IDs and carry explicit units.

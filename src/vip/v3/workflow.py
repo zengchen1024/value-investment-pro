@@ -1012,8 +1012,9 @@ def _stage_needs_review(ctx):
     snapshot_id = ctx.get('snapshot_id')
     bundle = pipeline.materialize(db, case, snapshot_id=snapshot_id)
     review, state = pipeline._review_lookup(db, case, bundle)
+    mode = _research_mode(ctx['request'])
     base_payload = {'stage': 'NEEDS_REVIEW', 'case_sha256': sha(canonical(case)),
-                    'bundle_sha256': bundle['digest'], 'review_state': state}
+                    'bundle_sha256': bundle['digest'], 'review_state': state, 'research_mode': mode}
     if review is not None:
         payload = dict(base_payload, human_review_present=True, review_state='VALID',
                        review_sha256=sha(canonical(review)), reviewer=review.get('reviewer'),
@@ -1022,6 +1023,20 @@ def _stage_needs_review(ctx):
                        warning='Local human attestation only; reviewer identity is not cryptographically authenticated.')
         return {'status': 'PASSED', 'artifacts': [json_artifact(payload)],
                 'log': ['valid human review found for current case/bundle/formula context']}
+    if mode in ('ordinary_research', 'deep_research'):
+        if mode == 'ordinary_research':
+            reason = ('ordinary_research mode: separate human review is not required for conditional research; '
+                      'source/economic gates remain UNKNOWN without a valid human review and positive action is not certified')
+            log = ['SKIPPED human review in ordinary_research mode (not human approval); gates remain unresolved; positive action disabled']
+        else:
+            reason = ('deep_research mode: current independent adversarial AI review is required, while separate human '
+                      'action review is not requested; source/economic gates remain UNKNOWN and positive action is not certified')
+            log = ['SKIPPED human review in deep_research mode (not human approval); independent adversarial review required; positive action disabled']
+        payload = dict(base_payload, human_review_present=False, skip_reason=reason,
+                       gate_effect='source/economic gates remain UNKNOWN/DEFER without a separately registered human review',
+                       positive_action_certified=False,
+                       warning='Human review skipped by explicit research_mode=' + mode + '; this is NOT a review pass.')
+        return {'status': 'SKIPPED', 'artifacts': [json_artifact(payload)], 'log': [log[0]]}
     if ctx['request'].get('allow_unreviewed') is True:
         payload = dict(base_payload, human_review_present=False, allow_unreviewed=True,
                        gate_effect='source/economic gates remain UNKNOWN/DEFER without a separately registered human review',
@@ -1357,6 +1372,7 @@ def _advance(db, wf, stop_after=None):
     if stop_after is not None:
         need(stop_after in STAGE_INDEX, 'unknown stop_after stage: ' + str(stop_after))
     wf['runtime'] = _runtime_info(wf['request'])
+    wf['awaiting'] = None
     # Recover pointers from committed stage outputs (crash between finish and workflow save).
     latest_all, _ = _latest_stages(db, wf['workflow_id'])
     wf, _ = _reconcile_pointers(db, wf, latest_all)
@@ -1387,6 +1403,7 @@ def _advance(db, wf, stop_after=None):
                 if row['input_digest'] == expected_digest and _verify_outputs(db, row):
                     if stop_after == stage:
                         wf['status'] = 'PAUSED'
+                        wf['awaiting'] = None
                         wf = _save_workflow(db, wf)
                         return _status_obj(db, wf, stop_after=stage)
                     continue
@@ -1395,6 +1412,7 @@ def _advance(db, wf, stop_after=None):
                     row['input_digest'] == expected_digest and _verify_outputs(db, row):
                 wf['status'] = row['status']
                 wf['paused_stage'] = stage
+                wf['awaiting'] = ('structured_ai_handoff' if row['status'] == 'NEEDS_AI' else 'human_review')
                 wf = _save_workflow(db, wf)
                 return _status_obj(db, wf)
             attempt = max([r['attempt'] for r in _stage_rows(db, wf['workflow_id']) if r['stage'] == stage] or [0]) + 1
@@ -1443,10 +1461,12 @@ def _advance(db, wf, stop_after=None):
             if status in ('NEEDS_AI', 'NEEDS_REVIEW'):
                 wf['status'] = status
                 wf['paused_stage'] = stage
+                wf['awaiting'] = 'structured_ai_handoff' if status == 'NEEDS_AI' else 'human_review'
                 wf = _save_workflow(db, wf)
                 return _status_obj(db, wf)
             if status == 'FAILED':
                 wf['status'] = 'FAILED'
+                wf['awaiting'] = None
                 wf['failed_stage'] = stage
                 wf = _save_workflow(db, wf)
                 return _status_obj(db, wf)
@@ -1454,6 +1474,7 @@ def _advance(db, wf, stop_after=None):
             wf = _save_workflow(db, wf)
             if stop_after == stage:
                 wf['status'] = 'PAUSED'
+                wf['awaiting'] = None
                 wf = _save_workflow(db, wf)
                 return _status_obj(db, wf, stop_after=stage)
         except KeyboardInterrupt:
@@ -1472,6 +1493,7 @@ def _advance(db, wf, stop_after=None):
             except Exception:
                 pass
             wf['status'] = 'FAILED'
+            wf['awaiting'] = None
             wf['failed_stage'] = stage
             wf['error'] = str(exc)
             try:
@@ -1481,7 +1503,24 @@ def _advance(db, wf, stop_after=None):
             if isinstance(exc, ArchiveIntegrityError):
                 raise
             return _status_obj(db, wf)
+    mode = _research_mode(wf['request'])
+    if mode in ('deep_research', 'formal_action_review'):
+        from . import adversarial as adversarial_module
+        try:
+            summary = adversarial_module.summary_of_reviews(db, wf['workflow_id'])
+            adv_gate = pipeline.adversarial_review_gate(summary)
+        except Exception:
+            adv_gate = pipeline.adversarial_review_gate(None)
+        if adv_gate.get('status') != 'PASS':
+            wf['status'] = 'NEEDS_ADVERSARIAL_REVIEW'
+            wf['awaiting'] = 'adversarial_review'
+            wf['paused_stage'] = None
+            wf['failed_stage'] = None
+            wf['error'] = None
+            wf = _save_workflow(db, wf)
+            return _status_obj(db, wf)
     wf['status'] = 'COMPLETED'
+    wf['awaiting'] = None
     wf['paused_stage'] = None
     wf['failed_stage'] = None
     wf['error'] = None
@@ -1558,17 +1597,23 @@ def _status_obj(db, wf, verify=True, stop_after=None, idempotent_replay=None):
         adv_gate = pipeline.adversarial_review_gate(None)
     final_gates = None; final_action = None; final_reason = None
     dec_row = latest.get('decision')
-    if dec_row and dec_row['status'] == 'PASSED' and dec_row['output_artifacts']:
+    dec_effective = next((s for s in stages_out if s['name'] == 'decision'), None)
+    decision_current = bool(dec_effective and dec_effective['status'] == 'PASSED' and
+                            not dec_effective.get('stale') and effective_status not in ('STALE', 'CORRUPT', 'FAILED'))
+    if decision_current and dec_row and dec_row['status'] == 'PASSED' and dec_row['output_artifacts']:
         try:
             dec_result = load_artifact_json(db, dec_row['output_artifacts'][0], verify=True)
             final_gates = dec_result.get('gates')
             final_action = (dec_result.get('decision') or {}).get('action')
             final_reason = (dec_result.get('decision') or {}).get('reason')
         except Exception:
-            pass
+            final_gates = None; final_action = None; final_reason = None
+    decision_summary_masked = bool((dec_row is not None or final_gates is not None) and not decision_current)
+    if decision_summary_masked:
+        final_gates = None; final_action = None; final_reason = None
     out = {
         'workflow_id': workflow_id, 'idempotency_key': wf['idempotency_key'],
-        'research_mode': _research_mode(wf['request']),
+        'research_mode': _research_mode(wf['request']), 'awaiting': wf.get('awaiting'),
         'symbol': wf['symbol'], 'cutoff': wf['cutoff'], 'status': effective_status,
         'recorded_status': wf['status'], 'request_digest': wf['request_digest'],
         'snapshot_id': wf.get('snapshot_id'), 'run_id': wf.get('run_id'),
@@ -1598,8 +1643,16 @@ def _status_obj(db, wf, verify=True, stop_after=None, idempotent_replay=None):
                              'error': r['error'], 'started': r['started'], 'finished': r['finished']}
                             for r in all_rows],
         'warnings': (['Workflow outputs are conditional research artifacts, not automatic trades or guarantees.'] +
+                     (['Research mode ordinary_research: conditional research only; no human review or positive action certification is claimed.']
+                      if _research_mode(wf['request']) == 'ordinary_research' else
+                      ['Research mode deep_research: requires current independent adversarial AI review; no human action review or positive action certification is claimed.']
+                      if _research_mode(wf['request']) == 'deep_research' else
+                      ['Research mode formal_action_review: positive action certification requires separate human review, current adversarial review with no unresolved CRITICAL/MAJOR findings, and all deterministic gates.']
+                      if _research_mode(wf['request']) == 'formal_action_review' else []) +
                      list(adv_gate.get('disclosure') or []) +
-                     list((((final_gates or {}).get('positive_action_certification') or {}).get('disclosure')) or [])),
+                     list((((final_gates or {}).get('positive_action_certification') or {}).get('disclosure')) or []) +
+                     (['Decision summary withheld: decision/report artifacts are stale or not current; resume before relying on action or positive-action certification.']
+                      if decision_summary_masked else [])),
     }
     if stop_after is not None:
         out['stopped_after'] = stop_after

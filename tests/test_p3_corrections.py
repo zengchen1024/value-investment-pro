@@ -216,16 +216,19 @@ class AdversarialPositiveActionGateTests(unittest.TestCase):
                 pipeline.register_review(db, wf_case, review, snapshot_id=sid)
                 with patch('vip.v3.pipeline.evaluate', side_effect=all_pass_evaluate):
                     resumed = workflow.resume(db, st['workflow_id'])
-                    self.assertEqual(resumed['status'], 'COMPLETED')
+                    self.assertEqual(resumed['status'], 'NEEDS_ADVERSARIAL_REVIEW')
+                    self.assertEqual(resumed['awaiting'], 'adversarial_review')
                     dec0 = workflow.load_artifact_json(db, stage(resumed, 'decision')['output_artifacts'][0])
                     self.assertEqual(dec0['gates']['adversarial_review']['status'], 'UNKNOWN')
                     self.assertEqual(dec0['gates']['positive_action_certification']['status'], 'UNKNOWN')
                     self.assertEqual(dec0['decision']['action'], 'DEFER')
-                    # Clean current adversarial review -> formal mode allows BUY_REVIEW.
+                    # Clean current adversarial review -> auto-resume and formal mode allows BUY_REVIEW.
                     r1 = adversarial.submit_review(db, st['workflow_id'], {
                         'reviewer': 'formal-adversarial-ai', 'findings': [], 'summary': 'No findings.'})
                     self.assertFalse(r1['summary']['stale'])
-                    resumed2 = workflow.resume(db, st['workflow_id'])
+                    self.assertTrue(r1['auto_resumed'])
+                    self.assertEqual(r1['auto_resume_status'], 'COMPLETED')
+                    resumed2 = workflow.status(db, st['workflow_id'], verify=False)
                     self.assertEqual(resumed2['status'], 'COMPLETED')
                     dec1 = workflow.load_artifact_json(db, stage(resumed2, 'decision')['output_artifacts'][0])
                     self.assertEqual(dec1['gates']['adversarial_review']['status'], 'PASS')
@@ -236,6 +239,14 @@ class AdversarialPositiveActionGateTests(unittest.TestCase):
                     self.assertTrue(report_payload['verification']['ok'], report_payload['verification']['errors'])
                     self.assertEqual(report_payload['report_data']['fields']['decision.action']['value'], 'BUY_REVIEW')
                     self.assertEqual(report_payload['report_data']['fields']['meta.research_mode']['value'], 'formal_action_review')
+                    # Updating mode without running masks the stale BUY decision/positive certification.
+                    stale = workflow.update_request(db, st['workflow_id'],
+                                                    {'research_mode': 'ordinary_research'}, run=False)
+                    self.assertEqual(stale['status'], 'STALE')
+                    self.assertIsNone(stale['decision_action'])
+                    self.assertIsNone(stale['positive_action_certification'])
+                    self.assertFalse(stale['positive_action_certified'])
+                    self.assertTrue(any('Decision summary withheld' in w for w in stale['warnings']))
                 # formal mode forbids allow_unreviewed; invalid mode rejected.
                 with self.assertRaisesRegex(ValueError, 'cannot use allow_unreviewed'):
                     workflow.start(db, request('formal-bad', research_mode='formal_action_review'))
@@ -327,6 +338,156 @@ class AdversarialPositiveActionGateTests(unittest.TestCase):
                 self.assertEqual(dec3['gates']['adversarial_review']['status'], 'PASS')
                 self.assertEqual(resumed3['status'], 'COMPLETED')
                 self.assertTrue(workflow.get_workflow_report(db, wid)['verification']['ok'])
+
+
+class ResearchModeTests(unittest.TestCase):
+    def test_ordinary_research_single_pass_without_human_review_and_no_positive_action(self):
+        with tempfile.TemporaryDirectory() as td:
+            with Store(Path(td) / 'db.sqlite') as db:
+                populate(db)
+                req = request('mode-ordinary-1', research_mode='ordinary')
+                req.pop('allow_unreviewed')
+                st = workflow.start(db, req)
+                self.assertEqual(st['status'], 'COMPLETED')
+                self.assertEqual(st['research_mode'], 'ordinary_research')
+                self.assertIsNone(st['awaiting'])
+                nr = stage(st, 'NEEDS_REVIEW')
+                self.assertEqual(nr['status'], 'SKIPPED')
+                self.assertIn('ordinary_research', ' '.join(nr['log']))
+                self.assertFalse(st['positive_action_certified'])
+                self.assertEqual(st['positive_action_certification']['status'], 'UNKNOWN')
+                dec = workflow.load_artifact_json(db, stage(st, 'decision')['output_artifacts'][0])
+                self.assertNotEqual(dec['decision']['action'], 'BUY_REVIEW')
+                self.assertEqual(dec['gates']['positive_action_certification']['status'], 'UNKNOWN')
+                self.assertTrue(any('ordinary_research' in w for w in st['warnings']))
+                rep = workflow.get_workflow_report(db, st['workflow_id'])
+                self.assertTrue(rep['verification']['ok'], rep['verification']['errors'])
+                self.assertEqual(rep['report_data']['fields']['meta.research_mode']['value'], 'ordinary_research')
+                self.assertEqual(rep['report_data']['fields']['positive_action_certification.gate_status']['value'], 'UNKNOWN')
+                self.assertFalse(rep['report_data']['fields']['adversarial_review.identity_authenticated']['value'])
+
+    def test_deep_research_requires_current_adversarial_review_without_human_review(self):
+        with tempfile.TemporaryDirectory() as td:
+            with Store(Path(td) / 'db.sqlite') as db:
+                populate(db)
+                req = request('mode-deep-1', research_mode='deep_research')
+                req.pop('allow_unreviewed')
+                st = workflow.start(db, req)
+                self.assertEqual(st['status'], 'NEEDS_ADVERSARIAL_REVIEW')
+                self.assertEqual(st['awaiting'], 'adversarial_review')
+                self.assertEqual(stage(st, 'NEEDS_REVIEW')['status'], 'SKIPPED')
+                self.assertIn('deep_research', ' '.join(stage(st, 'NEEDS_REVIEW')['log']))
+                self.assertEqual(st['adversarial_review_gate']['status'], 'UNKNOWN')
+                dec = workflow.load_artifact_json(db, stage(st, 'decision')['output_artifacts'][0])
+                self.assertEqual(dec['gates']['adversarial_review']['status'], 'UNKNOWN')
+                self.assertEqual(dec['decision']['action'], 'DEFER')
+                # Clean current adversarial review auto-resumes to COMPLETED; deep still no positive action.
+                r1 = adversarial.submit_review(db, st['workflow_id'], {
+                    'reviewer': 'deep-adv-1', 'findings': [], 'summary': 'No findings.'})
+                self.assertTrue(r1['auto_resumed'])
+                self.assertEqual(r1['auto_resume_status'], 'COMPLETED')
+                st2 = workflow.status(db, st['workflow_id'], verify=False)
+                self.assertEqual(st2['status'], 'COMPLETED')
+                self.assertEqual(st2['adversarial_review_gate']['status'], 'PASS')
+                self.assertEqual(st2['positive_action_certification']['status'], 'UNKNOWN')
+                self.assertFalse(st2['positive_action_certified'])
+                dec2 = workflow.load_artifact_json(db, stage(st2, 'decision')['output_artifacts'][0])
+                self.assertNotEqual(dec2['decision']['action'], 'BUY_REVIEW')
+                self.assertTrue(workflow.get_workflow_report(db, st['workflow_id'])['verification']['ok'])
+                # Fresh MAJOR finding blocks completion again; re-review resolution restores COMPLETED.
+                r2 = adversarial.submit_review(db, st['workflow_id'], {
+                    'reviewer': 'deep-adv-2', 'supersedes': r1['review_id'],
+                    'responses_to_previous': [],
+                    'findings': [{'finding_id': 'D1', 'severity': 'MAJOR', 'claim': 'Deep issue.',
+                                  'evidence': ['report'], 'suggested_fix': 'Revise.'}]})
+                self.assertTrue(r2['auto_resumed'])
+                self.assertEqual(r2['auto_resume_status'], 'NEEDS_ADVERSARIAL_REVIEW')
+                dec3 = workflow.load_artifact_json(db, stage(workflow.status(db, st['workflow_id'], verify=False), 'decision')['output_artifacts'][0])
+                self.assertEqual(dec3['gates']['adversarial_review']['status'], 'FAIL')
+                self.assertIn('D1', dec3['gates']['adversarial_review']['basis']['unresolved_major'])
+                r3 = adversarial.submit_review(db, st['workflow_id'], {
+                    'reviewer': 'deep-adv-3', 'supersedes': r2['review_id'],
+                    'responses_to_previous': [{'finding_id': 'D1', 'status': 'RESOLVED',
+                                               'rationale': 'Verified revision.'}],
+                    'findings': []})
+                self.assertEqual(r3['auto_resume_status'], 'COMPLETED')
+
+    def test_formal_action_review_remains_human_required_and_mode_change_invalidates(self):
+        with tempfile.TemporaryDirectory() as td:
+            with Store(Path(td) / 'db.sqlite') as db:
+                populate(db)
+                req = request('mode-formal-1', research_mode='formal_action_review')
+                req.pop('allow_unreviewed')
+                st = workflow.start(db, req)
+                self.assertEqual(st['status'], 'NEEDS_REVIEW')
+                self.assertEqual(st['awaiting'], 'human_review')
+                with self.assertRaisesRegex(ValueError, 'evaluation/decision results are not current'):
+                    adversarial.submit_review(db, st['workflow_id'],
+                                              {'reviewer': 'early-adv', 'findings': []})
+                with self.assertRaisesRegex(ValueError, 'cannot use allow_unreviewed'):
+                    workflow.start(db, request('mode-formal-bad', research_mode='formal_action_review'))
+                # Register a local human review; workflow still pauses for adversarial review.
+                case_art = stage(st, 'NEEDS_AI')['output_artifacts'][0]
+                wf_case = workflow.load_artifact_json(db, case_art)
+                sid = st['snapshot_id']
+                from vip.v3.store import canonical as can, sha as h
+                bundle = pipeline.materialize(db, wf_case, snapshot_id=sid)
+                review = {'case_sha256': h(can(wf_case)), 'bundle_sha256': bundle['digest'],
+                          'reviewer': 'formal-human', 'source_findings': 's', 'economic_findings': 'e',
+                          'source_status': 'UNKNOWN', 'economic_status': 'UNKNOWN',
+                          'judgments': {k: {'status': 'UNKNOWN'} for k in ('quality', 'fatal_risk_absent')}}
+                pipeline.register_review(db, wf_case, review, snapshot_id=sid)
+                resumed = workflow.resume(db, st['workflow_id'])
+                self.assertEqual(resumed['status'], 'NEEDS_ADVERSARIAL_REVIEW')
+                clean = adversarial.submit_review(db, st['workflow_id'], {
+                    'reviewer': 'formal-adv', 'findings': [], 'summary': 'No findings.'})
+                self.assertEqual(clean['auto_resume_status'], 'COMPLETED')
+                out = workflow.status(db, st['workflow_id'], verify=False)
+                self.assertEqual(out['research_mode'], 'formal_action_review')
+                self.assertFalse(out['positive_action_certified'])  # fixture evidence/audit gates still UNKNOWN
+                dec = workflow.load_artifact_json(db, stage(out, 'decision')['output_artifacts'][0])
+                self.assertEqual(dec['decision']['action'], 'DEFER')
+                self.assertNotEqual(dec['gates']['positive_action_certification']['status'], 'PASS')
+        # Switching an ordinary workflow to formal makes NEEDS_REVIEW pause (downstream invalidated).
+        with tempfile.TemporaryDirectory() as td2:
+            with Store(Path(td2) / 'db.sqlite') as db2:
+                populate(db2)
+                ordinary_req = request('mode-change-1', research_mode='ordinary_research')
+                ordinary_req.pop('allow_unreviewed')
+                ost = workflow.start(db2, ordinary_req)
+                self.assertEqual(ost['status'], 'COMPLETED')
+                changed = workflow.update_request(db2, ost['workflow_id'],
+                                                   {'research_mode': 'formal_action_review'}, run=True)
+                self.assertEqual(changed['status'], 'NEEDS_REVIEW')
+                self.assertEqual(changed['research_mode'], 'formal_action_review')
+                self.assertEqual(changed['awaiting'], 'human_review')
+                self.assertEqual(stage(changed, 'NEEDS_REVIEW')['status'], 'NEEDS_REVIEW')
+
+    def test_awaiting_cleared_or_set_on_pause_failure_and_reuse(self):
+        with tempfile.TemporaryDirectory() as td:
+            with Store(Path(td) / 'db.sqlite') as db:
+                populate(db)
+                req = request('awaiting-1', research_mode='ordinary_research')
+                req.pop('allow_unreviewed')
+                paused = workflow.start(db, req, stop_after='snapshot')
+                self.assertEqual(paused['status'], 'PAUSED')
+                self.assertIsNone(paused['awaiting'])
+                resumed = workflow.resume(db, paused['workflow_id'])
+                self.assertEqual(resumed['status'], 'COMPLETED')
+                self.assertIsNone(resumed['awaiting'])
+                # Paused NEEDS_AI reuse keeps awaiting marker; failed transition clears it.
+                ai = workflow.start(db, {'idempotency_key': 'awaiting-ai', 'symbol': '300750.SZ',
+                                         'cutoff': '2026-12-18', 'actual_period': '2025-12-31'})
+                self.assertEqual(ai['awaiting'], 'structured_ai_handoff')
+                ai2 = workflow.resume(db, ai['workflow_id'])
+                self.assertEqual(ai2['awaiting'], 'structured_ai_handoff')
+                # Failed workflow clears awaiting.
+                req_fail = request('awaiting-fail', research_mode='ordinary_research',
+                                   alternative_run_ids=['missing-run-id'])
+                req_fail.pop('allow_unreviewed')
+                failed = workflow.start(db, req_fail)
+                self.assertEqual(failed['status'], 'FAILED')
+                self.assertIsNone(failed['awaiting'])
 
 
 if __name__ == '__main__':

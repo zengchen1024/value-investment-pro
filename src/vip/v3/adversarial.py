@@ -116,6 +116,19 @@ def _workflow_current(db, workflow_id):
         frow = latest.get('forecast')
         if not frow or frow.get('status') != 'PASSED':
             return False
+        ev_row = latest.get('opportunity_risk')
+        dec_row = latest.get('decision')
+        if not ev_row or ev_row.get('status') != 'PASSED' or not ev_row.get('output_artifacts'):
+            return False
+        if dec_row is None:
+            return False
+        if dec_row.get('status') == 'RUNNING':
+            rows = workflow._stage_rows(db, workflow_id)
+            if not any(r['stage'] == 'decision' and r['status'] == 'PASSED' and r['output_artifacts']
+                       for r in rows):
+                return False
+        elif dec_row.get('status') != 'PASSED' or not dec_row.get('output_artifacts'):
+            return False
         for stage, row in latest.items():
             if stage in ('decision', 'report', 'archive'):
                 # Decision/report/archive depend on the adversarial summary itself; they may
@@ -226,7 +239,9 @@ def submit_review(db, workflow_id, review):
     wf = workflow._load_workflow(db, workflow_id)
     bindings = current_result_artifact(db, workflow_id)
     need(_workflow_current(db, workflow_id),
-         'workflow results are stale or failed; resume workflow before submitting adversarial review')
+         'workflow evaluation/decision results are not current (complete the workflow first); resume workflow before submitting adversarial review')
+    need(bindings.get('evaluation_sha256') and bindings.get('decision_sha256'),
+         'workflow evaluation/decision bindings unavailable; complete the workflow before submitting adversarial review')
     for key in ('case_sha256', 'bundle_sha256', 'result_sha256', 'evaluation_sha256', 'decision_sha256'):
         if key in review and review[key] is not None:
             need(isinstance(review[key], str) and review[key] == bindings[key],
@@ -304,11 +319,28 @@ def submit_review(db, workflow_id, review):
     wf = workflow._load_workflow(db, workflow_id)
     wf.setdefault('adversarial_reviews', []).append(meta)
     workflow._save_workflow(db, wf)
-    return {'review_id': rid, 'idempotent_replay': False, 'round': round_no,
-            'binding': {k: bindings[k] for k in ('case_sha256', 'bundle_sha256', 'result_sha256',
-                                                 'evaluation_sha256', 'decision_sha256')},
-            'findings_count': len(findings), 'summary': summary_of_reviews(db, workflow_id),
-            'warning': 'Adversarial AI review recorded as unverified-independence artifact; it cannot approve human/gate status.'}
+    auto_resumed = False
+    auto_status = None
+    auto_error = None
+    try:
+        wf_now = workflow._load_workflow(db, workflow_id)
+        mode_now = workflow._research_mode(wf_now.get('request') or {})
+        if wf_now.get('status') == 'NEEDS_ADVERSARIAL_REVIEW' or \
+                (mode_now in ('deep_research', 'formal_action_review') and wf_now.get('status') == 'COMPLETED'):
+            advanced = workflow._advance(db, wf_now)
+            auto_resumed = True
+            auto_status = advanced.get('status')
+    except Exception as exc:
+        auto_error = str(exc)
+    out = {'review_id': rid, 'idempotent_replay': False, 'round': round_no,
+           'binding': {k: bindings[k] for k in ('case_sha256', 'bundle_sha256', 'result_sha256',
+                                                'evaluation_sha256', 'decision_sha256')},
+           'findings_count': len(findings), 'summary': summary_of_reviews(db, workflow_id),
+           'auto_resumed': auto_resumed, 'auto_resume_status': auto_status,
+           'warning': 'Adversarial AI review recorded as unverified-independence artifact; it cannot approve human/gate status.'}
+    if auto_error:
+        out['auto_resume_error'] = auto_error
+    return out
 
 
 def forecast_source_ids(db, forecast_artifact_id):
