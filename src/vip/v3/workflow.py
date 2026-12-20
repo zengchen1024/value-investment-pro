@@ -279,7 +279,7 @@ def _runtime_info(request):
             'selection_policy': v(data_module, 'SELECTION_POLICY_VERSION'),
             'metrics': v(data_module, 'METRICS_VERSION'), 'p2_fields': v(data_module, 'P2_FIELDS_VERSION'),
         },
-        'strategy_versions': {'research_workflow': RESEARCH_WORKFLOW_VERSION, 'report': 'vip-report-1'},
+        'strategy_versions': {'research_workflow': RESEARCH_WORKFLOW_VERSION, 'report': 'vip-report-2'},
         'runtime_environment': {
             'python_version': platform.python_version(),
             'python_implementation': platform.python_implementation(),
@@ -337,7 +337,7 @@ def _stage_versions(stage):
                 'metrics': getattr(data_module, 'METRICS_VERSION', 'unknown'),
                 'p2_fields': getattr(data_module, 'P2_FIELDS_VERSION', 'unknown'),
             },
-            'strategy': {'research_workflow': RESEARCH_WORKFLOW_VERSION, 'report': 'vip-report-1'},
+            'strategy': {'research_workflow': RESEARCH_WORKFLOW_VERSION, 'report': 'vip-report-2'},
             'actual_model_identifier': 'included-in-runtime',
         })
     return base

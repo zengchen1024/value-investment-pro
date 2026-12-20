@@ -13,13 +13,14 @@ import json
 import math
 import re
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 
 from .store import need, sha, canonical
 from . import pipeline
 from .. import engine as model_engine
 
-REPORT_DATA_SCHEMA = 'vip-report-data-1'
-REPORT_MANIFEST_SCHEMA = 'vip-report-manifest-1'
+REPORT_DATA_SCHEMA = 'vip-report-data-2'
+REPORT_MANIFEST_SCHEMA = 'vip-report-manifest-2'
 REPORT_MARKDOWN_MEDIA = 'text/markdown'
 FORBIDDEN_NARRATIVE_KEYS = frozenset({
     'source_status', 'economic_status', 'human_review', 'human_reviewed', 'human_attestation',
@@ -43,7 +44,56 @@ def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
 
+METRIC_LABELS = {
+    'revenue': '营业收入', 'cost': '营业成本', 'ocf': '经营活动现金流', 'capex': '资本开支',
+    'assets': '总资产', 'liabilities': '总负债', 'equity': '股东权益合计', 'shares': '总股本',
+    'net_income_parent': '归母净利润', 'eps_basis_shares': 'EPS 加权股数', 'eps': '基本每股收益',
+    'fcf': '自由现金流（OCF-CapEx）',
+}
+SCENARIO_LABELS = {'bear': '悲观（bear）', 'base': '基准（base）', 'bull': '乐观（bull）', 'stress': '压力（stress）'}
+GATE_LABELS = {
+    'model_applicability': '模型适用性', 'solvency': '生存/流动性', 'evidence': '来源证据',
+    'audit': '独立审计/经济审查', 'quality': '企业质量', 'fatal_risk_absent': '无致命风险',
+    'opportunity': '机会成本', 'return': '回报门槛', 'margin': '安全边际',
+    'adversarial_review': '独立反方审查有效性', 'positive_action_certification': '积极行动认证',
+}
+DECISION_LABELS = {
+    'BUY_REVIEW': '买入复核', 'HOLD': '持有观察', 'WATCH': '观察',
+    'SELL_REVIEW': '卖出复核', 'REDUCE_REVIEW': '减仓复核', 'DEFER': '暂缓（信息/审查不足）',
+}
+MODE_LABELS = {
+    'ordinary_research': '普通研究', 'deep_research': '深度研究',
+    'formal_action_review': '正式行动审核', 'legacy': '兼容模式（未指定研究模式）',
+    'legacy/unspecified': '兼容模式（未指定研究模式）',
+}
+STATUS_LABELS = {
+    'AVAILABLE': '可用', 'UNKNOWN': '未知', 'VALUED': '可估值', 'SURVIVAL_RISK': '生存风险',
+    'OK': '正常', 'INVALID': '无效', 'PASS': '通过', 'FAIL': '未通过', 'ABSENT': '缺失',
+    'VALID': '有效', 'STALE': '过期', 'CURRENT': '当前',
+    'CURRENT_UNVERIFIED_INDEPENDENCE': '当前（身份未认证）',
+    'LEGACY_UNBOUND': '旧版未绑定', 'STALE_BUNDLE': '来源绑定过期', 'STALE_CONTEXT': '上下文版本过期',
+    'OPEN': '待处理', 'RESOLVED': '已解决', 'ADDRESSED': '已处理', 'PARTIAL': '部分处理',
+    'NOT_ADDRESSED': '未处理', 'STILL_OPEN': '仍未解决',
+    'SUPPORTED': '支持', 'CHALLENGED': '受质疑', 'INSUFFICIENT': '证据不足',
+    'APPLICABLE': '适用', 'NOT_APPLICABLE': '不适用',
+}
+NARRATIVE_LABELS = {
+    'executive_summary': '结论摘要', 'business_quality': '企业质量', 'industry_analysis': '行业分析',
+    'capital_allocation': '资本配置与管理层', 'counterarguments': '反方论据',
+    'falsification_conditions': '证伪条件', 'monitoring': '跟踪与复核', 'next_steps': '下一步',
+    'key_evidence': '关键证据', 'research_questions': '研究问题', 'unknowns': '关键未知项',
+    'summary': '摘要', 'business_analysis': '商业分析', 'qualitative': '定性分析',
+}
+
+
+def _clean_number_text(text):
+    if text in ('-0.00', '-0', '-0.0'):
+        return text[1:]
+    return text
+
+
 def _format_number(value, fmt):
+    """Format a numeric token for copy detection / internal representation (not display)."""
     if value is None:
         return 'UNKNOWN'
     need(type(value) in (int, float) and math.isfinite(value), 'field value must be finite number or null')
@@ -56,7 +106,14 @@ def _format_number(value, fmt):
     return text if text not in ('-0', '') else '0'
 
 
+def _display_unit(unit, fmt):
+    if fmt in ('percent', 'ratio'):
+        return '%'
+    return {'CNY_bn': '亿元', 'CNY/share': '元/股', 'shares_bn': '亿股'}.get(unit, unit or '')
+
+
 def _format_value(value, unit, fmt):
+    """Human-readable Chinese display formatting; internal field value/precision is unchanged."""
     if value is None:
         return 'UNKNOWN'
     if fmt == 'text':
@@ -64,12 +121,21 @@ def _format_value(value, unit, fmt):
             return 'true' if value else 'false'
         need(isinstance(value, str), 'text field must be string')
         return value
-    if fmt == 'percent':
-        return _format_number(value, 'percent')
-    number = _format_number(value, fmt)
-    if unit and unit not in ('ratio', 'percent'):
-        return number + ' ' + unit
-    return number
+    need(type(value) in (int, float) and math.isfinite(value), 'field value must be finite number or null')
+    if fmt in ('percent', 'ratio'):
+        return _clean_number_text(f'{value * 100:.2f}') + '%'
+    if fmt == 'number' and unit == 'CNY_bn':
+        return _clean_number_text(f'{value * 10:,.2f}') + ' 亿元'
+    if fmt == 'number' and unit == 'shares_bn':
+        return _clean_number_text(f'{value * 10:,.2f}') + ' 亿股'
+    if fmt == 'number' and unit == 'CNY/share':
+        return _clean_number_text(f'{value:,.2f}') + ' 元/股'
+    if fmt == 'number' and unit == '' and isinstance(value, int) and not isinstance(value, bool):
+        return str(value)
+    text = _clean_number_text(f'{value:,.2f}')
+    if unit:
+        return text + ' ' + _display_unit(unit, fmt)
+    return text
 
 
 def _add_field(fields, field_id, value, unit, fmt, source_path, status=None):
@@ -81,6 +147,7 @@ def _add_field(fields, field_id, value, unit, fmt, source_path, status=None):
         'unit': unit,
         'format': fmt,
         'display': _format_value(value, unit, fmt),
+        'display_unit': _display_unit(unit, fmt),
         'status': status,
         'source_path': source_path,
     }
@@ -90,6 +157,37 @@ def _add_field(fields, field_id, value, unit, fmt, source_path, status=None):
 def _field(fields, fid, label, unit, fmt, source_path, value, status=None):
     _add_field(fields, fid, value, unit, fmt, source_path, status)
     return {'field_id': fid}
+
+
+def _status_label(value):
+    if isinstance(value, bool):
+        return '是（true）' if value else '否（false）'
+    if value in STATUS_LABELS:
+        return f'{STATUS_LABELS[value]}（{value}）'
+    return str(value) if value is not None else '未知（UNKNOWN）'
+
+
+def _report_display(field_id, fields):
+    field = fields[field_id]
+    value = field.get('value')
+    if field_id == 'decision.action' and value in DECISION_LABELS:
+        return f'{DECISION_LABELS[value]}（{value}）'
+    if field_id == 'meta.research_mode' and value in MODE_LABELS:
+        return f'{MODE_LABELS[value]}（{value}）'
+    if field_id in ('adversarial_review.identity_authenticated',):
+        return '否（false，身份未认证）' if value is False else '是（true）'
+    if field_id in ('adversarial_review.stale',):
+        return '是（stale）' if value else '否（false）'
+    if field_id == 'decision.automatic_trade':
+        return '否（false）' if value is False else '是（true）'
+    if field_id.endswith('.status') or field_id in ('meta.source_status', 'meta.economic_status', 'meta.review_state',
+                                                     'meta.model_applicability',
+                                                     'adversarial_review.review_state', 'adversarial_review.gate_status',
+                                                     'positive_action_certification.gate_status'):
+        return _status_label(value)
+    if isinstance(value, str) and value in STATUS_LABELS:
+        return _status_label(value)
+    return field['display']
 
 
 def extract_fields(result):
@@ -243,10 +341,11 @@ def build_tables(fields):
         fid = 'historical.' + metric
         if fid in fields and fid not in seen:
             seen.add(fid)
-            hist_rows.append({'cells': [_text_cell(metric), _table_cell(fields, fid),
-                                        _text_cell(fields[fid]['unit']), _text_cell(fields[fid]['status'])]})
-    tables.append({'id': 'historical_financials', 'title': 'Historical financial facts (frozen snapshot actuals)',
-                   'columns': ['Metric', 'Value (program field)', 'Unit', 'Status'], 'rows': hist_rows})
+            label = METRIC_LABELS.get(metric, metric) + '（' + metric + '）'
+            hist_rows.append({'cells': [_text_cell(label), _table_cell(fields, fid),
+                                        _text_cell(fields[fid]['display_unit']), _text_cell(_status_label(fields[fid]['status']))]})
+    tables.append({'id': 'historical_financials', 'title': '历史财务事实（冻结快照实际值，程序生成）',
+                   'columns': ['指标', '数值（程序字段）', '单位', '状态'], 'rows': hist_rows})
 
     val_rows = []
     for name in ('bear', 'base', 'bull', 'stress'):
@@ -254,13 +353,13 @@ def build_tables(fields):
                 f'valuation.{name}.exit_value_per_share', f'valuation.{name}.buy_ceiling',
                 f'valuation.{name}.return_ceiling', f'valuation.{name}.investor_irr',
                 f'valuation.{name}.terminal_share_ev', f'valuation.{name}.survival_trigger']
-        cells = [_text_cell(name)]
+        cells = [_text_cell(SCENARIO_LABELS.get(name, name))]
         for fid in fids:
-            cells.append(_table_cell(fields, fid) if fid in fields else _text_cell('N/A'))
+            cells.append(_table_cell(fields, fid) if fid in fields else _text_cell('不适用'))
         val_rows.append({'cells': cells})
-    tables.append({'id': 'valuation_scenarios', 'title': 'Conditional scenario valuation (not a statistical confidence interval)',
-                   'columns': ['Scenario', 'Status', 'Intrinsic value/share', 'Exit value/share', 'Buy ceiling',
-                               'Return ceiling', 'Investor IRR', 'Terminal share EV', 'Survival trigger'],
+    tables.append({'id': 'valuation_scenarios', 'title': '条件情景估值（非统计置信区间）',
+                   'columns': ['情景', '状态', '内在价值/股', '退出价值/股', '买入上限',
+                               '回报上限', '投资者 IRR', '终值占企业价值', '生存风险触发'],
                    'rows': val_rows})
 
     sens_rows = []
@@ -269,10 +368,10 @@ def build_tables(fields):
         cells = [_table_cell(fields, prefix + 'wacc'), _table_cell(fields, prefix + 'growth')]
         for key in ('per_share', 'terminal_share_ev', 'status', 'reason'):
             fid = prefix + key
-            cells.append(_table_cell(fields, fid) if fid in fields else _text_cell('N/A'))
+            cells.append(_table_cell(fields, fid) if fid in fields else _text_cell('不适用'))
         sens_rows.append({'cells': cells})
-    tables.append({'id': 'sensitivity', 'title': 'WACC × terminal growth sensitivity',
-                   'columns': ['WACC', 'Terminal growth', 'Intrinsic value/share', 'Terminal share EV', 'Status', 'Reason'],
+    tables.append({'id': 'sensitivity', 'title': 'WACC × 终值增长敏感性',
+                   'columns': ['WACC', '终值增长', '内在价值/股', '终值占企业价值', '状态', '原因'],
                    'rows': sens_rows})
 
     comb_rows = []
@@ -281,20 +380,21 @@ def build_tables(fields):
         prefix = f'risk.combined.{i}.'
         keys = ('wacc_shock', 'wacc', 'exit_multiple_factor', 'status', 'valuation_per_share',
                 'exit_value_per_share', 'buy_ceiling', 'downside_vs_base')
-        cells = [_table_cell(fields, prefix + key) if prefix + key in fields else _text_cell('N/A')
+        cells = [_table_cell(fields, prefix + key) if prefix + key in fields else _text_cell('不适用')
                  for key in keys]
         comb_rows.append({'cells': cells})
-    tables.append({'id': 'combined_stress', 'title': 'Combined stress: operating stress + WACC shock + exit-multiple contraction',
-                   'columns': ['WACC shock', 'WACC', 'Exit multiple factor', 'Status', 'Value/share', 'Exit value/share',
-                               'Buy ceiling', 'Downside vs base'],
+    tables.append({'id': 'combined_stress', 'title': '综合压力：经营压力 + WACC 冲击 + 退出倍数收缩',
+                   'columns': ['WACC 冲击', '冲击后 WACC', '退出倍数系数', '状态', '每股价值', '每股退出价值',
+                               '买入上限', '相对基准下行'],
                    'rows': comb_rows})
 
     gate_rows = []
     for gate in sorted((f for f in fields if f.startswith('gate.') and f.endswith('.status'))):
         name = gate.split('.')[1]
-        gate_rows.append({'cells': [_text_cell(name), _table_cell(fields, gate)]})
-    tables.append({'id': 'decision_gates', 'title': 'Deterministic decision gates',
-                   'columns': ['Gate', 'Status'], 'rows': gate_rows})
+        gate_rows.append({'cells': [_text_cell(GATE_LABELS.get(name, name) + '（' + name + '）'),
+                                    _table_cell(fields, gate)]})
+    tables.append({'id': 'decision_gates', 'title': '确定性决策门槛',
+                   'columns': ['门槛', '状态'], 'rows': gate_rows})
     return tables
 
 
@@ -311,8 +411,30 @@ def _reject_forbidden_narrative(obj, path='narrative'):
     return bad
 
 
+def _numeric_text_variants(text, suffix=''):
+    forms = set()
+    cleaned = text.lstrip('+-')
+    candidates = {cleaned, cleaned.replace(',', '')}
+    for candidate in list(candidates):
+        if '.' in candidate:
+            stripped = candidate.rstrip('0').rstrip('.')
+            candidates.add(stripped)
+            candidates.add(stripped.replace(',', ''))
+    for candidate in candidates:
+        if not candidate:
+            continue
+        if len(candidate) >= 4 and candidate not in ('0', '1'):
+            forms.add(candidate)
+            forms.add('-' + candidate)
+        if suffix and len(candidate) + len(suffix) >= 4:
+            forms.add(candidate + suffix)
+            forms.add('-' + candidate + suffix)
+    return forms
+
+
 def _key_amount_tokens(fields):
     tokens = set()
+    numbers = set()
     for fid, field in fields.items():
         if field['format'] == 'text' or field['value'] is None:
             continue
@@ -321,13 +443,46 @@ def _key_amount_tokens(fields):
         display = field.get('display')
         if display and display != 'UNKNOWN':
             tokens.add(display)
+            num_match = re.search(r'-?[0-9][0-9,]*(?:\.[0-9]+)?', display)
+            if num_match:
+                bare = num_match.group(0)
+                suffix = '%' if display.endswith('%') else ''
+                tokens.update(_numeric_text_variants(bare, suffix))
+                try:
+                    dec = Decimal(bare.replace(',', ''))
+                    numbers.add(dec)
+                    numbers.add(abs(dec))
+                except InvalidOperation:
+                    pass
         for fmt in ('number', 'percent', 'ratio'):
             s = _format_number(field['value'], fmt)
+            suffix = '%' if s.endswith('%') else ''
             plain = s.rstrip('%')
-            if len(plain) >= 4:
-                tokens.add(plain)
-                tokens.add(plain.replace(',', ''))
-    return {t for t in tokens if t and t not in ('0', '1', '0.0000')}
+            tokens.update(_numeric_text_variants(plain, suffix))
+    tokens = {t for t in tokens if t and t not in ('0', '1', '0.0000')}
+    numbers = {n for n in numbers if n != 0}
+    return tokens, numbers
+
+
+def _reject_copied_key_amounts(stripped, key_tokens, key_numbers):
+    for token in sorted(key_tokens, key=len, reverse=True):
+        # Reject copied key financial amounts instead of field IDs/program interpolation.
+        if re.search(r'(?<![0-9.])' + re.escape(token) + r'(?![0-9])', stripped):
+            raise ValueError('AI narrative must use {{field:<id>}} placeholders instead of copying key financial amounts')
+    for literal in NUM_RE.findall(stripped):
+        has_percent = literal.endswith('%')
+        has_comma = ',' in literal
+        normalized = literal.rstrip('%').replace(',', '')
+        if not (has_percent or has_comma or '.' in normalized or len(normalized.lstrip('+-')) >= 4):
+            continue
+        try:
+            val = Decimal(normalized)
+        except InvalidOperation:
+            continue
+        if val == 0:
+            continue
+        if val in key_numbers or abs(val) in key_numbers or -abs(val) in key_numbers:
+            raise ValueError('AI narrative must use {{field:<id>}} placeholders instead of copying key financial amounts')
 
 
 def validate_and_render_narrative(narrative, fields):
@@ -340,7 +495,7 @@ def validate_and_render_narrative(narrative, fields):
     bad = _reject_forbidden_narrative(narrative)
     need(not bad, 'AI narrative cannot contain gate/human review or score fields: ' + ', '.join(bad[:5]))
     cited = []
-    key_tokens = _key_amount_tokens(fields)
+    key_tokens, key_numbers = _key_amount_tokens(fields)
     sections = {}
     freeform = []
     for key in sorted(narrative):
@@ -358,7 +513,7 @@ def validate_and_render_narrative(narrative, fields):
             need(fid in fields, 'narrative references unknown field ID: ' + fid)
             if fid not in cited:
                 cited.append(fid)
-            return fields[fid]['display']
+            return _report_display(fid, fields)
 
         rendered_items = []
         for idx, text in items:
@@ -368,10 +523,7 @@ def validate_and_render_narrative(narrative, fields):
                 if fid not in cited:
                     cited.append(fid)
             stripped = PLACEHOLDER_RE.sub('', text)
-            for token in sorted(key_tokens, key=len, reverse=True):
-                # Reject copied key financial amounts instead of field IDs/program interpolation.
-                if re.search(r'(?<![0-9.])' + re.escape(token) + r'(?![0-9])', stripped):
-                    raise ValueError('AI narrative must use {{field:<id>}} placeholders instead of copying key financial amounts')
+            _reject_copied_key_amounts(stripped, key_tokens, key_numbers)
             nums = NUM_RE.findall(stripped)
             if nums:
                 freeform.append({'section': idx, 'numbers': nums})
@@ -480,7 +632,7 @@ def _render_table(table, fields):
         cells = []
         for cell in row['cells']:
             if 'field_id' in cell:
-                cells.append(fields[cell['field_id']]['display'])
+                cells.append(_report_display(cell['field_id'], fields))
             else:
                 cells.append(str(cell.get('text', '')))
         lines.append('| ' + ' | '.join(cells) + ' |')
@@ -488,34 +640,42 @@ def _render_table(table, fields):
 
 
 def render_markdown(report_data):
-    """Deterministically render report Markdown from structured report_data only."""
+    """Deterministically render Chinese report Markdown from structured report_data only."""
     need(isinstance(report_data, dict) and 'fields' in report_data, 'report_data object required')
     fields = report_data['fields']
     d = report_data
+
+    def fd(fid):
+        return _report_display(fid, fields)
+
     lines = []
-    lines.append(f"# Research Report: {d['symbol']} (cutoff {d['cutoff']})")
+    lines.append(f"# 价值投资研究报告：{d['symbol']}（信息截止日 {d['cutoff']}）")
     lines.append('')
-    lines.append('**Program-generated fields and AI qualitative narrative are separated. '
-                 'This is decision support, not investment advice or an order; no return is guaranteed.**')
+    lines.append('**本报告由程序生成财务字段、单位、表格与 manifest，AI 定性分析与程序数字严格分离。'
+                 '本报告仅作为研究复核支持，不构成投资建议、交易指令或收益保证。**')
     lines.append('')
     lines.append('## 1. 结论与置信边界')
     lines.append('')
-    lines.append(f"- Decision action: {fields['decision.action']['display']} — {fields['decision.reason']['display']}")
-    lines.append(f"- Research mode: {fields['meta.research_mode']['display']}; Positive action certification gate: {fields['positive_action_certification.gate_status']['display']}")
-    lines.append(f"- Adversarial review gate: {fields['adversarial_review.gate_status']['display']}; review state: {fields['adversarial_review.review_state']['display']}; stale: {fields['adversarial_review.stale']['display']}; identity_authenticated: {fields['adversarial_review.identity_authenticated']['display']}; unresolved major/critical: {fields['adversarial_review.unresolved_major_count']['display']}")
-    lines.append(f"- Source status: {fields['meta.source_status']['display']}; Economic status: {fields['meta.economic_status']['display']}; Review state: {fields['meta.review_state']['display']}")
-    lines.append(f"- Model applicability: {fields['meta.model_applicability']['display']} — {fields['meta.applicability_basis']['display']}")
-    lines.append(f"- Market price: {fields['market.price']['display']}")
+    lines.append(f"- 决策动作：{fd('decision.action')} — {fd('decision.reason')}")
+    lines.append(f"- 研究模式：{fd('meta.research_mode')}；积极行动认证门禁：{fd('positive_action_certification.gate_status')}")
+    lines.append(f"- 反方审查有效性门禁：{fd('adversarial_review.gate_status')}；审查状态：{fd('adversarial_review.review_state')}；"
+                 f"是否过期：{fd('adversarial_review.stale')}；身份认证：{fd('adversarial_review.identity_authenticated')}；"
+                 f"未解决重大/关键 finding 数：{fd('adversarial_review.unresolved_major_count')}")
+    lines.append(f"- 来源证据状态：{fd('meta.source_status')}；经济审查状态：{fd('meta.economic_status')}；"
+                 f"人工审核状态：{fd('meta.review_state')}")
+    lines.append(f"- 模型适用性：{fd('meta.model_applicability')} — {fd('meta.applicability_basis')}")
+    lines.append(f"- 市场价（研究价格）：{fd('market.price')}")
     lines.append('')
     lines.append('## 2. 历史财务事实（程序生成）')
     lines.append('')
-    lines.append('UNKNOWN means absent/unverified data, never zero.')
+    lines.append('UNKNOWN 表示数据缺失或未经核实，绝不以 0 代替。金额按亿元显示、股数按亿股显示，内部计算与 manifest 保留原始精度。')
     lines.append('')
     lines.append(_render_table(d['tables_by_id']['historical_financials'], fields))
     lines.append('')
     lines.append('## 3. 条件估值、价值区间与压力（程序生成）')
     lines.append('')
-    lines.append(f"- Value range basis: {fields['valuation.value_range_basis']['display']}")
+    lines.append(f"- 价值区间说明：{fd('valuation.value_range_basis')}")
+    lines.append('- 下表数值为条件情景测算，不是统计置信区间或最大损失保证；UNKNOWN 表示该情景无可行估值或数据缺失。')
     lines.append('')
     lines.append(_render_table(d['tables_by_id']['valuation_scenarios'], fields))
     lines.append('')
@@ -525,43 +685,52 @@ def render_markdown(report_data):
     lines.append('')
     lines.append('## 4. 主要下行风险')
     lines.append('')
-    lines.append(f"- Stress status: {fields['risk.stress.status']['display']}; stress value/share: {fields['risk.stress.per_share']['display']}; stress loss vs price: {fields['risk.stress.loss_vs_price']['display']}")
-    lines.append(f"- Survival scenarios: {fields['valuation.survival_scenarios']['display']}")
-    lines.append('- Stress and sensitivity outputs are conditional tests, not maximum-loss guarantees or statistical confidence intervals.')
+    lines.append(f"- 压力情景状态：{fd('risk.stress.status')}；压力情景每股价值：{fd('risk.stress.per_share')}；"
+                 f"相对当前价格的压力损失：{fd('risk.stress.loss_vs_price')}")
+    lines.append(f"- 生存风险情景：{fd('valuation.survival_scenarios')}")
+    lines.append('- 压力与敏感性输出为条件测试，不是最大可能损失保证或统计置信区间。')
     lines.append('')
     lines.append('## 5. 决策门槛与行动审查状态（程序生成）')
     lines.append('')
     lines.append(_render_table(d['tables_by_id']['decision_gates'], fields))
     lines.append('')
-    lines.append(f"- Automatic trading: {fields['decision.automatic_trade']['display']}; review action only. DEFER is not a trade or hold recommendation.")
+    lines.append(f"- 自动交易：{fd('decision.automatic_trade')}；本结果仅为研究审查动作；DEFER 表示信息、证据、审查或风险门槛尚未通过，不等于卖出或持有建议。")
     hr = d.get('human_review') or {}
     if hr.get('human_review_present'):
-        lines.append(f"- Separate human attestation present: reviewer={hr.get('reviewer')}; source_status={hr.get('source_status')}; economic_status={hr.get('economic_status')}; review_state={hr.get('review_state')}. Local attestation only; identity not cryptographically authenticated.")
+        lines.append(f"- 独立人工审核声明：审核人={hr.get('reviewer')}；来源状态={_status_label(hr.get('source_status'))}；"
+                     f"经济状态={_status_label(hr.get('economic_status'))}；审核状态={_status_label(hr.get('review_state'))}。"
+                     "该记录为本地声明，本地平台不认证身份。")
     else:
-        lines.append(f"- No valid separate human review: review_state={hr.get('review_state', fields['meta.review_state']['display'])}; human review is not forged.")
+        lines.append(f"- 无有效独立人工审核：人工审核状态={_status_label(hr.get('review_state', fields['meta.review_state']['value']))}；"
+                     "系统不会伪造人工审核通过。")
     lines.append('')
     lines.append('## 6. 研究问题、证据与价值投资框架（不机械评分）')
     lines.append('')
-    lines.append(d['framework_questions']['warning'])
+    lines.append('以下价值投资视角仅用于提出研究问题、关联证据字段与确定性风险门槛；不产生机械分数，不保证收益。')
     lines.append('')
     for q in d['framework_questions']['questions']:
         extra = ''
         if q.get('extra_gate'):
-            extra = '; extra gates=' + ', '.join(f'{k}:{v}' for k, v in sorted(q['extra_gate'].items()))
-        lines.append(f"- **{q['lens']}**: {q['question']} Gate `{q['gate']}`={q['gate_status']}{extra}; evidence refs={', '.join(q['evidence_refs'])}; status={q['status']}")
+            extra = '；附加门槛=' + '，'.join(f'{k}:{_status_label(v)}' for k, v in sorted(q['extra_gate'].items()))
+        lines.append(f"- **{q['lens']}**：{q['question']} 门槛 `{q['gate']}`={_status_label(q['gate_status'])}{extra}；"
+                     f"证据字段={', '.join(q['evidence_refs'])}；研究状态={_status_label(q['status'])}")
     for q in d['framework_questions'].get('handoff_questions') or []:
-        lines.append(f"- **{q.get('lens')}**: {q['question']} Evidence IDs={', '.join(q.get('evidence_ids') or []) or 'UNKNOWN'}; status={q.get('status')}; no numeric score.")
+        lines.append(f"- **{q.get('lens')}**：{q['question']} 证据 ID={', '.join(q.get('evidence_ids') or []) or '未知（UNKNOWN）'}；"
+                     f"状态={_status_label(q.get('status'))}；无机械评分。")
     lines.append('')
     lines.append('## 7. 最关键三项证据（按字段/来源引用，无收益排序）')
     lines.append('')
     if d['key_evidence']:
         for i, item in enumerate(d['key_evidence'], 1):
             if item.get('metric'):
-                lines.append(f"{i}. Field `{item.get('field_id')}` — frozen evidence ID `{item.get('evidence_id')}` (raw_id `{item.get('raw_id')}`, unit {item.get('unit') or 'UNKNOWN'}).")
+                unit = _display_unit(item.get('unit') or '', 'number') or item.get('unit') or '未知'
+                label = METRIC_LABELS.get(item.get('metric'), item.get('metric'))
+                lines.append(f"{i}. 字段 `{item.get('field_id')}`（{label}）— 冻结证据 ID `{item.get('evidence_id')}`"
+                             f"（原始记录 ID `{item.get('raw_id')}`，单位 {unit}）。")
             else:
-                lines.append(f"{i}. Frozen evidence ID `{item.get('evidence_id')}`.")
+                lines.append(f"{i}. 冻结证据 ID `{item.get('evidence_id')}`。")
     else:
-        lines.append('- No evidence IDs available in case provenance; treated as UNKNOWN, not fabricated.')
+        lines.append('- 无可用的来源证据 ID；保持未知（UNKNOWN），不编造证据。')
     lines.append('')
     lines.append('## 8. 证伪条件与未知')
     lines.append('')
@@ -569,16 +738,17 @@ def render_markdown(report_data):
         for item in d['falsification_conditions']:
             lines.append('- ' + item)
     else:
-        lines.append('- No falsification_conditions supplied; economic gate remains unresolved.')
+        lines.append('- 未提供证伪条件；经济审查门槛保持未通过/未解决。')
     lines.append('')
     lines.append('## 9. AI 定性分析（自然语言，不替代程序数字；自由数字保留抽查）')
     lines.append('')
     ai = d['ai_narrative']
     if not ai.get('present'):
-        lines.append(ai.get('warning', 'No AI qualitative narrative supplied.'))
+        lines.append('未提供 AI 定性叙事；仅程序生成报告，不编造结论。')
     else:
         for name, text in ai['sections'].items():
-            lines.append(f'### {name}')
+            label = NARRATIVE_LABELS.get(name, name)
+            lines.append(f'### {label}（{name}）' if label != name else f'### {name}')
             lines.append('')
             if isinstance(text, list):
                 for item in text:
@@ -587,34 +757,41 @@ def render_markdown(report_data):
                 lines.append(text)
             lines.append('')
         if ai.get('cited_field_ids'):
-            lines.append('Cited program field IDs: ' + ', '.join(ai['cited_field_ids']))
+            lines.append('引用的程序字段 ID：' + ', '.join(ai['cited_field_ids']))
         lines.append('')
-        lines.append('Freeform-number verification: NOT_AUTOMATICALLY_VERIFIED (spot-check retained).')
+        lines.append('自由数字核验：未自动核验（保留人工抽查）；关键金额只能通过程序字段占位符引用。')
     lines.append('')
     lines.append('## 10. 独立反方审查状态')
     lines.append('')
     adv = d.get('adversarial_review') or {}
-    lines.append(f"- Adversarial review validity gate: {fields['gate.adversarial_review.status']['display']}; positive action certification gate: {fields['gate.positive_action_certification.status']['display']}")
-    lines.append(f"- Reviewer identity_authenticated: {fields['adversarial_review.identity_authenticated']['display']} (not authenticated locally; adversarial AI review is not a human review)")
+    lines.append(f"- 反方审查有效性门禁：{fd('gate.adversarial_review.status')}；积极行动认证门禁：{fd('gate.positive_action_certification.status')}")
+    lines.append(f"- 审查者身份认证：{fd('adversarial_review.identity_authenticated')}（本地平台不认证身份；反方 AI 审查不等同于人工审核）")
     if not adv.get('present'):
-        lines.append('- Adversarial review missing: not treated as approval; positive action certification is blocked until a current independent adversarial review has no unresolved CRITICAL/MAJOR findings.')
+        lines.append('- 独立反方审查缺失：不视为批准；在提交当前有效且无未解决 CRITICAL/MAJOR finding 的独立反方审查前，积极行动认证被阻断。')
     else:
-        lines.append(f"- Rounds: {adv.get('rounds')}; latest status: {adv.get('latest_status')}; stale: {adv.get('stale')}; identity_authenticated: {adv.get('identity_authenticated')}")
+        lines.append(f"- 审查轮次：{adv.get('rounds')}；最新状态：{_status_label(adv.get('latest_status'))}；"
+                     f"是否过期：{_status_label(bool(adv.get('stale')))}；身份认证：{_status_label(bool(adv.get('identity_authenticated')))}")
         reviews_list = adv.get('reviews') or []
         if reviews_list:
             latest_rev = reviews_list[-1]
-            lines.append(f"- Latest reviewer (declared, identity not authenticated): {latest_rev.get('reviewer')}; role: {latest_rev.get('role')}")
+            lines.append(f"- 最新审查者（声明，身份未认证）：{latest_rev.get('reviewer')}；角色：{latest_rev.get('role')}")
         if adv.get('warning'):
             lines.append('- ' + adv['warning'])
         for finding in adv.get('open_findings') or []:
-            lines.append(f"- Finding {finding.get('finding_id')} [{finding.get('severity')}]: {finding.get('claim')} (suggested fix: {finding.get('suggested_fix')})")
+            lines.append(f"- 未解决 finding {finding.get('finding_id')} [{finding.get('severity')}]：{finding.get('claim')}"
+                         f"（建议修复：{finding.get('suggested_fix')}）")
     lines.append('')
     lines.append('## 11. 警告与限制')
+    lines.append('')
+    lines.append('以下为程序、审计与资料限制警告（保留技术标识）：')
     lines.append('')
     for warning in d.get('warnings') or []:
         lines.append('- ' + warning)
     lines.append('')
-    lines.append(f"Program formula version: {fields['meta.formula_version']['display']}; source result hash: `{d['source_result_sha256']}`.")
+    lines.append('精度与单位说明：显示金额统一换算为亿元、股数为亿股、每股价值为元/股、比率为百分比（保留两位小数）；'
+                 '内部计算、冻结结果与 manifest 字段保留原始精度，显示四舍五入不改变估值、门槛或篡改校验标准。')
+    lines.append('')
+    lines.append(f"程序公式版本：{fields['meta.formula_version']['display']}；冻结结果哈希：`{d['source_result_sha256']}`。")
     lines.append('')
     return '\n'.join(lines)
 
@@ -681,7 +858,7 @@ def generate(result, narrative=None, *, workflow_id=None, source_result_artifact
         'generated_by': 'program',
         'source_result_sha256': data['source_result_sha256'],
         'source_result_artifact_id': source_result_artifact_id,
-        'fields': {fid: {k: f[k] for k in ('field_id', 'value', 'unit', 'format', 'display', 'status', 'source_path')}
+        'fields': {fid: {k: f[k] for k in ('field_id', 'value', 'unit', 'format', 'display', 'display_unit', 'status', 'source_path')}
                    for fid, f in fields.items()},
         'table_ids': [t['id'] for t in tables],
         'tables_sha256': sha(canonical(tables)),
@@ -741,7 +918,7 @@ def verify_report(result, manifest, data=None, markdown=None, data_bytes=None, m
         if not isinstance(got, dict):
             errors.append('manifest missing field ' + fid)
             continue
-        for key in ('field_id', 'value', 'unit', 'format', 'display', 'status', 'source_path'):
+        for key in ('field_id', 'value', 'unit', 'format', 'display', 'display_unit', 'status', 'source_path'):
             if got.get(key) != expected[key]:
                 errors.append(f'manifest field mismatch: {fid}.{key}')
                 break

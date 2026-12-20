@@ -65,7 +65,7 @@ class ReportProgramFieldTests(unittest.TestCase):
         field = manifest['fields']['valuation.base.per_share']
         self.assertEqual(field['value'], base_ps)
         self.assertEqual(field['unit'], 'CNY/share')
-        self.assertIn('CNY/share', md)
+        self.assertIn('元/股', md)
         self.assertIn(field['display'], md)
         self.assertEqual(manifest['fields']['historical.revenue']['unit'], 'CNY_bn')
         self.assertEqual(manifest['fields']['valuation.base.return_ceiling']['unit'], 'CNY/share')
@@ -74,8 +74,8 @@ class ReportProgramFieldTests(unittest.TestCase):
         self.assertEqual(manifest['fields']['historical.eps_basis_shares']['display'], 'UNKNOWN')
         # Table with field references and program-rendered markdown.
         self.assertTrue(any(t['id'] == 'historical_financials' for t in data['tables']))
-        self.assertIn('| Metric | Value (program field) | Unit | Status |', md)
-        self.assertIn('CNY_bn', md)
+        self.assertIn('| 指标 | 数值（程序字段） | 单位 | 状态 |', md)
+        self.assertIn('亿元', md)
         # AI narrative interpolates placeholders only; copied free digits remain flagged as unverified.
         self.assertIn(field['display'], md)
         self.assertNotIn('{{field:valuation.base.per_share}}', md)
@@ -86,7 +86,7 @@ class ReportProgramFieldTests(unittest.TestCase):
         ver = report.verify_report(self.result, manifest, data=data, markdown_bytes=g['markdown_bytes'])
         self.assertTrue(ver['ok'], ver['errors'])
         # Markdown tamper (unit/number) detected.
-        tampered_md = g['markdown_bytes'].replace(b'CNY/share', b'USD/share', 1)
+        tampered_md = g['markdown_bytes'].replace('元/股'.encode('utf-8'), 'USD/股'.encode('utf-8'), 1)
         self.assertFalse(report.verify_report(self.result, manifest, data=data, markdown_bytes=tampered_md)['ok'])
         # Field/table value tamper detected against source result.
         d2 = copy.deepcopy(data); d2['fields']['valuation.base.per_share']['value'] = base_ps + 1
@@ -174,7 +174,7 @@ class ReportProgramFieldTests(unittest.TestCase):
             self.assertNotIn('score', q)
         md = g['markdown']
         self.assertIn('不机械评分', md)
-        self.assertIn('No AI qualitative narrative supplied', md)
+        self.assertIn('未提供 AI 定性叙事', md)
         # Frozen result remains unchanged by report generation.
         self.assertEqual(g['manifest']['source_result_sha256'], sha(canonical(self.result)))
 
@@ -200,8 +200,8 @@ class WorkflowReportReviewIntegrationTests(unittest.TestCase):
         payload = invoke(self.db, 'get_workflow_report', {'workflow_id': st['workflow_id']})
         self.assertEqual(payload['manifest']['schema'], report.REPORT_MANIFEST_SCHEMA)
         self.assertTrue(payload['verification']['ok'], payload['verification']['errors'])
-        self.assertIn('Program-generated fields', payload['markdown'])
-        self.assertIn('CNY/share', payload['markdown'])
+        self.assertIn('程序生成财务字段', payload['markdown'])
+        self.assertIn('元/股', payload['markdown'])
         self.assertEqual(payload['manifest']['fields']['valuation.base.per_share']['unit'], 'CNY/share')
         self.assertEqual(payload['manifest']['ai_narrative']['present'], True)
         # Tool reports verification passes through shared service.
