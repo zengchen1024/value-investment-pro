@@ -1,8 +1,11 @@
 """Reparse archived bytes, detect conflicting revisions and compute dated diagnostics."""
 from collections import defaultdict
 from .store import need,sha,canonical,day,numeric
-from .providers import parse,symbol_ok
+from .providers import parse,symbol_ok,MAPPING_VERSION
 from ..engine import close
+
+SELECTION_POLICY_VERSION='published_date_latest_v1'
+FALLBACK_PROVIDERS=frozenset({'tencent'})
 
 def revalidate(store,rows):
     parsed={}
@@ -16,22 +19,60 @@ def revalidate(store,rows):
         need(close(x['value'],f['value'],1e-10),'fact numeric mismatch')
     return len(rows)
 
+def _spread_exceeds(values,tol):
+    if len(values)<2:return False
+    scale=max(1.0,*[abs(v) for v in values])
+    return (max(values)-min(values))>tol*scale
+
 def snapshot(store,symbol,cutoff):
     symbol_ok(symbol);rows=store.facts(symbol,cutoff);revalidate(store,rows);groups=defaultdict(list)
     for r in rows:groups[(r['metric'],r['period'],r['scope'],r['unit'])].append(r)
-    chosen=[];conflicts=[]
-    for key,rs in groups.items():
-        # Retain all revisions, use most recent disclosed date, refuse same-date conflicts.
-        newest=max(r['published'] for r in rs);latest=[r for r in rs if r['published']==newest]
+    chosen=[];conflicts=[];revisions=[]
+    for key in sorted(groups):
+        raw_rs=groups[key]
+        # Collapse logically identical observations across repeated/refreshed raw snapshots.
+        # Keep a stable canonical fact (earliest archived observation) so unchanged data does
+        # not create duplicate facts, revisions, or a different old snapshot_id when a later
+        # request re-downloads the same historical report.
+        observations={}
+        for r in raw_rs:
+            obs=(r['provider'],r['published'],r['value'])
+            rank=(r.get('retrieved') or '',r.get('origin')!='network',r['raw_id'],r['id'])
+            if obs not in observations or rank<observations[obs][0]:observations[obs]=(rank,r)
+        rs=[x[1] for x in observations.values()]
+        # Fallback providers (e.g. Tencent price) are superseded whenever a primary source exists.
+        primary=[r for r in rs if r['provider'] not in FALLBACK_PROVIDERS]
+        active=primary if primary else rs
+        newest=max(r['published'] for r in active);latest=sorted([r for r in active if r['published']==newest],key=lambda r:(r['provider'],r['id']))
         provider_latest=[]
-        for provider in {r['provider'] for r in rs}:
-            prs=[r for r in rs if r['provider']==provider];pd=max(r['published'] for r in prs);provider_latest.extend(r for r in prs if r['published']==pd)
-        if len({r['provider'] for r in provider_latest})>1 and any(not close(r['value'],provider_latest[0]['value'],.0005) for r in provider_latest):
-            conflicts.append({'key':key,'ids':[r['id'] for r in provider_latest],'reason':'cross-provider mismatch; may be revision or scope difference'});continue
-        if any(not close(x['value'],latest[0]['value'],1e-9) for x in latest):conflicts.append({'key':key,'ids':[r['id'] for r in latest]});continue
-        # Network observations preferred, but never interpreted as primary authentication.
-        chosen.append(sorted(latest,key=lambda r:(r['origin']!='network',r['id']))[0])
-    return {'symbol':symbol,'cutoff':cutoff,'facts':chosen,'conflicts':conflicts,'provenance':'BYTE_REPARSED','source_authenticity':'NOT_CERTIFIED','point_in_time':'Publication-date filtered; vendor revisions may be retrospective.'}
+        for provider in sorted({r['provider'] for r in active}):
+            prs=[r for r in active if r['provider']==provider];pd=max(r['published'] for r in prs)
+            provider_latest.extend(sorted([r for r in prs if r['published']==pd],key=lambda r:(r['provider'],r['id'])))
+        provider_latest.sort(key=lambda r:(r['provider'],r['id']))
+        selected=None;conflict=False
+        if len({r['provider'] for r in provider_latest})>1 and _spread_exceeds([r['value'] for r in provider_latest],.0005):
+            conflicts.append({'key':key,'ids':sorted(r['id'] for r in provider_latest),'reason':'cross-provider mismatch; may be revision or scope difference'});conflict=True
+        elif _spread_exceeds([r['value'] for r in latest],1e-9):
+            conflicts.append({'key':key,'ids':sorted(r['id'] for r in latest),'reason':'same-publication conflicting values'});conflict=True
+        else:
+            # Network observations preferred, but never interpreted as primary authentication.
+            selected=sorted(latest,key=lambda r:(r['origin']!='network',r['id']))[0];chosen.append(selected)
+        if len(rs)>1 or conflict:
+            versions=sorted(rs,key=lambda r:(r['published'],r['provider'],r['id']))
+            revisions.append({'metric':key[0],'period':key[1],'scope':key[2],'unit':key[3],
+                              'versions':[{'id':r['id'],'published':r['published'],'provider':r['provider'],'origin':r['origin'],
+                                           'value':r['value'],'selected':selected is not None and r['id']==selected['id'],
+                                           'superseded':selected is not None and r['id']!=selected['id']} for r in versions],
+                              'conflict':conflict})
+    chosen_sorted=sorted(chosen,key=lambda f:(f['metric'],f['period'],f['scope'],f['unit'],f['id']))
+    payload={'symbol':symbol,'cutoff':cutoff,'selection_policy_version':SELECTION_POLICY_VERSION,
+             'facts':[{'id':f['id'],'value':f['value']} for f in chosen_sorted],
+             'conflicts':conflicts,'revisions':revisions}
+    snapshot_id=sha(canonical(payload))
+    return {'symbol':symbol,'cutoff':cutoff,'snapshot_id':snapshot_id,'selection_policy_version':SELECTION_POLICY_VERSION,
+            'facts':chosen,'conflicts':conflicts,'revisions':revisions,'provenance':'BYTE_REPARSED','source_authenticity':'NOT_CERTIFIED',
+            'point_in_time':'Publication-date filtered; later-published revisions stay isolated, while same-publication/backdated corrections surface as conflicts; vendor vintage not certified.'}
+
 
 def metrics(snap):
     from ..validate import ttm

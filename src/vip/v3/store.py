@@ -4,6 +4,9 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from ..schema import classify_connection, create_current_schema
 
+class ArchiveIntegrityError(ValueError):
+    """Stored archive bytes/metadata failed integrity verification."""
+
 def need(ok,msg):
     if not ok: raise ValueError(msg)
 def day(s): return date.fromisoformat(s).isoformat()
@@ -57,10 +60,15 @@ class Store:
     def save(self,provider,kind,symbol,url,body,origin='fixture'):
         need(origin in ('network','fixture','local'),'invalid origin');need(isinstance(body,bytes) and 0<len(body)<=50_000_000,'raw size limit')
         digest=sha(body); ident=sha(canonical([provider,kind,symbol,url,origin,digest])); now=datetime.now(timezone.utc).isoformat()
-        with self.db:self.db.execute('INSERT OR IGNORE INTO raw VALUES(?,?,?,?,?,?,?,?,?)',(ident,provider,kind,symbol,url,now,origin,digest,body))
+        with self.db:self.db.execute('INSERT INTO raw VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET retrieved=excluded.retrieved',(ident,provider,kind,symbol,url,now,origin,digest,body))
         return ident
     def raw(self,i):
-        r=self.db.execute('SELECT * FROM raw WHERE id=?',(i,)).fetchone();need(r is not None,'raw snapshot missing');r=dict(r);need(sha(r['body'])==r['digest'],'raw hash mismatch');need(sha(canonical([r[k] for k in ('provider','kind','symbol','url','origin','digest')]))==i,'raw identity mismatch');return r
+        r=self.db.execute('SELECT * FROM raw WHERE id=?',(i,)).fetchone()
+        if r is None:raise ArchiveIntegrityError('raw snapshot missing')
+        r=dict(r)
+        if sha(r['body'])!=r['digest']:raise ArchiveIntegrityError('raw hash mismatch')
+        if sha(canonical([r[k] for k in ('provider','kind','symbol','url','origin','digest')]))!=i:raise ArchiveIntegrityError('raw identity mismatch')
+        return r
     def add(self,raw_id,rows):
         r=self.raw(raw_id)
         with self.db:

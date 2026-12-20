@@ -1,0 +1,160 @@
+{
+  "generated_at_utc": "2026-12-20T00:37:22Z",
+  "scope": {
+    "symbol": "300750.SZ",
+    "start": "2025-01-01",
+    "cutoff": "2026-12-18"
+  },
+  "live_requests": true,
+  "mock_data": false,
+  "initial_counts": {
+    "raw": 0,
+    "facts": 0,
+    "filings": 0,
+    "runs": 0
+  },
+  "first": {
+    "income": {
+      "snapshots": 1,
+      "facts": 21,
+      "served_from_archive": false,
+      "raw_ids": [
+        "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a"
+      ]
+    },
+    "balance": {
+      "snapshots": 1,
+      "facts": 63,
+      "served_from_archive": false,
+      "raw_ids": [
+        "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9"
+      ]
+    },
+    "cashflow": {
+      "snapshots": 1,
+      "facts": 14,
+      "served_from_archive": false,
+      "raw_ids": [
+        "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b"
+      ]
+    }
+  },
+  "counts_after_first": {
+    "raw": 3,
+    "facts": 98,
+    "filings": 0,
+    "runs": 0
+  },
+  "second": {
+    "income": {
+      "snapshots": 1,
+      "facts": 21,
+      "served_from_archive": true,
+      "raw_ids": [
+        "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a"
+      ]
+    },
+    "balance": {
+      "snapshots": 1,
+      "facts": 63,
+      "served_from_archive": true,
+      "raw_ids": [
+        "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9"
+      ]
+    },
+    "cashflow": {
+      "snapshots": 1,
+      "facts": 14,
+      "served_from_archive": true,
+      "raw_ids": [
+        "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b"
+      ]
+    }
+  },
+  "counts_after_second": {
+    "raw": 3,
+    "facts": 98,
+    "filings": 0,
+    "runs": 0
+  },
+  "no_duplicate_on_repeat": true,
+  "same_raw_ids_on_repeat": true,
+  "filings_first_count": 90,
+  "filings_second_count": 90,
+  "filings_archive_flags": {
+    "first": {
+      "served_from_archive": false,
+      "stock_list_cached": false,
+      "filing_index_cached": [
+        false,
+        false,
+        false
+      ],
+      "complete_pages": false
+    },
+    "second": {
+      "served_from_archive": true,
+      "stock_list_cached": true,
+      "filing_index_cached": [
+        true,
+        true,
+        true
+      ],
+      "complete_pages": false
+    }
+  },
+  "filings_repeat_counts": {
+    "first": {
+      "raw": 7,
+      "facts": 98,
+      "filings": 90,
+      "runs": 0
+    },
+    "second": {
+      "raw": 7,
+      "facts": 98,
+      "filings": 90,
+      "runs": 0
+    }
+  },
+  "filings_repeat_no_new_raw": true,
+  "snapshot_id": "2096fccf48191a0bbf7d14fbd85d23cb361e9c121e6662c8165a76a37dbd126e",
+  "snapshot_repeatable": true,
+  "selection_policy_version": "published_date_latest_v1",
+  "snapshot_fact_count": 98,
+  "revision_groups": 0,
+  "raw_hash_reverify_ok": true,
+  "database_check": {
+    "status": "PASS",
+    "ok": true,
+    "path": "/tmp/vip-p1-02-pytw8ygk/live.sqlite",
+    "state": "current_v1",
+    "schema_version": 1,
+    "user_version": 1,
+    "current_schema_version": 1,
+    "supported": true,
+    "migration_required": false,
+    "package_version": "4.0.0.dev0",
+    "api_version": "3.0.0",
+    "model_version": "2.1.0",
+    "warnings": [],
+    "errors": [],
+    "integrity_check": "ok",
+    "foreign_key_violations": [],
+    "table_counts": {
+      "facts": 98,
+      "filings": 90,
+      "raw": 7,
+      "reviews": 0,
+      "runs": 0
+    },
+    "hashes": {
+      "raw_checked": 7,
+      "facts_checked": 98,
+      "runs_checked": 0,
+      "reviews_checked": 0,
+      "mismatch_count": 0,
+      "mismatches": []
+    }
+  }
+}

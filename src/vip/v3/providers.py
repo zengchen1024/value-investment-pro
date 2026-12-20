@@ -1,7 +1,7 @@
 """Fixed-host, read-only adapters; no keys required for EM/CNINFO. Endpoint contracts are provisional."""
 import http.client,json,re,time,urllib.request,urllib.parse,urllib.error,html
 from datetime import datetime,timezone,timedelta,date
-from .store import need,day,numeric
+from .store import need,day,numeric,ArchiveIntegrityError
 MAPPING_VERSION='eastmoney-map-2'
 HOSTS={'www.cninfo.com.cn','static.cninfo.com.cn','datacenter-web.eastmoney.com','push2his.eastmoney.com','web.ifzq.gtimg.cn'}
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -123,12 +123,16 @@ def prices(store,symbol,start,end,refresh=False):
             ep={'secid':('1.' if symbol.endswith('.SH') else '0.')+symbol[:6],'fields1':'f1,f2,f3,f4,f5,f6','fields2':'f51,f52,f53,f54,f55,f56,f57','klt':101,'fqt':0,'beg':a.strftime('%Y%m%d'),'end':b.strftime('%Y%m%d'),'lmt':200,'ut':'fa5fd1943c7b386f172d6893dbfba10b'}
             url,raw,cached,rid=_fetch_archived(store,'eastmoney','price',symbol,'https://push2his.eastmoney.com/api/qt/stock/kline/get',ep,refresh=refresh)
             r=_ingest_archived(store,'eastmoney','price',symbol,url,raw,cached,rid);provider='eastmoney'
+        except ArchiveIntegrityError:
+            raise
         except Exception as exc:
             fallback_errors.append({'start':a.isoformat(),'end':b.isoformat(),'eastmoney_error':str(exc)})
             try:
                 tp={'param':f'{code},day,{a.isoformat()},{b.isoformat()},640,bfq'}
                 url,raw,cached,rid=_fetch_archived(store,'tencent','price',symbol,'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get',tp,refresh=refresh)
                 r=_ingest_archived(store,'tencent','price',symbol,url,raw,cached,rid);provider='tencent'
+            except ArchiveIntegrityError:
+                raise
             except Exception as exc2:
                 raise ValueError(f'price fetch failed for {symbol} {a.isoformat()}..{b.isoformat()}: eastmoney: {exc}; tencent fallback: {exc2}') from None
         out.append(r);sources.add(provider);a=b+timedelta(days=1);time.sleep(.3)
@@ -146,12 +150,15 @@ def filings(store,symbol,start,end,max_pages=5,refresh=False):
             need(str(a['secCode'])==symbol[:6],'announcement symbol mismatch');d=datetime.fromtimestamp(int(a['announcementTime'])/1000,timezone(timedelta(hours=8))).date().isoformat();need(start<=d<=end,'announcement outside window');url=urllib.parse.urljoin('https://static.cninfo.com.cn/',a['adjunctUrl']);need(urllib.parse.urlsplit(url).netloc=='static.cninfo.com.cn' and url.startswith('https://'),'unexpected PDF host');row=dict(id=str(a['announcementId']),raw_id=rid,symbol=symbol,published=d,title=html.unescape(re.sub('<[^>]+>','',a['announcementTitle'])),url=url)
             with store.db:store.db.execute('INSERT OR IGNORE INTO filings VALUES(?,?,?,?,?,?)',tuple(row[k] for k in ('id','raw_id','symbol','published','title','url')))
             out.append(row)
-        if j.get('hasMore') is False or page>=int(j.get('totalpages') or max_pages+1):return {'filings':out,'complete_pages':True,'served_from_archive':all(cached_flags)}
+        if j.get('hasMore') is False or page>=int(j.get('totalpages') or max_pages+1):return {'filings':out,'complete_pages':True,'served_from_archive':all(cached_flags),'stock_list_cached':cached_flags[0],'filing_index_cached':cached_flags[1:]}
         time.sleep(.5)
-    return {'filings':out,'complete_pages':False,'served_from_archive':all(cached_flags)}
-def download_filing(store,filing_id):
-    r=store.db.execute('SELECT * FROM filings WHERE id=?',(filing_id,)).fetchone();need(r is not None,'unknown filing ID');store.raw(r['raw_id']);cached=_find_cached_raw(store,'cninfo','pdf',r['symbol'],r['url'])
-    if cached is not None:return {'raw_id':cached['id'],'bytes':len(cached['body']),'published':r['published'],'filing_id':filing_id,'cached':True}
+    return {'filings':out,'complete_pages':False,'served_from_archive':all(cached_flags),'stock_list_cached':cached_flags[0],'filing_index_cached':cached_flags[1:]}
+def download_filing(store,filing_id,refresh=False):
+    r=store.db.execute('SELECT * FROM filings WHERE id=?',(filing_id,)).fetchone();need(r is not None,'unknown filing ID');store.raw(r['raw_id'])
+    if not refresh:
+        cached=_find_cached_raw(store,'cninfo','pdf',r['symbol'],r['url'])
+        if cached is not None and cached['body'].startswith(b'%PDF-'):
+            return {'raw_id':cached['id'],'bytes':len(cached['body']),'published':r['published'],'filing_id':filing_id,'cached':True}
     u,b=fetch(r['url']);need(b.startswith(b'%PDF-'),'not a PDF');i=store.save('cninfo','pdf',r['symbol'],u,b,'network');return {'raw_id':i,'bytes':len(b),'published':r['published'],'filing_id':filing_id,'cached':False}
 def extract_pdf(store,raw_id):
     import io
