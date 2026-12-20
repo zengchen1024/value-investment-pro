@@ -67,16 +67,16 @@ def t_stress(db,**a):return portfolio_stress(**a)
 @tool('run_wealth_scenario','Hypothetical compound wealth path, with end-year contributions.',obj(initial=N,years=I,annual_return=N,contribution={'type':'number','default':0}))
 def t_wealth(db,**a):return wealth(**a)
 
-@tool('workflow_start','Start or idempotently replay a persistent research workflow (collect→normalize→snapshot→metrics→NEEDS_AI→forecast→valuation→audit→NEEDS_REVIEW→risk→decision→report→archive).',obj(request=O,stop_after={'type':'string','default':''}))
+@tool('workflow_start','Start or idempotently replay a persistent research workflow (collect→normalize→snapshot→metrics→NEEDS_AI→forecast→valuation→audit→NEEDS_REVIEW→risk→decision→report→archive). Request research_mode selects ordinary_research/deep_research/formal_action_review (formal requires separate human review); concurrent same-database workflow writes are explicitly rejected as busy.',obj(request=O,stop_after={'type':'string','default':''}))
 def t_wf_start(db,request,stop_after):return workflow.start(db,request,stop_after=stop_after or None)
-@tool('workflow_status','Get persistent workflow state, stage statuses, attempt history and artifact verification.',obj(workflow_id=S,verify={'type':'boolean','default':True}))
+@tool('workflow_status','Get persistent workflow state, stage statuses, attempt history, artifact verification, research_mode, awaiting reason, adversarial review gate, positive-action certification and stale decision masking.',obj(workflow_id=S,verify={'type':'boolean','default':True}))
 def t_wf_status(db,workflow_id,verify):return workflow.status(db,workflow_id,verify=verify)
-@tool('workflow_resume','Resume a paused/failed workflow, optionally applying a request update; unchanged valid stages are reused and stale downstream stages recompute.',{'type':'object','properties':{'workflow_id':S,'request':{'type':'object','default':{}},'stop_after':{'type':'string','default':''}},'required':['workflow_id'],'additionalProperties':False})
+@tool('workflow_resume','Resume a paused/failed workflow, optionally applying a request update; unchanged valid stages are reused and stale downstream stages recompute. Concurrent same-database workflow writes are explicitly rejected as busy.',{'type':'object','properties':{'workflow_id':S,'request':{'type':'object','default':{}},'stop_after':{'type':'string','default':''}},'required':['workflow_id'],'additionalProperties':False})
 def t_wf_resume(db,workflow_id,request,stop_after):
     return workflow.resume(db,workflow_id,request or None,stop_after=stop_after or None)
 @tool('workflow_list','List persistent research workflows (summaries only).',{'type':'object','properties':{},'required':[],'additionalProperties':False})
 def t_wf_list(db):return {'workflows':workflow.list_workflows(db)}
-@tool('workflow_submit_assumptions','Submit structured AI assumptions (or a case) to a workflow handoff; cannot set human review/gates; creates a new content-addressed handoff artifact and resumes.',{'type':'object','properties':{'workflow_id':S,'assumptions':O,'case':O,'narrative':O},'required':['workflow_id'],'additionalProperties':False})
+@tool('workflow_submit_assumptions','Submit structured AI assumptions (or a case) to a workflow handoff; cannot set human review/gates; creates a new content-addressed handoff artifact and resumes. Concurrent same-database workflow writes are explicitly rejected as busy.',{'type':'object','properties':{'workflow_id':S,'assumptions':O,'case':O,'narrative':O},'required':['workflow_id'],'additionalProperties':False})
 def t_wf_submit(db,workflow_id,assumptions=None,case=None,narrative=None):
     return workflow.submit_assumptions(db,workflow_id,assumptions=assumptions,case=case,narrative=narrative)
 @tool('workflow_verify','Verify workflow body digests, content-addressed artifact hashes and stage artifact references.',obj(workflow_id=S))
@@ -91,17 +91,17 @@ def t_wf_artifact(db,artifact_id):
     else:out['body_text']=art['body'].decode('utf-8',errors='replace')
     return out
 
-@tool('get_adversarial_bindings','Return current workflow case/bundle/result hashes for an independent adversarial review binding.',obj(workflow_id=S))
+@tool('get_adversarial_bindings','Return current workflow case/bundle/result/evaluation/decision hashes for an independent adversarial review binding.',obj(workflow_id=S))
 def t_adv_bindings(db,workflow_id):return workflow.get_adversarial_bindings(db,workflow_id)
-@tool('submit_adversarial_review','Submit an independent adversarial AI review bound to workflow hashes; findings include finding_id/severity/evidence/suggested_fix. Cannot approve human/gate status or impersonate human review.',obj(workflow_id=S,review=O))
+@tool('submit_adversarial_review','Submit an independent adversarial AI review bound to current workflow case/bundle/result/evaluation/decision hashes; findings include finding_id/severity/evidence/suggested_fix. Missing/stale/unresolved CRITICAL or MAJOR findings block positive-action certification; cannot approve human/gate status or impersonate human review; concurrent same-database writes are explicitly rejected as busy.',obj(workflow_id=S,review=O))
 def t_adv_submit(db,workflow_id,review):return workflow.submit_adversarial_review(db,workflow_id,review)
-@tool('submit_review_response','Record primary-researcher responses to adversarial findings; responses alone cannot close findings or approve gates.',obj(workflow_id=S,review_id=S,response=O))
+@tool('submit_review_response','Record primary-researcher responses to adversarial findings; responses alone cannot close findings or approve gates; concurrent same-database writes are explicitly rejected as busy.',obj(workflow_id=S,review_id=S,response=O))
 def t_adv_response(db,workflow_id,review_id,response):return workflow.submit_review_response(db,workflow_id,review_id,response)
-@tool('list_adversarial_reviews','List adversarial AI review rounds, stale status, open findings and responses; never treats AI reviews as human approval.',obj(workflow_id=S))
+@tool('list_adversarial_reviews','List adversarial AI review rounds, stale status, identity-authentication limitation, open findings and responses; never treats AI reviews as human approval.',obj(workflow_id=S))
 def t_adv_list(db,workflow_id):return workflow.list_adversarial_reviews(db,workflow_id)
-@tool('get_workflow_report','Read verified program-generated report data, markdown, manifest and verification for a workflow.',obj(workflow_id=S))
+@tool('get_workflow_report','Read verified Chinese program-generated report data (units/display_unit/percentages/tables), markdown, manifest and verification for a workflow.',obj(workflow_id=S))
 def t_get_report(db,workflow_id):return workflow.get_workflow_report(db,workflow_id)
-@tool('verify_workflow_report','Verify report fields/units/tables/markdown/manifest against the frozen evaluation result and artifact hashes.',obj(workflow_id=S))
+@tool('verify_workflow_report','Verify report fields/values/units/display_unit/displays/tables/markdown/manifest against the frozen evaluation result and artifact hashes.',obj(workflow_id=S))
 def t_verify_report(db,workflow_id):return workflow.verify_workflow_report(db,workflow_id)
 
 def validate_arg(v,s,path='arguments'):

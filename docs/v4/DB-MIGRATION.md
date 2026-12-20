@@ -41,7 +41,7 @@ Manifest 字段：
 | `created_at` | UTC ISO 时间 |
 | `package_version` / `api_version` / `model_version` | 软件包 / API / 财务模型版本 |
 | `schema_version` | 备份数据库的 `PRAGMA user_version`（v3=3，v2=2，v1=1，legacy=0） |
-| `schema_state` | 备份数据库分类（`legacy_v0` / `legacy_v1` / `current_v2` / `blank` 等） |
+| `schema_state` | 备份数据库分类（`legacy_v0` / `legacy_v1` / `legacy_v2` / `current_v3` / `blank` 等） |
 | `source_state` / `source_user_version` | 源数据库分类与版本 |
 | `source_file` / `backup_file` | 源/备份路径（本地运行记录；不提交仓库） |
 | `size_bytes` | 备份文件字节数 |
@@ -83,7 +83,7 @@ vip db restore /path/backups/pre-migrate.sqlite --out /path/restored-research.sq
 
 - 校验顺序：manifest 存在且字段齐全 → 备份文件大小与 SHA-256 匹配 manifest → manifest `integrity_check=ok` → 只读打开备份运行 `PRAGMA integrity_check` → Schema 状态与版本兼容（仅接受 `legacy_v0`、`legacy_v1`、`legacy_v2` 或 `current_v3`，拒绝 `unknown`/`future`/`blank`）→ manifest 的 `schema_version`/`schema_state` 与备份库一致 → 目标路径不存在（**拒绝覆盖任何已有文件**，包括当前正式库）→ 复制到临时文件并再次验证 SHA-256、schema 与完整性 → 原子改名到目标路径。
 - 失败时清理临时文件，不创建/不修改目标路径。恢复不修改原备份与 manifest。
-- 恢复 legacy v0/v1 备份得到同版本副本（版本兼容）；之后可对其运行 `vip db migrate` 升级到 v2 并再次备份。
+- 恢复 legacy v0/v1/v2 备份得到同版本副本（版本兼容）；之后可对其运行 `vip db migrate` 按迁移链升级到当前 v3 并再次备份。
 
 ## 5. 完整性检查（`vip db check`，只读）
 

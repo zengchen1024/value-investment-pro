@@ -1,4 +1,4 @@
 interface:
-  display_name: "Value Investing Pro 3.0"
+  display_name: "Value Investing Pro 4.0"
   short_description: "Code-first evidence, audited valuation and risk gates"
-  default_prompt: "Use Value Investing Pro 3.0 to collect source data, audit the evidence, evaluate four scenarios, and explain the conditional investment decision."
+  default_prompt: "Use Value Investing Pro 4.0 to collect source data, audit the evidence, evaluate four scenarios, and explain the conditional investment decision."

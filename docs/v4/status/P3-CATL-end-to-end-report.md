@@ -1,3 +1,5 @@
+> 历史证据说明（2026-12-20 P3 补修）：本文件是 P3-02 阶段以 `vip-report-1` 和英文展示格式生成并保留的真实联网端到端报告原文；按负责人要求未重新执行企业深度研究/联网验证。内部规范值、门槛与冻结结果未改变；当前代码已使用中文显示与 `vip-report-data-2`/`vip-report-manifest-2`（工作流策略 `vip-report-2`），旧工作流恢复时会重新生成报告并通过严格重算校验。本历史文件仅作阶段证据保留。
+
 # Research Report: 300750.SZ (cutoff 2026-12-18)
 
 **Program-generated fields and AI qualitative narrative are separated. This is decision support, not investment advice or an order; no return is guaranteed.**

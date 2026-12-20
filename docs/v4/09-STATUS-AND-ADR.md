@@ -8,12 +8,14 @@
 - 2026-12-20：P2 补修完成并提交（`vip-model-2-p2-1`）：结构化 `company_type`/`operating_status` 适用性门（任意/否定/占位符 UNKNOWN，嵌入金融/困境与冲突行业 NOT_APPLICABLE）；合理负 EBIT 利润率与结构化 `SURVIVAL_RISK`（流动性/融资/负终值/亏损退出，无伪造估值，双审计独立验证）；`combined_stress` 复用敏感性叠加 WACC 与退出倍数冲击；EPS 加权股数与 `dividend_shares`/`dividend_timing` 分离；基线 actual 值绑定、derived inputs 子集、21 变量 `forecast_provenance` 与经济 PASS 门禁；独立子代理审查 13 项全部修复并新增回归测试；系统（无 pypdf）与 venv（pypdf）各 347 项测试通过（1 项可选 PDF skip 仅系统环境）；三家企业真实联网临时库验证重跑全部 PASS 并更新脱敏 JSON；报告 `docs/v4/status/P2-CORRECTIONS.md` 及测试日志。P2 补修阶段结束，随后按授权进入 P3。
 
 - 2026-12-20：P2 统一阶段交付完成（见 `git log -1`）：`docs/v4/status/P2-STAGE-REPORT.md` 汇总 P2-01～P2-04 目标/完成范围、F-01～F-08 模型变更与新旧估值差异解释、独立审查修复记录（P2-02 12 项、P2-03 13 项、P2-04 13 项）、三家企业真实临时库验证与数据限制、已知局限及安全确认；实际测试日志 `docs/v4/status/P2-test-log-system-no-pypdf.txt`（325 项 OK，1 项可选 PDF skip）与 `P2-test-log-venv-pypdf.txt`（325 项 OK，无跳过）；dev 源码 ZIP `value-investing-pro-dev-p2.zip` 由最终提交 HEAD 生成（不含数据库/密钥/本地持仓/私人研究）。P2 阶段结束，不进入 P3，未 push。
+- 2026-12-20：P3 遗留补修完成并提交（`5abd7bb` 反方有效性/未解决重大 finding 门禁、`fd5c44f` 研究模式、`880f0a3` 中文报告显示与严格 manifest、`7446f73` 并发独占锁）：反方审查缺失/过期/身份未认证明确披露且未解决 CRITICAL/MAJOR 阻断积极行动，engine 必含 adv/positive gates；ordinary/deep/formal 模式区分，formal 必须独立人工审核且拒绝 allow_unreviewed，deep/formal 暂停 NEEDS_ADVERSARIAL_REVIEW 并自动恢复；中文报告显示亿元/亿股/元/股/百分比两位小数、内部精度与 manifest 重算标准不降，`display_unit` 严格校验，报告 schema v2/策略 `vip-report-2` 使旧报告失效重生成，占位符/复制金额变体防护；同一库工作流写操作 sidecar 独占锁并发明确拒绝，Store 路径规范化与空白库初始化竞态修复；每项独立子代理审查全部问题修复后提交（item3 3 MAJOR/2 MINOR，item4 1 MAJOR/5 MINOR）；全量系统/venv 测试日志与报告 `P3-CORRECTIONS-REPORT.md`、WorkBuddy 说明/配置/Skill ZIP、dev ZIP 交付；未进入 P4/P5，未 push，未触碰默认用户数据库。
+
 ## 当前状态
 - 计划版本：V4.0 工程设计基线。
 - 目标仓库：value-investment-pro / dev。
-- 当前 HEAD：`dev` 分支 P3 阶段已完成（P0 加固 `106865c`，P1-01 `a7d0f3f`，P1-02 `532a414`，P1-03 `4f03a7e`，P1 统一报告 `2f33c31`，P2-01 `b3f2b9c`，P2-02 `98064e0`，P2-03 `a793e60`，P2-04 `5d477b3`，P2 统一报告 `9e2a696`，P2 补修 `4c42d0b`，P3-01 `22bb441`，P3-02 见 `git log -1`）。
-- 当前任务：P1 补修、P2 及 P2 补修、P3-01 与 P3-02 已全部完成并提交；P3 统一阶段报告、实际测试日志、端到端研究报告/证据与 dev 源码 ZIP 已交付；阶段结束并停止，等待负责人审查/下一步指示（P4 未启动，未 push）。
-- 已有实现：V3.0.0 核心业务模块已迁入可安装包 `src/vip/`（提供 `vip` 与 `vip-mcp`）；`scripts/` 保留为兼容包装；Skill 已独立到 `skills/value-investing-pro/`；配置优先级、stderr 日志、doctor 临时库/退出码基线已完成；`vip build-case` 配置传递与 `--offline` 语义已补修；版本语义（包 4.0.0.dev0 / API 3.0.0 / 模型 2.1.0 / MCP 协议会话协商 / Schema 当前 2、legacy 0/v1）已明确；P0-03 新增 `src/vip/schema.py`、`src/vip/database.py`、`vip db status|check|backup|migrate|restore`、事务化迁移与自动验证备份、未知/未来 schema 拒绝、只读检查、离线测试入口与 CI 工作流；P0 加固将迁移/空库初始化验证移至提交前并强化 schema 外键/索引/异常对象与故障注入测试；P1-01 保留 Eastmoney 主源重试并增加披露的 Tencent 不复权 K 线回退、详细资产负债表股数/少数股东权益映射与三家真实数据验收；P1-02 完成归档复用/refresh、逻辑观测去重、确定性 snapshot_id/revision/superseded、raw 完整性错误传播与增量验收；P1-03 完成全期间指标、scope/unit/容差校验、evidence_meta、缺失与异常记录、vendor fact 绑定 PDF 数字匹配（EPS 保守 UNKNOWN）及真实验收。实际盘点见 `docs/v4/BASELINE-ACTUAL.md`，P0-01 已通过独立审查；P0-02/03 已由独立审查/测试覆盖，P1 各任务均经独立子代理审查并修复。
+- 当前 HEAD：`dev` 分支 P3 及 P3 补修已完成（P0 加固 `106865c`，P1-01 `a7d0f3f`，P1-02 `532a414`，P1-03 `4f03a7e`，P1 统一报告 `2f33c31`，P2-01 `b3f2b9c`，P2-02 `98064e0`，P2-03 `a793e60`，P2-04 `5d477b3`，P2 统一报告 `9e2a696`，P2 补修 `4c42d0b`，P3-01 `22bb441`，P3-02 `ec710e8`，P3 补修反方门禁 `5abd7bb`、研究模式 `fd5c44f`、中文报告 `880f0a3`、并发锁 `7446f73`；最终文档/交付提交见 `git log -1`）。
+- 当前任务：P1 补修、P2 及 P2 补修、P3-01、P3-02 与 P3 遗留补修（反方审查有效性/未解决重大 finding 门禁、普通/深度/正式行动研究模式、中文报告显示与严格 manifest、同一 workflow 并发安全、WorkBuddy 交付）已全部完成并提交；详细报告 `docs/v4/status/P3-CORRECTIONS-REPORT.md`、实际系统/venv 测试日志、WorkBuddy 安装说明与 MCP 配置示例、WorkBuddy Skill ZIP 与完整 dev 源码 ZIP 已交付；补修完成后停止，不进入 P4/P5，未执行非演示性企业深度研究，未 push。
+- 已有实现：V3.0.0 核心业务模块已迁入可安装包 `src/vip/`（提供 `vip` 与 `vip-mcp`）；`scripts/` 保留为兼容包装；Skill 已独立到 `skills/value-investing-pro/`；配置优先级、stderr 日志、doctor 临时库/退出码基线已完成；`vip build-case` 配置传递与 `--offline` 语义已补修；版本语义（包 4.0.0.dev0 / API 3.0.0 / 模型 2.1.0 / MCP 协议会话协商 / Schema 当前 3，legacy 0/1/2）已明确；P0-03 新增 `src/vip/schema.py`、`src/vip/database.py`、`vip db status|check|backup|migrate|restore`、事务化迁移与自动验证备份、未知/未来 schema 拒绝、只读检查、离线测试入口与 CI 工作流；P0 加固将迁移/空库初始化验证移至提交前并强化 schema 外键/索引/异常对象与故障注入测试；P1-01 保留 Eastmoney 主源重试并增加披露的 Tencent 不复权 K 线回退、详细资产负债表股数/少数股东权益映射与三家真实数据验收；P1-02 完成归档复用/refresh、逻辑观测去重、确定性 snapshot_id/revision/superseded、raw 完整性错误传播与增量验收；P1-03 完成全期间指标、scope/unit/容差校验、evidence_meta、缺失与异常记录、vendor fact 绑定 PDF 数字匹配（EPS 保守 UNKNOWN）及真实验收。实际盘点见 `docs/v4/BASELINE-ACTUAL.md`，P0-01 已通过独立审查；P0-02/03 已由独立审查/测试覆盖，P1 各任务均经独立子代理审查并修复。
 - 当前阻塞：P3 无阻塞。`push2his.eastmoney.com` 在本环境仍间歇性 `RemoteDisconnected`，已通过主源重试 + 披露的 Tencent 回退处理，三家验收中行情来源/raw 摘要如实记录；Tushare 无 token 未验证；`10-BASELINE.md` 所述 V2.1 历史 ZIP 不在当前仓库；本地环境只有 Python 3.14.4，声明最低 3.10 未在本地执行（CI 已配置 3.10/3.14）；默认路径既有 SQLite 文件未触碰，去留待负责人决定；P1 仅覆盖三家非金融企业小样本与有限分页公告，不构成全市场/语义认证。
 - 用户待批准：P3 阶段审查/验收、P4 是否启动、默认路径历史冒烟 SQLite 文件的保留/清理、重大方法论/数据破坏/风险政策变更。
 
@@ -26,7 +28,7 @@
 | ADR-004 | 预测区间与证伪优先 | 防虚假精确；不提供保证 |
 | ADR-005 | 数据、数学、经济审核及用户授权分离 | 关键不明时拒绝正式动作；可能更频繁 DEFER |
 | ADR-006 | 先数据可靠再扩模型、再回测 | 控制变量；阶段性延迟新功能 |
-| ADR-007 | SQLite Schema 版本化（当前 2、legacy 0/v1）、显式事务化迁移、SQLite 在线备份+manifest、恢复不覆盖、`vip db` 不暴露 MCP | 数据安全与可回滚；legacy 需显式迁移；详见 `docs/v4/ADR-007-DATABASE-LIFECYCLE.md` |
+| ADR-007 | SQLite Schema 版本化（当前 3、legacy 0/1/2）、显式事务化迁移、SQLite 在线备份+manifest、恢复不覆盖、`vip db` 不暴露 MCP | 数据安全与可回滚；legacy 需显式迁移；详见 `docs/v4/ADR-007-DATABASE-LIFECYCLE.md` |
 
 新 ADR 模板：编号 / 日期 / 状态（Proposed/Accepted/Rejected/Superseded）/ 背景 / 选项 / 决策 / 理由与代价 / 影响 / 迁移和回滚 / 批准者。重大偏离不能只写结论。
 
