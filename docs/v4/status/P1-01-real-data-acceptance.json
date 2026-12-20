@@ -1,0 +1,1057 @@
+{
+  "generated_at_utc": "2026-12-20T00:32:20Z",
+  "scope": {
+    "symbols": [
+      "300750.SZ",
+      "600519.SH",
+      "000333.SZ"
+    ],
+    "start": "2025-01-01",
+    "cutoff": "2026-12-18",
+    "sample_period": "2026-09-30",
+    "price_query_window": "2026-12-14..2026-12-18",
+    "specified_price_date": "2026-12-18",
+    "price_statement_range_note": "price window is 2026-12-14..2026-12-18 (recent bracket around specified date), not start=2025-01-01"
+  },
+  "live_requests": true,
+  "mock_data": false,
+  "companies": {
+    "300750.SZ": {
+      "symbol": "300750.SZ",
+      "profile": {
+        "name": "宁德时代",
+        "code": "300750",
+        "orgId": "GD165627",
+        "raw_id": "d52c7b6b1d448f09b5b9e80381b629e29ecb2fca46ea4ff89e6525bf1cf53eff",
+        "provider": "cninfo",
+        "kind": "stock_list",
+        "url": "https://www.cninfo.com.cn/new/data/szse_stock.json",
+        "digest": "5e9f385b025c7a230bea2900e3eb97b67cbaf0f473a174016e1b7d71d1876adf",
+        "cached": false,
+        "locator": "stockList code=300750"
+      },
+      "financials": {
+        "income": {
+          "reportName": "RPT_DMSK_FN_INCOME",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 21,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22300750%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "2cd5c64996a4d3e230cfef2033f6a0c79daeeef68e44dd3345e44f78cb8d1605"
+          ]
+        },
+        "balance": {
+          "reportName": "RPT_F10_FINANCE_GBALANCE",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 63,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22300750.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "ea0edc4c3bd568dc793c2d51b62ec34e0e9962b18471791bf3a9efd340cc3c7e"
+          ]
+        },
+        "cashflow": {
+          "reportName": "RPT_DMSK_FN_CASHFLOW",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 14,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22300750%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "a27ed2ddb414962d659f1af86a5b1b97572e699fbae86e81091398afe306ee05"
+          ]
+        }
+      },
+      "price": {
+        "window": "2026-12-14..2026-12-18",
+        "specified_date": "2026-12-18",
+        "adjustment": "none",
+        "sources": [
+          "tencent"
+        ],
+        "primary_source": "eastmoney",
+        "fallback_used": true,
+        "fallback_errors": [
+          {
+            "start": "2026-12-14",
+            "end": "2026-12-18",
+            "eastmoney_error": "Remote end closed connection without response"
+          }
+        ],
+        "raw_ids": [
+          "69c171e4d1f0198fc8db710beda33a20161463b9217de650ec0deaa4b1437398"
+        ],
+        "request_urls": [
+          "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300750%2Cday%2C2026-12-14%2C2026-12-18%2C640%2Cbfq"
+        ],
+        "digests": [
+          "e90d720a922847b21e82e19de05687484cbc32f24d8a312eade0ad4525ab011d"
+        ],
+        "facts": 5
+      },
+      "filings": {
+        "count": 90,
+        "complete_pages": false,
+        "served_from_archive": false,
+        "request_records": [
+          {
+            "id": "d52c7b6b1d448f09b5b9e80381b629e29ecb2fca46ea4ff89e6525bf1cf53eff",
+            "kind": "stock_list",
+            "url": "https://www.cninfo.com.cn/new/data/szse_stock.json",
+            "digest": "5e9f385b025c7a230bea2900e3eb97b67cbaf0f473a174016e1b7d71d1876adf",
+            "bytes": 593815,
+            "retrieved": "2026-12-20T00:32:20.841448+00:00"
+          },
+          {
+            "id": "095f15075e0049008d4b44c6b69264a3f21027e0eddd8548d89ecb5fb71433d3",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=300750%2CGD165627&tabName=fulltext&pageSize=30&pageNum=1&column=szse&seDate=2025-01-01~2026-12-18",
+            "digest": "bb20cb611f2b3960ad555941e2ff4a642c5d1bc3e0fce9d24a3421a118177260",
+            "bytes": 21252,
+            "retrieved": "2026-12-20T00:32:23.808266+00:00"
+          },
+          {
+            "id": "0d6446c03fa481835ae2504e4689b3707e66e8e68725b785e288dfe8ab704c8f",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=300750%2CGD165627&tabName=fulltext&pageSize=30&pageNum=2&column=szse&seDate=2025-01-01~2026-12-18",
+            "digest": "9c774510d3cbc870150175cfc151e8099a969be7c9498c790cfef8d40238759f",
+            "bytes": 20920,
+            "retrieved": "2026-12-20T00:32:24.545096+00:00"
+          },
+          {
+            "id": "02abba7fbab333051252f259128230295c4387a2cfebd274535778866ec2234f",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=300750%2CGD165627&tabName=fulltext&pageSize=30&pageNum=3&column=szse&seDate=2025-01-01~2026-12-18",
+            "digest": "5b493a00bcb18d8ae394ede39f327cdb4cb40c4485c879d98e7574a82ebbb0b5",
+            "bytes": 23154,
+            "retrieved": "2026-12-20T00:32:25.268223+00:00"
+          }
+        ],
+        "sample_filings": [
+          {
+            "id": "1225732431",
+            "title": "关于注销部分已授予尚未行权的股票期权的公告",
+            "published": "2026-12-17",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-17/1225732431.PDF",
+            "raw_id": "095f15075e0049008d4b44c6b69264a3f21027e0eddd8548d89ecb5fb71433d3"
+          },
+          {
+            "id": "1225732429",
+            "title": "关于参股公司股权重组暨关联交易的公告",
+            "published": "2026-12-17",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-17/1225732429.PDF",
+            "raw_id": "095f15075e0049008d4b44c6b69264a3f21027e0eddd8548d89ecb5fb71433d3"
+          },
+          {
+            "id": "1225732433",
+            "title": "上海市通力律师事务所关于宁德时代新能源科技股份有限公司2021年股票期权与限制性股票激励计划注销部分已获授但尚未行权的股票期权的法律意见书",
+            "published": "2026-12-17",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-17/1225732433.PDF",
+            "raw_id": "095f15075e0049008d4b44c6b69264a3f21027e0eddd8548d89ecb5fb71433d3"
+          },
+          {
+            "id": "1225732430",
+            "title": "第四届董事会第二十二次会议决议公告",
+            "published": "2026-12-17",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-17/1225732430.PDF",
+            "raw_id": "095f15075e0049008d4b44c6b69264a3f21027e0eddd8548d89ecb5fb71433d3"
+          },
+          {
+            "id": "1225732432",
+            "title": "宁德时代新能源科技股份有限公司第四届董事会薪酬与考核委员会关于2021年股票期权与限制性股票激励计划注销部分已获授但尚未行权的股票期权的核查意见",
+            "published": "2026-12-17",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-17/1225732432.PDF",
+            "raw_id": "095f15075e0049008d4b44c6b69264a3f21027e0eddd8548d89ecb5fb71433d3"
+          }
+        ]
+      },
+      "reported_fields": {
+        "shares": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 4.62725,
+          "unit": "shares_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/SHARE_CAPITAL",
+          "digest": "ea0edc4c3bd568dc793c2d51b62ec34e0e9962b18471791bf3a9efd340cc3c7e",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22300750.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "minority_equity": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 36.335776,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/MINORITY_EQUITY",
+          "digest": "ea0edc4c3bd568dc793c2d51b62ec34e0e9962b18471791bf3a9efd340cc3c7e",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22300750.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "equity": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 423.216766,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_EQUITY",
+          "digest": "ea0edc4c3bd568dc793c2d51b62ec34e0e9962b18471791bf3a9efd340cc3c7e",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22300750.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "cost": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 341.695013,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/OPERATE_COST",
+          "digest": "2cd5c64996a4d3e230cfef2033f6a0c79daeeef68e44dd3345e44f78cb8d1605",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22300750%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "liabilities": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 759.9568,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_LIABILITIES",
+          "digest": "ea0edc4c3bd568dc793c2d51b62ec34e0e9962b18471791bf3a9efd340cc3c7e",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22300750.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "revenue": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 442.137424,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "digest": "2cd5c64996a4d3e230cfef2033f6a0c79daeeef68e44dd3345e44f78cb8d1605",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22300750%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "net_income_parent": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 64.530063,
+          "unit": "CNY_bn",
+          "scope": "parent_ytd",
+          "raw_id": "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "digest": "2cd5c64996a4d3e230cfef2033f6a0c79daeeef68e44dd3345e44f78cb8d1605",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22300750%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "capex": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 42.167472000000004,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "digest": "a27ed2ddb414962d659f1af86a5b1b97572e699fbae86e81091398afe306ee05",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22300750%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "ocf": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 61.62548700000001,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "digest": "a27ed2ddb414962d659f1af86a5b1b97572e699fbae86e81091398afe306ee05",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22300750%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "assets": {
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 1183.173567,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_ASSETS",
+          "digest": "ea0edc4c3bd568dc793c2d51b62ec34e0e9962b18471791bf3a9efd340cc3c7e",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22300750.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "close": {
+          "period": "2026-12-18",
+          "published": "2026-12-18",
+          "value": 205.3,
+          "unit": "CNY/share",
+          "scope": "unadjusted_close",
+          "raw_id": "69c171e4d1f0198fc8db710beda33a20161463b9217de650ec0deaa4b1437398",
+          "provider": "tencent",
+          "origin": "network",
+          "locator": "/data/sz300750/day/4/2",
+          "digest": "e90d720a922847b21e82e19de05687484cbc32f24d8a312eade0ad4525ab011d",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300750%2Cday%2C2026-12-14%2C2026-12-18%2C640%2Cbfq"
+        }
+      },
+      "missing_or_unknown": [
+        "eps_basis_shares",
+        "eps"
+      ],
+      "metrics_period": {
+        "period": "2026-09-30",
+        "checks": {
+          "balance": "PASS",
+          "eps_consistency": "UNKNOWN"
+        },
+        "anomaly_count": 0,
+        "missing": [
+          "eps",
+          "eps_basis_shares"
+        ],
+        "ttm_revenue": 582.7672709999999,
+        "quarter_revenue": 165.220844,
+        "formula_version": "vip-metrics-1"
+      }
+    },
+    "600519.SH": {
+      "symbol": "600519.SH",
+      "profile": {
+        "name": "贵州茅台",
+        "code": "600519",
+        "orgId": "gssh0600519",
+        "raw_id": "69e28ce25f011f47f249639ee4c551f1491bf037b1f51ceb24d6602d8bb3e025",
+        "provider": "cninfo",
+        "kind": "stock_list",
+        "url": "https://www.cninfo.com.cn/new/data/szse_stock.json",
+        "digest": "5e9f385b025c7a230bea2900e3eb97b67cbaf0f473a174016e1b7d71d1876adf",
+        "cached": false,
+        "locator": "stockList code=600519"
+      },
+      "financials": {
+        "income": {
+          "reportName": "RPT_DMSK_FN_INCOME",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 21,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22600519%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "ded90602b2f684264ee7d0b30d390498083dd43c2df65ed12fc59901843453a1"
+          ]
+        },
+        "balance": {
+          "reportName": "RPT_F10_FINANCE_GBALANCE",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 63,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22600519.SH%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "1bc27085f8bbc6cae193f03dbc3faba5890aec2f8de1bbd1f85a93d8bd278641"
+          ]
+        },
+        "cashflow": {
+          "reportName": "RPT_DMSK_FN_CASHFLOW",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 14,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "625a2309a2664369046b7f21f35d7b1dc10904d4ad34e462151b3962cc1e23e8"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22600519%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "8774da412fcd197767f2720b7b6737bbb1a90050632bdb7924741a121beb5625"
+          ]
+        }
+      },
+      "price": {
+        "window": "2026-12-14..2026-12-18",
+        "specified_date": "2026-12-18",
+        "adjustment": "none",
+        "sources": [
+          "tencent"
+        ],
+        "primary_source": "eastmoney",
+        "fallback_used": true,
+        "fallback_errors": [
+          {
+            "start": "2026-12-14",
+            "end": "2026-12-18",
+            "eastmoney_error": "Remote end closed connection without response"
+          }
+        ],
+        "raw_ids": [
+          "bbc430409344ec872717f4c46efe3e50d138e66545705b78ccc2d2fee42564cd"
+        ],
+        "request_urls": [
+          "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519%2Cday%2C2026-12-14%2C2026-12-18%2C640%2Cbfq"
+        ],
+        "digests": [
+          "d5ddfc533c966239a5d2f65bda470027501306c60929e19e409b1852b403074f"
+        ],
+        "facts": 5
+      },
+      "filings": {
+        "count": 90,
+        "complete_pages": false,
+        "served_from_archive": false,
+        "request_records": [
+          {
+            "id": "69e28ce25f011f47f249639ee4c551f1491bf037b1f51ceb24d6602d8bb3e025",
+            "kind": "stock_list",
+            "url": "https://www.cninfo.com.cn/new/data/szse_stock.json",
+            "digest": "5e9f385b025c7a230bea2900e3eb97b67cbaf0f473a174016e1b7d71d1876adf",
+            "bytes": 593815,
+            "retrieved": "2026-12-20T00:32:26.102428+00:00"
+          },
+          {
+            "id": "34b6fe482170909ad928e2cc865fe4e018b67a6fb4010839babc7506f67fbb4d",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=600519%2Cgssh0600519&tabName=fulltext&pageSize=30&pageNum=1&column=sse&seDate=2025-01-01~2026-12-18",
+            "digest": "614a62023e94277b73b55dc6e4bd943dcc836adb369b104b0e73346c16ca09d8",
+            "bytes": 20476,
+            "retrieved": "2026-12-20T00:32:29.020111+00:00"
+          },
+          {
+            "id": "af2bdfda80b870b649043dbec37e66413b7a120942d2a25e8dce6443a9755d2d",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=600519%2Cgssh0600519&tabName=fulltext&pageSize=30&pageNum=2&column=sse&seDate=2025-01-01~2026-12-18",
+            "digest": "787688189964aabd684a89f00371643e5bed878e0664842c7daed77e0a6f5efe",
+            "bytes": 20971,
+            "retrieved": "2026-12-20T00:32:29.708998+00:00"
+          },
+          {
+            "id": "d360d5596007b4c7eb9a142e08ecade8c9a59eccc049b2e70db8632f709c2d18",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=600519%2Cgssh0600519&tabName=fulltext&pageSize=30&pageNum=3&column=sse&seDate=2025-01-01~2026-12-18",
+            "digest": "3a32ab2232b2bc80143b44499b26d53ea0aae684a547e1da9498ed7ec86c3456",
+            "bytes": 21292,
+            "retrieved": "2026-12-20T00:32:30.406947+00:00"
+          }
+        ],
+        "sample_filings": [
+          {
+            "id": "1225720858",
+            "title": "贵州茅台2026年中期权益分派实施公告",
+            "published": "2026-12-12",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-12/1225720858.PDF",
+            "raw_id": "34b6fe482170909ad928e2cc865fe4e018b67a6fb4010839babc7506f67fbb4d"
+          },
+          {
+            "id": "1225692814",
+            "title": "贵州茅台第五届董事会2026年度第八次会议决议公告",
+            "published": "2026-11-28",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-11-28/1225692814.PDF",
+            "raw_id": "34b6fe482170909ad928e2cc865fe4e018b67a6fb4010839babc7506f67fbb4d"
+          },
+          {
+            "id": "1225692801",
+            "title": "贵州茅台2026年中期利润分配方案公告",
+            "published": "2026-11-28",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-11-28/1225692801.PDF",
+            "raw_id": "34b6fe482170909ad928e2cc865fe4e018b67a6fb4010839babc7506f67fbb4d"
+          },
+          {
+            "id": "1225652625",
+            "title": "贵州茅台关于召开2026年第三季度业绩说明会的公告",
+            "published": "2026-11-03",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-11-03/1225652625.PDF",
+            "raw_id": "34b6fe482170909ad928e2cc865fe4e018b67a6fb4010839babc7506f67fbb4d"
+          },
+          {
+            "id": "1225649906",
+            "title": "贵州茅台2026年第三季度主要经营数据公告",
+            "published": "2026-10-31",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649906.PDF",
+            "raw_id": "34b6fe482170909ad928e2cc865fe4e018b67a6fb4010839babc7506f67fbb4d"
+          }
+        ]
+      },
+      "reported_fields": {
+        "assets": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 318.30489188271997,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_ASSETS",
+          "digest": "1bc27085f8bbc6cae193f03dbc3faba5890aec2f8de1bbd1f85a93d8bd278641",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22600519.SH%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "equity": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 280.42161702285,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_EQUITY",
+          "digest": "1bc27085f8bbc6cae193f03dbc3faba5890aec2f8de1bbd1f85a93d8bd278641",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22600519.SH%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "capex": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 1.44999841496,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "625a2309a2664369046b7f21f35d7b1dc10904d4ad34e462151b3962cc1e23e8",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "digest": "8774da412fcd197767f2720b7b6737bbb1a90050632bdb7924741a121beb5625",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22600519%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "revenue": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 133.28365250895,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "digest": "ded90602b2f684264ee7d0b30d390498083dd43c2df65ed12fc59901843453a1",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22600519%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "minority_equity": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 9.21687648122,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/MINORITY_EQUITY",
+          "digest": "1bc27085f8bbc6cae193f03dbc3faba5890aec2f8de1bbd1f85a93d8bd278641",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22600519.SH%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "liabilities": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 37.883274859870006,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_LIABILITIES",
+          "digest": "1bc27085f8bbc6cae193f03dbc3faba5890aec2f8de1bbd1f85a93d8bd278641",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22600519.SH%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "shares": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 1.250081601,
+          "unit": "shares_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/SHARE_CAPITAL",
+          "digest": "1bc27085f8bbc6cae193f03dbc3faba5890aec2f8de1bbd1f85a93d8bd278641",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22600519.SH%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "net_income_parent": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 64.46742598195,
+          "unit": "CNY_bn",
+          "scope": "parent_ytd",
+          "raw_id": "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "digest": "ded90602b2f684264ee7d0b30d390498083dd43c2df65ed12fc59901843453a1",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22600519%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "ocf": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 84.05897983228999,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "625a2309a2664369046b7f21f35d7b1dc10904d4ad34e462151b3962cc1e23e8",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "digest": "8774da412fcd197767f2720b7b6737bbb1a90050632bdb7924741a121beb5625",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22600519%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "cost": {
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 13.645718932900001,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/OPERATE_COST",
+          "digest": "ded90602b2f684264ee7d0b30d390498083dd43c2df65ed12fc59901843453a1",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22600519%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "close": {
+          "period": "2026-12-18",
+          "published": "2026-12-18",
+          "value": 1516.44,
+          "unit": "CNY/share",
+          "scope": "unadjusted_close",
+          "raw_id": "bbc430409344ec872717f4c46efe3e50d138e66545705b78ccc2d2fee42564cd",
+          "provider": "tencent",
+          "origin": "network",
+          "locator": "/data/sh600519/day/4/2",
+          "digest": "d5ddfc533c966239a5d2f65bda470027501306c60929e19e409b1852b403074f",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519%2Cday%2C2026-12-14%2C2026-12-18%2C640%2Cbfq"
+        }
+      },
+      "missing_or_unknown": [
+        "eps_basis_shares",
+        "eps"
+      ],
+      "metrics_period": {
+        "period": "2026-09-30",
+        "checks": {
+          "balance": "PASS",
+          "eps_consistency": "UNKNOWN"
+        },
+        "anomaly_count": 0,
+        "missing": [
+          "eps",
+          "eps_basis_shares"
+        ],
+        "ttm_revenue": 174.43393476498002,
+        "quarter_revenue": 41.00558042574001,
+        "formula_version": "vip-metrics-1"
+      }
+    },
+    "000333.SZ": {
+      "symbol": "000333.SZ",
+      "profile": {
+        "name": "美的集团",
+        "code": "000333",
+        "orgId": "9900005965",
+        "raw_id": "4be7d83f700d36487e76424430d3551a4c7aeb30eb1d4f3ab018127204565bec",
+        "provider": "cninfo",
+        "kind": "stock_list",
+        "url": "https://www.cninfo.com.cn/new/data/szse_stock.json",
+        "digest": "5e9f385b025c7a230bea2900e3eb97b67cbaf0f473a174016e1b7d71d1876adf",
+        "cached": false,
+        "locator": "stockList code=000333"
+      },
+      "financials": {
+        "income": {
+          "reportName": "RPT_DMSK_FN_INCOME",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 21,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22000333%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "3b015ba08362ebcf387c749dd0770af2d454e5825a1c67d3978646bc34650de8"
+          ]
+        },
+        "balance": {
+          "reportName": "RPT_F10_FINANCE_GBALANCE",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 63,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22000333.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "1709d397b4cc9565b5055e9a077cb11486465d8fad37dfc3295e89709330c192"
+          ]
+        },
+        "cashflow": {
+          "reportName": "RPT_DMSK_FN_CASHFLOW",
+          "snapshots": 1,
+          "complete_pages": true,
+          "facts": 14,
+          "mapping_version": "eastmoney-map-2",
+          "served_from_archive": false,
+          "raw_ids": [
+            "d01724dafb474e31f7ef8845a12911dea2bee910d920d0b5c3a4fdac192169ce"
+          ],
+          "request_urls": [
+            "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22000333%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+          ],
+          "digests": [
+            "187b1a2ac45a5d3759e8463f7702084199a05318b04bc258e1cec858788906f0"
+          ]
+        }
+      },
+      "price": {
+        "window": "2026-12-14..2026-12-18",
+        "specified_date": "2026-12-18",
+        "adjustment": "none",
+        "sources": [
+          "tencent"
+        ],
+        "primary_source": "eastmoney",
+        "fallback_used": true,
+        "fallback_errors": [
+          {
+            "start": "2026-12-14",
+            "end": "2026-12-18",
+            "eastmoney_error": "Remote end closed connection without response"
+          }
+        ],
+        "raw_ids": [
+          "631b06633b42ac6b77d240eabd7f8e614b37f2e23df20807250e86198ca956c1"
+        ],
+        "request_urls": [
+          "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000333%2Cday%2C2026-12-14%2C2026-12-18%2C640%2Cbfq"
+        ],
+        "digests": [
+          "1cd9bf36c04ed0c68281baca6c2e0b3156ef82a246b99b426dbd572453399592"
+        ],
+        "facts": 5
+      },
+      "filings": {
+        "count": 90,
+        "complete_pages": false,
+        "served_from_archive": false,
+        "request_records": [
+          {
+            "id": "4be7d83f700d36487e76424430d3551a4c7aeb30eb1d4f3ab018127204565bec",
+            "kind": "stock_list",
+            "url": "https://www.cninfo.com.cn/new/data/szse_stock.json",
+            "digest": "5e9f385b025c7a230bea2900e3eb97b67cbaf0f473a174016e1b7d71d1876adf",
+            "bytes": 593815,
+            "retrieved": "2026-12-20T00:32:31.242798+00:00"
+          },
+          {
+            "id": "e4292346baa68e10e38762f5d0bc72f72b084d762cf654b7cc6aba07987f23eb",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=000333%2C9900005965&tabName=fulltext&pageSize=30&pageNum=1&column=szse&seDate=2025-01-01~2026-12-18",
+            "digest": "4ab29df60cd55eb710185c1063155e9f26370aacb4940415d0d2bc1933a3bdc9",
+            "bytes": 21478,
+            "retrieved": "2026-12-20T00:32:34.132606+00:00"
+          },
+          {
+            "id": "c82568fcf8b8344729a0a773c279082406e1b206b65713a15e32eb8bcaeb9158",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=000333%2C9900005965&tabName=fulltext&pageSize=30&pageNum=2&column=szse&seDate=2025-01-01~2026-12-18",
+            "digest": "4009a6ff6876b8f56f9d910fabfe6371675645dfc01abe8a978fbb96c0bf203c",
+            "bytes": 22466,
+            "retrieved": "2026-12-20T00:32:34.872163+00:00"
+          },
+          {
+            "id": "0e2222b47a4a1b8d437bc2f136b7eb77367982b68976830464793eeccb23390c",
+            "kind": "filing_index",
+            "url": "https://www.cninfo.com.cn/new/hisAnnouncement/query?stock=000333%2C9900005965&tabName=fulltext&pageSize=30&pageNum=3&column=szse&seDate=2025-01-01~2026-12-18",
+            "digest": "a56dfa6211aa264eb4331b189a46ba797e42a709c7abb54ac30fe98a4d02c385",
+            "bytes": 22000,
+            "retrieved": "2026-12-20T00:32:35.541293+00:00"
+          }
+        ],
+        "sample_filings": [
+          {
+            "id": "1225721056",
+            "title": "关于回购股份注销完成暨股份变动公告",
+            "published": "2026-12-12",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-12/1225721056.PDF",
+            "raw_id": "e4292346baa68e10e38762f5d0bc72f72b084d762cf654b7cc6aba07987f23eb"
+          },
+          {
+            "id": "1225700517",
+            "title": "北京市嘉源律师事务所关于美的集团股份有限公司第九期股票期权激励计划行权价格调整的法律意见书",
+            "published": "2026-12-02",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225700517.PDF",
+            "raw_id": "e4292346baa68e10e38762f5d0bc72f72b084d762cf654b7cc6aba07987f23eb"
+          },
+          {
+            "id": "1225700516",
+            "title": "关于调整股权激励计划行权价格的公告",
+            "published": "2026-12-02",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225700516.PDF",
+            "raw_id": "e4292346baa68e10e38762f5d0bc72f72b084d762cf654b7cc6aba07987f23eb"
+          },
+          {
+            "id": "1225700515",
+            "title": "第五届董事会第二十一次会议决议公告",
+            "published": "2026-12-02",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225700515.PDF",
+            "raw_id": "e4292346baa68e10e38762f5d0bc72f72b084d762cf654b7cc6aba07987f23eb"
+          },
+          {
+            "id": "1225700514",
+            "title": "关于回购公司股份结果暨股份变动公告",
+            "published": "2026-12-02",
+            "url": "https://static.cninfo.com.cn/finalpage/2026-12-02/1225700514.PDF",
+            "raw_id": "e4292346baa68e10e38762f5d0bc72f72b084d762cf654b7cc6aba07987f23eb"
+          }
+        ]
+      },
+      "reported_fields": {
+        "liabilities": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 392.70630900000003,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_LIABILITIES",
+          "digest": "1709d397b4cc9565b5055e9a077cb11486465d8fad37dfc3295e89709330c192",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22000333.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "capex": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 5.052583,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "d01724dafb474e31f7ef8845a12911dea2bee910d920d0b5c3a4fdac192169ce",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "digest": "187b1a2ac45a5d3759e8463f7702084199a05318b04bc258e1cec858788906f0",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22000333%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "assets": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 629.110812,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_ASSETS",
+          "digest": "1709d397b4cc9565b5055e9a077cb11486465d8fad37dfc3295e89709330c192",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22000333.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "minority_equity": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 12.885327,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/MINORITY_EQUITY",
+          "digest": "1709d397b4cc9565b5055e9a077cb11486465d8fad37dfc3295e89709330c192",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22000333.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "cost": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 273.816572,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/OPERATE_COST",
+          "digest": "3b015ba08362ebcf387c749dd0770af2d454e5825a1c67d3978646bc34650de8",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22000333%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "revenue": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 369.08702900000003,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "digest": "3b015ba08362ebcf387c749dd0770af2d454e5825a1c67d3978646bc34650de8",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22000333%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "net_income_parent": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 41.393371,
+          "unit": "CNY_bn",
+          "scope": "parent_ytd",
+          "raw_id": "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "digest": "3b015ba08362ebcf387c749dd0770af2d454e5825a1c67d3978646bc34650de8",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_INCOME&columns=ALL&filter=%28SECURITY_CODE%3D%22000333%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "shares": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 7.629934,
+          "unit": "shares_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/SHARE_CAPITAL",
+          "digest": "1709d397b4cc9565b5055e9a077cb11486465d8fad37dfc3295e89709330c192",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22000333.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "ocf": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 40.187380000000005,
+          "unit": "CNY_bn",
+          "scope": "consolidated_ytd",
+          "raw_id": "d01724dafb474e31f7ef8845a12911dea2bee910d920d0b5c3a4fdac192169ce",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "digest": "187b1a2ac45a5d3759e8463f7702084199a05318b04bc258e1cec858788906f0",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_DMSK_FN_CASHFLOW&columns=ALL&filter=%28SECURITY_CODE%3D%22000333%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "equity": {
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 236.404503,
+          "unit": "CNY_bn",
+          "scope": "consolidated_balance",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a",
+          "provider": "eastmoney",
+          "origin": "network",
+          "locator": "/result/data/0/TOTAL_EQUITY",
+          "digest": "1709d397b4cc9565b5055e9a077cb11486465d8fad37dfc3295e89709330c192",
+          "url": "https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_F10_FINANCE_GBALANCE&columns=ALL&filter=%28SECUCODE%3D%22000333.SZ%22%29%28REPORT_DATE%3E%3D%272025-01-01%27%29%28REPORT_DATE%3C%3D%272026-12-18%27%29&pageNumber=1&pageSize=50&sortColumns=REPORT_DATE&sortTypes=-1&source=WEB&client=WEB"
+        },
+        "close": {
+          "period": "2026-12-18",
+          "published": "2026-12-18",
+          "value": 93.3,
+          "unit": "CNY/share",
+          "scope": "unadjusted_close",
+          "raw_id": "631b06633b42ac6b77d240eabd7f8e614b37f2e23df20807250e86198ca956c1",
+          "provider": "tencent",
+          "origin": "network",
+          "locator": "/data/sz000333/day/4/2",
+          "digest": "1cd9bf36c04ed0c68281baca6c2e0b3156ef82a246b99b426dbd572453399592",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000333%2Cday%2C2026-12-14%2C2026-12-18%2C640%2Cbfq"
+        }
+      },
+      "missing_or_unknown": [
+        "eps_basis_shares",
+        "eps"
+      ],
+      "metrics_period": {
+        "period": "2026-09-30",
+        "checks": {
+          "balance": "PASS",
+          "eps_consistency": "UNKNOWN"
+        },
+        "anomaly_count": 0,
+        "missing": [
+          "eps",
+          "eps_basis_shares"
+        ],
+        "ttm_revenue": 462.87335999999993,
+        "quarter_revenue": 108.03465,
+        "formula_version": "vip-metrics-1"
+      }
+    }
+  },
+  "database_check": {
+    "status": "PASS",
+    "ok": true,
+    "state": "current_v1",
+    "schema_version": 1,
+    "user_version": 1,
+    "current_schema_version": 1,
+    "supported": true,
+    "migration_required": false,
+    "package_version": "4.0.0.dev0",
+    "api_version": "3.0.0",
+    "model_version": "2.1.0",
+    "warnings": [],
+    "errors": [],
+    "integrity_check": "ok",
+    "foreign_key_violations": [],
+    "table_counts": {
+      "facts": 309,
+      "filings": 270,
+      "raw": 24,
+      "reviews": 0,
+      "runs": 0
+    },
+    "hashes": {
+      "raw_checked": 24,
+      "facts_checked": 309,
+      "runs_checked": 0,
+      "reviews_checked": 0,
+      "mismatch_count": 0,
+      "mismatches": []
+    }
+  }
+}

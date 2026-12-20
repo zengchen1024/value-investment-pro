@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-20",
+  "endpoint": "https://push2his.eastmoney.com/api/qt/stock/kline/get",
+  "request_parameters": {
+    "secid": "0.300750",
+    "fields1": "f1,f2,f3,f4,f5,f6",
+    "fields2": "f51,f52,f53,f54,f55,f56,f57",
+    "klt": "101",
+    "fqt": "0",
+    "beg": "20261214",
+    "end": "20261218",
+    "lmt": "200",
+    "ut": "fa5fd1943c7b386f172d6893dbfba10b"
+  },
+  "direct_attempts": [
+    {
+      "attempt": 1,
+      "result": "ERROR",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "attempt": 2,
+      "result": "ERROR",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "attempt": 3,
+      "result": "ERROR",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "attempt": 4,
+      "result": "ERROR",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "attempt": 5,
+      "result": "ERROR",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "attempt": 6,
+      "result": "ERROR",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "attempt": 7,
+      "result": "ERROR",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    },
+    {
+      "attempt": 8,
+      "result": "ERROR",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    }
+  ],
+  "live_fallback_run": {
+    "result": {
+      "adjustment": "none",
+      "warning": "Coverage/suspension gaps require review; not total returns.",
+      "sources": [
+        "tencent"
+      ],
+      "primary_source": "eastmoney",
+      "fallback_used": true,
+      "served_from_archive": false,
+      "fallback_errors": [
+        {
+          "start": "2026-12-14",
+          "end": "2026-12-18",
+          "eastmoney_error": "Remote end closed connection without response"
+        }
+      ]
+    },
+    "snapshots": [
+      {
+        "raw_id": "2e24f0eb5e3c083f57bec3fc22d94a335a640e4434bb94b4b5c7fde198607e73",
+        "facts": 5,
+        "origin": "network",
+        "provider": "tencent",
+        "cached": false
+      }
+    ],
+    "raw_rows": [
+      {
+        "raw_id": "2e24f0eb5e3c083f57bec3fc22d94a335a640e4434bb94b4b5c7fde198607e73",
+        "provider": "tencent",
+        "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300750%2Cday%2C2026-12-14%2C2026-12-18%2C640%2Cbfq",
+        "digest": "2f94dd2b745a351d0bc5f11b7edea97d087e25cf2add5d67278d2683f50099b0",
+        "bytes": 1972,
+        "retrieved": "2026-12-20T00:32:51.325357+00:00",
+        "body_prefix": "{\"code\":0,\"msg\":\"\",\"data\":{\"sz300750\":{\"day\":[[\"2026-12-14\",\"206.990\",\"207.840\",\"210.550\",\"205.760\",\"366643.000\"],[\"2026-12-15\",\"207.880\",\"205.300\",\"207.880\",\"201.880\",\"354408.000\""
+      }
+    ],
+    "parsed_close_facts": [
+      {
+        "period": "2026-12-14",
+        "value": 207.84,
+        "unit": "CNY/share",
+        "provider": "tencent",
+        "raw_id": "2e24f0eb5e3c083f57bec3fc22d94a335a640e4434bb94b4b5c7fde198607e73",
+        "locator": "/data/sz300750/day/0/2",
+        "digest": "2f94dd2b745a351d0bc5f11b7edea97d087e25cf2add5d67278d2683f50099b0"
+      },
+      {
+        "period": "2026-12-15",
+        "value": 205.3,
+        "unit": "CNY/share",
+        "provider": "tencent",
+        "raw_id": "2e24f0eb5e3c083f57bec3fc22d94a335a640e4434bb94b4b5c7fde198607e73",
+        "locator": "/data/sz300750/day/1/2",
+        "digest": "2f94dd2b745a351d0bc5f11b7edea97d087e25cf2add5d67278d2683f50099b0"
+      },
+      {
+        "period": "2026-12-16",
+        "value": 206.16,
+        "unit": "CNY/share",
+        "provider": "tencent",
+        "raw_id": "2e24f0eb5e3c083f57bec3fc22d94a335a640e4434bb94b4b5c7fde198607e73",
+        "locator": "/data/sz300750/day/2/2",
+        "digest": "2f94dd2b745a351d0bc5f11b7edea97d087e25cf2add5d67278d2683f50099b0"
+      },
+      {
+        "period": "2026-12-17",
+        "value": 206.73,
+        "unit": "CNY/share",
+        "provider": "tencent",
+        "raw_id": "2e24f0eb5e3c083f57bec3fc22d94a335a640e4434bb94b4b5c7fde198607e73",
+        "locator": "/data/sz300750/day/3/2",
+        "digest": "2f94dd2b745a351d0bc5f11b7edea97d087e25cf2add5d67278d2683f50099b0"
+      },
+      {
+        "period": "2026-12-18",
+        "value": 205.3,
+        "unit": "CNY/share",
+        "provider": "tencent",
+        "raw_id": "2e24f0eb5e3c083f57bec3fc22d94a335a640e4434bb94b4b5c7fde198607e73",
+        "locator": "/data/sz300750/day/4/2",
+        "digest": "2f94dd2b745a351d0bc5f11b7edea97d087e25cf2add5d67278d2683f50099b0"
+      }
+    ]
+  },
+  "overlap_date": "2026-12-18",
+  "tencent_close_live_fallback": 205.3,
+  "eastmoney_close_live_success": null,
+  "close_comparison": {
+    "tencent": 205.3,
+    "eastmoney": null,
+    "equal_within_1e-9": false
+  },
+  "fallback_source": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=<sh|sz><code>,day,<start>,<end>,640,bfq",
+  "conclusion": "Eastmoney push2his was intermittent from this environment (connection closed without response on some attempts, HTTP 200 on others). Provider keeps Eastmoney as primary with one in-process retry catching URLError/TimeoutError/OSError/HTTPException; when it still fails, unadjusted daily closes fall back to Tencent kline bfq on fixed HTTPS host, and result explicitly reports sources/fallback_used/fallback_errors/raw digests. No paid service or bypass introduced."
+}

@@ -16,7 +16,7 @@ def tool(name,desc,schema):
 def t_profile(db,symbol):return providers.profile(db,symbol)
 @tool('get_financial_statements','Fetch mapped income, balance or cashflow report data from Eastmoney. Third-party; not primary proof.',obj(symbol=S,kind={'type':'string','enum':['income','balance','cashflow']},start={'type':'string','default':'2010-01-01'},cutoff=S))
 def t_fin(db,symbol,kind,start,cutoff):return providers.financials(db,symbol,kind,cutoff,start)
-@tool('get_stock_price','Fetch and archive unadjusted daily closing prices for specified dates.',obj(symbol=S,start=S,end=S))
+@tool('get_stock_price','Fetch and archive unadjusted daily closing prices for specified dates. Eastmoney primary; Tencent unadjusted kline fallback when Eastmoney quote host fails, disclosed in result.',obj(symbol=S,start=S,end=S))
 def t_price(db,symbol,start,end):return providers.prices(db,symbol,start,end)
 @tool('get_announcements','Search CNINFO filing index for a company and dates; bounded pages.',obj(symbol=S,start=S,end=S,max_pages={'type':'integer','default':5}))
 def t_filings(db,symbol,start,end,max_pages):return providers.filings(db,symbol,start,end,max_pages)
@@ -83,10 +83,21 @@ def t_collect(db,symbol,start,cutoff,filing_pages):
     jobs={k:(lambda k=k:providers.financials(db,symbol,k,cutoff,start)) for k in providers.MAP}
     jobs['recent_prices']=lambda:providers.prices(db,symbol,str(max(date.fromisoformat(start),date.fromisoformat(cutoff)-timedelta(days=21))),cutoff)
     jobs['filing_index']=lambda:providers.filings(db,symbol,start,cutoff,filing_pages)
+    network_anomalies=[]
     for k,fn in jobs.items():
-        try:steps[k]={'status':'FETCHED','result':fn()}
+        try:
+            res=fn();step={'status':'FETCHED','result':res}
+            if isinstance(res,dict) and res.get('fallback_used'):
+                step['status']='DEGRADED';errs=res.get('fallback_errors') or []
+                detail=errs[0].get('eastmoney_error') if errs and isinstance(errs[0],dict) else 'primary source unavailable'
+                network_anomalies.append({'step':k,'primary_source':res.get('primary_source'),'error':detail,'sources':res.get('sources')})
+            steps[k]=step
         except Exception as e:steps[k]={'status':'ERROR','reason':str(e)}
-    return {'symbol':symbol,'steps':steps,'status':'PARTIAL' if any(x['status']=='ERROR' or x.get('result',{}).get('complete_pages') is False for x in steps.values()) else 'FETCHED','warning':'FETCHED is not verified; audit the snapshot and download specific filings.'}
+    degraded=any(x['status']=='DEGRADED' for x in steps.values())
+    partial=any(x['status']=='ERROR' or x.get('result',{}).get('complete_pages') is False for x in steps.values())
+    out={'symbol':symbol,'steps':steps,'status':'PARTIAL' if (partial or degraded) else 'FETCHED','warning':'FETCHED is not verified; audit the snapshot and download specific filings.'}
+    if network_anomalies:out['network_anomalies']=network_anomalies;out['warning']='Primary source failures were disclosed; fallback data may have been used; FETCHED is not verified; audit snapshot/filings.'
+    return out
 @tool('collect_optional_tushare','Fetch optional second-provider statements or daily valuation history using local TUSHARE_TOKEN; never expose the credential.',obj(symbol=S,kind={'type':'string','enum':['income','balance','cashflow','daily_basic']},start=S,end=S))
 def t_ts(db,symbol,kind,start,end):
     from .tushare_adapter import collect
@@ -153,11 +164,11 @@ def t_roic(db,core_ebit,tax_rate,opening_invested_capital,closing_invested_capit
 @tool('get_market_universe','Fetch and archive current SH/SZ list from CNINFO. Not historical index membership or delisting history.',obj())
 def t_universe(db):
     import re
-    u,b=providers.fetch('https://www.cninfo.com.cn/new/data/szse_stock.json');rid=db.save('cninfo','market_universe','ALL',u,b,'network');out=[]
+    u,b,cached,rid=providers.fetch_archived(db,'cninfo','market_universe','ALL','https://www.cninfo.com.cn/new/data/szse_stock.json',validate_symbol=False);out=[]
     for x in json.loads(b)['stockList']:
         code=str(x['code']);s=code+'.SH' if re.fullmatch(r'6\d{5}',code) else code+'.SZ' if re.fullmatch(r'[03]\d{5}',code) else None
         if s:out.append({'symbol':s,'name':x.get('zwjc','')})
-    need(out,'empty market list');unique={x['symbol']:x for x in out};return {'raw_id':rid,'symbols':list(unique.values()),'warning':'Current list only. Do not use as historic backtest universe.'}
+    need(out,'empty market list');unique={x['symbol']:x for x in out};return {'raw_id':rid,'cached':cached,'symbols':list(unique.values()),'warning':'Current list only. Do not use as historic backtest universe.'}
 
 @tool('backtest_from_archive','Derive fixed net-margin plus FCF-margin score from archived as-of annual facts, then run supplied historical universe/total-return periods. External universe/returns not certified.',obj(spec=O))
 def t_archive_backtest(db,spec):

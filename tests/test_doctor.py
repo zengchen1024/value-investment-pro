@@ -60,6 +60,20 @@ class DoctorTests(unittest.TestCase):
             self.assertIn('Remote end closed connection', payload['online']['eastmoney_price']['error'])
             self.assertEqual(payload['online']['cninfo']['status'], 'PASS')
 
+    def test_price_fallback_marks_required_endpoint_failed(self):
+        def probe(db, name, args):
+            if name == 'get_stock_price':
+                return {'snapshots': [], 'fallback_used': True, 'primary_source': 'eastmoney',
+                        'fallback_errors': [{'eastmoney_error': 'Remote end closed connection without response'}], 'sources': ['tencent']}
+            return {'tool': name}
+
+        with patch('vip.doctor.invoke', side_effect=probe):
+            payload, code = doctor.run_doctor(online=True)
+        self.assertEqual(code, 1)
+        self.assertEqual(payload['online']['eastmoney_price']['status'], 'FAIL')
+        self.assertIn('fallback used', payload['online']['eastmoney_price']['error'])
+        self.assertEqual(payload['online']['cninfo']['status'], 'PASS')
+
     def test_cli_exit_code_and_optional_unverified(self):
         with tempfile.TemporaryDirectory() as tmp:
             with patch.dict('os.environ', {'TUSHARE_TOKEN': 'super-secret-token-should-not-leak'}, clear=False):

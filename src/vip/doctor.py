@@ -66,7 +66,13 @@ def run_doctor(online=False, today=None):
             for name, probe in _required_checks(today):
                 log.debug('doctor online check: %s', name)
                 try:
-                    checks[name] = {'status': 'PASS', 'result': probe(db)}
+                    result = probe(db)
+                    if name == 'eastmoney_price' and isinstance(result, dict) and result.get('fallback_used'):
+                        errs = result.get('fallback_errors') or []
+                        detail = errs[0].get('eastmoney_error') if errs and isinstance(errs[0], dict) else 'primary endpoint failed'
+                        checks[name] = {'status': 'FAIL', 'error': 'required Eastmoney price endpoint failed; fallback used: ' + str(detail), 'result': result}
+                    else:
+                        checks[name] = {'status': 'PASS', 'result': result}
                 except Exception as exc:  # endpoint failures are reported per provider
                     checks[name] = {'status': 'FAIL', 'error': str(exc)}
                     log.debug('doctor online check failed: %s: %s', name, exc)
