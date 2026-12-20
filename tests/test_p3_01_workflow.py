@@ -67,6 +67,10 @@ class WorkflowStateMachineTests(unittest.TestCase):
         self.assertTrue(st['snapshot_id'])
         self.assertTrue(st['run_id'])
         self.assertTrue(st['artifact_verification']['ok'])
+        meta_artifact = next(s for s in st['stages'] if s['name'] == 'NEEDS_AI')['output_artifacts'][1]
+        meta_payload = workflow.load_artifact_json(self.db, meta_artifact)
+        self.assertFalse(meta_payload['canonical_structured_handoff'])
+        self.assertTrue(any('legacy/non-canonical full-case handoff' in w for w in meta_payload['warnings']))
         for stage in st['stages']:
             self.assertTrue(stage['output_artifacts'], stage['name'])
             self.assertGreaterEqual(stage['attempts'], 1)
@@ -480,8 +484,17 @@ class WorkflowStateMachineTests(unittest.TestCase):
         r = workflow.submit_assumptions(self.db, st['workflow_id'], assumptions=no_prov)
         self.assertEqual(r['status'], 'FAILED')
         self.assertIn('baseline provenance', next(x for x in r['stages'] if x['name'] == 'NEEDS_AI')['error'])
-        good = workflow.submit_assumptions(self.db, st['workflow_id'], assumptions=base)
-        self.assertEqual(good['status'], 'COMPLETED')
+        bad_rq = copy.deepcopy(base)
+        bad_rq['research_questions'] = [{'question': 'Fabricated evidence?', 'evidence_ids': ['not-in-snapshot'],
+                                         'status': 'UNKNOWN'}]
+        r = workflow.submit_assumptions(self.db, st['workflow_id'], assumptions=bad_rq)
+        self.assertEqual(r['status'], 'FAILED')
+        self.assertIn('research_questions[0].evidence_ids', next(x for x in r['stages'] if x['name'] == 'NEEDS_AI')['error'])
+        good = copy.deepcopy(base)
+        good['research_questions'] = [{'question': 'Evidence-bound question?', 'evidence_ids': [],
+                                       'status': 'UNKNOWN'}]
+        r = workflow.submit_assumptions(self.db, st['workflow_id'], assumptions=good)
+        self.assertEqual(r['status'], 'COMPLETED')
 
     def test_runtime_versions_environment_model_id_recorded_and_version_change_invalidates(self):
         req = request('versions-1', model_identifier='declared-test-model')

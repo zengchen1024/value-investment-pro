@@ -25,7 +25,8 @@ FORBIDDEN_REVIEW_KEYS = frozenset({
 })
 ALLOWED_REVIEW_KEYS = frozenset({
     'schema', 'reviewer', 'role', 'findings', 'summary', 'case_sha256', 'bundle_sha256',
-    'result_sha256', 'supersedes', 'responses_to_previous', 'independence_note', 'created',
+    'result_sha256', 'evaluation_sha256', 'decision_sha256',
+    'supersedes', 'responses_to_previous', 'independence_note', 'created',
     'scope', 'limitations',
 })
 ALLOWED_FINDING_KEYS = frozenset({
@@ -69,6 +70,12 @@ def current_result_artifact(db, workflow_id):
     if ev_row and ev_row['status'] == 'PASSED' and ev_row['output_artifacts']:
         eval_id = ev_row['output_artifacts'][0]
         eval_obj = workflow.load_artifact_json(db, eval_id, verify=True)
+    dec_id = None
+    dec_obj = None
+    dec_row = latest.get('decision')
+    if dec_row and dec_row['status'] == 'PASSED' and dec_row['output_artifacts']:
+        dec_id = dec_row['output_artifacts'][0]
+        dec_obj = workflow.load_artifact_json(db, dec_id, verify=True)
     return {'case_artifact_id': case_id, 'case_sha256': sha(canonical(case_obj)),
             'bundle_sha256': forecast_obj.get('bundle_digest'),
             'result_sha256': sha(canonical({'case_sha256': sha(canonical(case_obj)),
@@ -76,14 +83,53 @@ def current_result_artifact(db, workflow_id):
             'forecast_artifact_id': forecast_id,
             'evaluation_artifact_id': eval_id,
             'evaluation_sha256': sha(canonical(eval_obj)) if eval_obj is not None else None,
-            'forecast': forecast_obj, 'case': case_obj, 'evaluation': eval_obj}
+            'decision_artifact_id': dec_id,
+            'decision_sha256': sha(canonical(dec_obj)) if dec_obj is not None else None,
+            'forecast': forecast_obj, 'case': case_obj, 'evaluation': eval_obj, 'decision': dec_obj}
 
 
 def current_bindings(db, workflow_id):
     b = current_result_artifact(db, workflow_id)
     return {k: b[k] for k in ('case_sha256', 'bundle_sha256', 'result_sha256',
+                              'evaluation_sha256', 'decision_sha256',
                               'case_artifact_id', 'forecast_artifact_id',
-                              'evaluation_artifact_id', 'evaluation_sha256')}
+                              'evaluation_artifact_id', 'decision_artifact_id')}
+
+
+def _workflow_current(db, workflow_id):
+    """Require forecast + all existing downstream stage records to be current and not failed/stale."""
+    try:
+        wf = workflow._load_workflow(db, workflow_id)
+        latest, _ = workflow._latest_stages(db, workflow_id)
+        frow = latest.get('forecast')
+        if not frow or frow.get('status') != 'PASSED':
+            return False
+        for stage, row in latest.items():
+            if stage in ('report', 'archive'):
+                # Report/archive are downstream presentation/archive stages; they may be
+                # running while rendering this review summary or stale awaiting resume.
+                continue
+            if row.get('status') in ('FAILED', 'RUNNING', 'INVALIDATED'):
+                return False
+            if row.get('status') not in ('PASSED', 'SKIPPED') and not (
+                    stage == 'NEEDS_REVIEW' and row.get('status') == 'NEEDS_REVIEW'):
+                continue
+            try:
+                expected, _ = workflow._expected_input(db, wf, stage, latest, tolerant=True)
+            except Exception:
+                return False
+            if expected is None or row.get('input_digest') != expected:
+                return False
+        return True
+    except Exception:
+        return False
+
+
+def _bindings_match(meta, bindings):
+    for key in ('case_sha256', 'bundle_sha256', 'result_sha256', 'evaluation_sha256', 'decision_sha256'):
+        if meta.get(key) != bindings.get(key):
+            return False
+    return True
 
 
 def _normalize_finding(f, idx, source_ids):
@@ -165,7 +211,9 @@ def submit_review(db, workflow_id, review):
          'adversarial review role must be an independent AI role; it cannot impersonate human review')
     wf = workflow._load_workflow(db, workflow_id)
     bindings = current_result_artifact(db, workflow_id)
-    for key in ('case_sha256', 'bundle_sha256', 'result_sha256'):
+    need(_workflow_current(db, workflow_id),
+         'workflow results are stale or failed; resume workflow before submitting adversarial review')
+    for key in ('case_sha256', 'bundle_sha256', 'result_sha256', 'evaluation_sha256', 'decision_sha256'):
         if key in review and review[key] is not None:
             need(isinstance(review[key], str) and review[key] == bindings[key],
                  f'adversarial review {key} does not match current workflow binding (stale or wrong)')
@@ -203,6 +251,8 @@ def submit_review(db, workflow_id, review):
         'reviewer': reviewer.strip(), 'role': 'independent_adversarial_ai',
         'case_sha256': bindings['case_sha256'], 'bundle_sha256': bindings['bundle_sha256'],
         'result_sha256': bindings['result_sha256'],
+        'evaluation_sha256': bindings['evaluation_sha256'],
+        'decision_sha256': bindings['decision_sha256'],
         'round': round_no, 'supersedes': supersedes,
         'findings': findings, 'summary': summary.strip(),
         'responses_to_previous': responses,
@@ -234,13 +284,15 @@ def submit_review(db, workflow_id, review):
     meta = {'review_id': rid, 'round': round_no, 'reviewer': reviewer.strip(),
             'role': 'independent_adversarial_ai', 'case_sha256': bindings['case_sha256'],
             'bundle_sha256': bindings['bundle_sha256'], 'result_sha256': bindings['result_sha256'],
+            'evaluation_sha256': bindings['evaluation_sha256'], 'decision_sha256': bindings['decision_sha256'],
             'finding_ids': [f['finding_id'] for f in findings], 'supersedes': supersedes,
             'created': review_obj['created'], 'identity_authenticated': False}
     wf = workflow._load_workflow(db, workflow_id)
     wf.setdefault('adversarial_reviews', []).append(meta)
     workflow._save_workflow(db, wf)
     return {'review_id': rid, 'idempotent_replay': False, 'round': round_no,
-            'binding': {k: bindings[k] for k in ('case_sha256', 'bundle_sha256', 'result_sha256')},
+            'binding': {k: bindings[k] for k in ('case_sha256', 'bundle_sha256', 'result_sha256',
+                                                 'evaluation_sha256', 'decision_sha256')},
             'findings_count': len(findings), 'summary': summary_of_reviews(db, workflow_id),
             'warning': 'Adversarial AI review recorded as unverified-independence artifact; it cannot approve human/gate status.'}
 
@@ -325,24 +377,16 @@ def summary_of_reviews(db, workflow_id):
         return {'present': False, 'rounds': 0, 'latest_status': 'ABSENT', 'stale': False,
                 'identity_authenticated': False, 'open_findings': [], 'reviews': [],
                 'warning': 'No adversarial review submitted; not treated as approval.'}
-    try:
-        bindings = current_bindings(db, workflow_id)
-    except Exception:
-        bindings = {'case_sha256': None, 'bundle_sha256': None, 'result_sha256': None}
-    # If the workflow request/handoff changed so forecast is stale before resume, invalidate immediately.
-    try:
-        wf_row = workflow._load_workflow(db, workflow_id)
-        latest_rows, _ = workflow._latest_stages(db, workflow_id)
-        frow = latest_rows.get('forecast')
-        if frow is not None:
-            try:
-                expected_digest, _ = workflow._expected_input(db, wf_row, 'forecast', latest_rows, tolerant=True)
-            except Exception:
-                expected_digest = None
-            if frow.get('status') != 'PASSED' or frow.get('input_digest') != expected_digest:
-                bindings = {'case_sha256': None, 'bundle_sha256': None, 'result_sha256': None}
-    except Exception:
-        bindings = {'case_sha256': None, 'bundle_sha256': None, 'result_sha256': None}
+    null_bindings = {'case_sha256': None, 'bundle_sha256': None, 'result_sha256': None,
+                     'evaluation_sha256': None, 'decision_sha256': None}
+    current_ok = _workflow_current(db, workflow_id)
+    if current_ok:
+        try:
+            bindings = current_bindings(db, workflow_id)
+        except Exception:
+            bindings = null_bindings; current_ok = False
+    else:
+        bindings = null_bindings
     by_review = {}
     responses = []
     collected = {}
@@ -353,13 +397,13 @@ def summary_of_reviews(db, workflow_id):
         except Exception as exc:
             by_review[meta['review_id']] = {'review_id': meta['review_id'], 'status': 'CORRUPT', 'error': str(exc)}
             continue
-        stale = not (meta.get('case_sha256') == bindings.get('case_sha256')
-                     and meta.get('bundle_sha256') == bindings.get('bundle_sha256')
-                     and meta.get('result_sha256') == bindings.get('result_sha256'))
+        stale = (not current_ok) or (not _bindings_match(meta, bindings))
         rec = {
             'review_id': meta['review_id'], 'round': meta['round'], 'reviewer': meta['reviewer'],
             'role': meta['role'], 'case_sha256': meta['case_sha256'],
             'bundle_sha256': meta['bundle_sha256'], 'result_sha256': meta['result_sha256'],
+            'evaluation_sha256': meta.get('evaluation_sha256'),
+            'decision_sha256': meta.get('decision_sha256'),
             'supersedes': meta.get('supersedes'), 'findings': rev.get('findings') or [],
             'responses_to_previous': rev.get('responses_to_previous') or [],
             'summary': rev.get('summary'), 'stale': stale,

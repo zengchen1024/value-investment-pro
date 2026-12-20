@@ -27,6 +27,7 @@ FORBIDDEN_NARRATIVE_KEYS = frozenset({
     'reviewer_decision', 'score', 'numeric_score', 'total_score',
 })
 PLACEHOLDER_RE = re.compile(r'\{\{field:([A-Za-z0-9_.\-]+)\}\}')
+_UNSET = object()
 NUM_RE = re.compile(r'(?<![A-Za-z0-9_])[-+]?\d[\d,]*(?:\.\d+)?%?')
 
 ACTUAL_UNITS = {
@@ -34,7 +35,7 @@ ACTUAL_UNITS = {
     'capex': ('CNY_bn', 'number'), 'assets': ('CNY_bn', 'number'), 'liabilities': ('CNY_bn', 'number'),
     'equity': ('CNY_bn', 'number'), 'shares': ('shares_bn', 'number'), 'net_income_parent': ('CNY_bn', 'number'),
     'eps_basis_shares': ('shares_bn', 'number'), 'eps': ('CNY/share', 'number'),
-    'fcf': ('CNY_bn', 'number'), 'minority_equity': ('CNY_bn', 'number'), 'cash': ('CNY_bn', 'number'),
+    'fcf': ('CNY_bn', 'number'),
 }
 
 
@@ -149,7 +150,7 @@ def extract_fields(result):
         _add_field(fields, f'valuation.{name}.buy_ceiling', item.get('buy_ceiling') if valued else None,
                    'CNY/share', 'number', path + '.buy_ceiling')
         _add_field(fields, f'valuation.{name}.return_ceiling', item.get('return_ceiling') if valued else None,
-                   'CNY_bn', 'number', path + '.return_ceiling')
+                   'CNY/share', 'number', path + '.return_ceiling')
         _add_field(fields, f'valuation.{name}.investor_irr', item.get('investor_irr') if valued else None,
                    '%', 'percent', path + '.investor_irr')
         td = item.get('terminal_diagnostics') or {}
@@ -212,7 +213,7 @@ def build_tables(fields):
     tables = []
     # Historical financials table with explicit units and UNKNOWN rows.
     hist_rows = []
-    order = list(pipeline.ACTUAL) + (['fcf'] if 'historical.fcf' in fields else []) + ['cash', 'minority_equity']
+    order = list(pipeline.ACTUAL) + (['fcf'] if 'historical.fcf' in fields else [])
     seen = set()
     for metric in order:
         fid = 'historical.' + metric
@@ -291,19 +292,15 @@ def _key_amount_tokens(fields):
     for fid, field in fields.items():
         if field['format'] == 'text' or field['value'] is None:
             continue
-        if not (fid.startswith('valuation.') or fid.startswith('historical.') or fid.startswith('market.') or
-                fid.startswith('risk.stress.') or fid.startswith('risk.combined.')):
-            continue
         if type(field['value']) not in (int, float):
             continue
-        if fid.startswith('valuation.') or fid.startswith('historical.') or fid.startswith('market.') or fid.startswith('risk.stress.'):
-            display = field.get('display')
-            if display and display != 'UNKNOWN':
-                tokens.add(display)
+        display = field.get('display')
+        if display and display != 'UNKNOWN':
+            tokens.add(display)
         for fmt in ('number', 'percent', 'ratio'):
             s = _format_number(field['value'], fmt)
             plain = s.rstrip('%')
-            if len(plain) >= 2 and (fid.startswith('valuation.') or fid.startswith('historical.') or fid.startswith('market.') or fid.startswith('risk.stress.')):
+            if len(plain) >= 4:
                 tokens.add(plain)
                 tokens.add(plain.replace(',', ''))
     return {t for t in tokens if t and t not in ('0', '1', '0.0000')}
@@ -434,24 +431,22 @@ def build_framework_questions(result, extra_questions=None):
     }
 
 
-def _key_evidence_ids(case, result):
-    """Pick up to three source evidence IDs by provenance frequency (program-selected, not ranked by return)."""
-    counts = {}
-    if isinstance(case, dict):
-        for item in (case.get('baseline_provenance') or {}).values():
-            if isinstance(item, dict):
-                for eid in item.get('evidence_ids') or []:
-                    if isinstance(eid, str) and eid:
-                        counts[eid] = counts.get(eid, 0) + 1
-        fp = case.get('forecast_provenance') or {}
-        for records in fp.values() if isinstance(fp, dict) else []:
-            for rec in records if isinstance(records, list) else []:
-                if isinstance(rec, dict):
-                    for eid in rec.get('evidence_ids') or []:
-                        if isinstance(eid, str) and eid:
-                            counts[eid] = counts.get(eid, 0) + 1
-    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:3]
-    return [{'evidence_id': eid, 'provenance_references': n} for eid, n in ranked]
+def _key_evidence_ids(result):
+    """Select up to three key evidence items deterministically from the frozen result bundle only."""
+    data = result.get('data') or {}
+    facts = data.get('fact_index') if isinstance(data.get('fact_index'), dict) else {}
+    chosen = []
+    for metric in ('revenue', 'ocf', 'net_income_parent', 'capex'):
+        fact = facts.get(metric)
+        if isinstance(fact, dict) and fact.get('id'):
+            chosen.append({'metric': metric, 'evidence_id': fact.get('id'),
+                           'raw_id': fact.get('raw_id'), 'field_id': 'historical.' + metric,
+                           'unit': fact.get('unit')})
+    if not chosen:
+        for sid in (data.get('source_ids') or [])[:3]:
+            if isinstance(sid, str) and sid:
+                chosen.append({'evidence_id': sid})
+    return chosen[:3]
 
 
 def _render_table(table, fields):
@@ -535,7 +530,10 @@ def render_markdown(report_data):
     lines.append('')
     if d['key_evidence']:
         for i, item in enumerate(d['key_evidence'], 1):
-            lines.append(f"{i}. Evidence ID `{item['evidence_id']}` referenced by {item['provenance_references']} provenance records.")
+            if item.get('metric'):
+                lines.append(f"{i}. Field `{item.get('field_id')}` — frozen evidence ID `{item.get('evidence_id')}` (raw_id `{item.get('raw_id')}`, unit {item.get('unit') or 'UNKNOWN'}).")
+            else:
+                lines.append(f"{i}. Frozen evidence ID `{item.get('evidence_id')}`.")
     else:
         lines.append('- No evidence IDs available in case provenance; treated as UNKNOWN, not fabricated.')
     lines.append('')
@@ -631,7 +629,7 @@ def generate(result, narrative=None, *, workflow_id=None, source_result_artifact
         'tables_by_id': tables_by_id,
         'ai_narrative': ai,
         'framework_questions': framework,
-        'key_evidence': _key_evidence_ids(case, result),
+        'key_evidence': _key_evidence_ids(result),
         'falsification_conditions': list(result.get('falsification_conditions') or []),
         'adversarial_review': adversarial_review or {'present': False, 'warning': 'No adversarial review submitted; not treated as approval.'},
         'human_review': _normalize_human_review(human_review),
@@ -679,15 +677,33 @@ def generate(result, narrative=None, *, workflow_id=None, source_result_artifact
             'data_bytes': data_bytes, 'manifest': manifest}
 
 
-def verify_report(result, manifest, data=None, markdown=None, data_bytes=None, markdown_bytes=None):
-    """Verify report manifest/data/markdown against the frozen evaluation result."""
+def verify_report(result, manifest, data=None, markdown=None, data_bytes=None, markdown_bytes=None,
+                  *, expected_narrative=_UNSET, expected_human_review=_UNSET,
+                  expected_adversarial_review=_UNSET, expected_extra_research_questions=_UNSET):
+    """Verify report manifest/data/markdown against the frozen evaluation result.
+
+    Program-owned fields, tables, symbols, falsification conditions, framework
+    questions and key evidence are recomputed solely from the frozen result.
+    Workflow-owned external sections (AI narrative, human review, adversarial
+    review, handoff research questions) are additionally compared when the
+    caller passes the expected inputs (verify_stored_report does).
+    """
     need(isinstance(manifest, dict) and isinstance(result, dict), 'manifest and source result required')
     errors = []
     source_hash = sha(canonical(result))
+    data_obj = result.get('data') or {}
+    expected_symbol = data_obj.get('symbol')
+    expected_cutoff = data_obj.get('cutoff')
+    expected_run_id = result.get('run_id')
     if manifest.get('schema') != REPORT_MANIFEST_SCHEMA:
         errors.append('manifest schema mismatch')
+    if manifest.get('generated_by') != 'program':
+        errors.append('manifest generated_by must be program')
     if manifest.get('source_result_sha256') != source_hash:
         errors.append('manifest source_result_sha256 does not match frozen result')
+    for key, expected in (('symbol', expected_symbol), ('cutoff', expected_cutoff), ('run_id', expected_run_id)):
+        if manifest.get(key) != expected:
+            errors.append('manifest ' + key + ' mismatch')
     expected_fields = extract_fields(result)
     manifest_fields = manifest.get('fields') if isinstance(manifest.get('fields'), dict) else {}
     if set(manifest_fields) != set(expected_fields):
@@ -697,26 +713,96 @@ def verify_report(result, manifest, data=None, markdown=None, data_bytes=None, m
         if not isinstance(got, dict):
             errors.append('manifest missing field ' + fid)
             continue
-        for key in ('value', 'unit', 'format', 'display', 'status', 'source_path'):
+        for key in ('field_id', 'value', 'unit', 'format', 'display', 'status', 'source_path'):
             if got.get(key) != expected[key]:
                 errors.append(f'manifest field mismatch: {fid}.{key}')
                 break
+        if got.get('field_id') != fid:
+            errors.append(f'manifest field_id mismatch: {fid}')
     expected_tables = build_tables(expected_fields)
+    expected_tables_by_id = {t['id']: t for t in expected_tables}
+    if manifest.get('table_ids') != [t['id'] for t in expected_tables]:
+        errors.append('manifest table_ids mismatch')
     if manifest.get('tables_sha256') != sha(canonical(expected_tables)):
         errors.append('manifest tables hash mismatch')
     if data is not None:
         if not isinstance(data, dict) or data.get('schema') != REPORT_DATA_SCHEMA:
             errors.append('report data schema mismatch')
         else:
+            for key, expected in (('symbol', expected_symbol), ('cutoff', expected_cutoff),
+                                  ('run_id', expected_run_id), ('currency', 'CNY'), ('generated_by', 'program')):
+                if data.get(key) != expected:
+                    errors.append('report data ' + key + ' mismatch')
             if data.get('source_result_sha256') != source_hash:
                 errors.append('report data source hash mismatch')
             if canonical(data.get('fields')) != canonical(expected_fields):
                 errors.append('report data fields differ from frozen result')
             if canonical(data.get('tables')) != canonical(expected_tables):
                 errors.append('report data tables differ from frozen result')
+            if canonical(data.get('tables_by_id')) != canonical(expected_tables_by_id):
+                errors.append('report data tables_by_id differ from frozen result')
+            expected_falsification = list(result.get('falsification_conditions') or [])
+            if data.get('falsification_conditions') != expected_falsification:
+                errors.append('report data falsification_conditions differ from frozen result')
+            if data.get('key_evidence') != _key_evidence_ids(result):
+                errors.append('report data key evidence differs from frozen result')
+            # Base framework questions/gates must match deterministic recomputation from frozen result.
+            base_fw = build_framework_questions(result)
+            fw = data.get('framework_questions')
+            if not isinstance(fw, dict):
+                errors.append('report data framework_questions missing')
+            else:
+                for key in ('scoring', 'warning', 'questions'):
+                    if canonical(fw.get(key)) != canonical(base_fw[key]):
+                        errors.append('report data framework ' + key + ' differs from frozen result')
+                hq_raw = fw.get('handoff_questions') or []
+                try:
+                    hq_norm = _normalize_handoff_questions(hq_raw)
+                except Exception as exc:
+                    errors.append('report data handoff_questions invalid: ' + str(exc))
+                    hq_norm = None
+                if expected_extra_research_questions is not _UNSET and hq_norm is not None:
+                    expected_hq = _normalize_handoff_questions(expected_extra_research_questions if expected_extra_research_questions is not None else [])
+                    if canonical(hq_norm) != canonical(expected_hq):
+                        errors.append('report data handoff_questions differ from handoff input')
+            # Result warnings are program-owned; AI narrative warnings follow afterwards.
+            result_warnings = list(result.get('warnings') or [])
+            data_warnings = list(data.get('warnings') or [])
+            if data_warnings[:len(result_warnings)] != result_warnings:
+                errors.append('report data program warnings differ from frozen result')
+            contract = {'fields_generated_by_program': True, 'ai_narrative_uses_field_placeholders': True,
+                        'freeform_numbers_verified': False, 'no_automatic_trades': True}
+            if data.get('report_contract') != contract:
+                errors.append('report data contract flags mismatch')
             if sha(canonical(data)) != manifest.get('data_sha256'):
                 errors.append('report data hash does not match manifest')
-            # Re-render markdown from data; any table/number/narrative change is deterministic.
+            ai = data.get('ai_narrative') or {}
+            for fid in ai.get('cited_field_ids') or []:
+                if fid not in expected_fields:
+                    errors.append('AI narrative cites unknown field ID: ' + str(fid))
+            if expected_narrative is not _UNSET:
+                try:
+                    expected_ai = validate_and_render_narrative(expected_narrative, expected_fields)
+                    if canonical(ai) != canonical(expected_ai):
+                        errors.append('report data AI narrative differs from expected narrative input')
+                except Exception as exc:
+                    errors.append('expected narrative invalid: ' + str(exc))
+            man_ai = manifest.get('ai_narrative') or {}
+            if bool(man_ai.get('present')) != bool(ai.get('present')) or \
+               man_ai.get('source_sha256') != ai.get('source_sha256') or \
+               list(man_ai.get('cited_field_ids') or []) != list(ai.get('cited_field_ids') or []):
+                errors.append('manifest AI narrative metadata differs from report data')
+            if expected_human_review is not _UNSET:
+                expected_hr = _normalize_human_review(expected_human_review)
+                if canonical(data.get('human_review')) != canonical(expected_hr):
+                    errors.append('report data human review differs from workflow review artifact')
+            if canonical(data.get('human_review')) != canonical(manifest.get('human_review')):
+                errors.append('report data human review differs from manifest')
+            if expected_adversarial_review is not _UNSET:
+                if canonical(data.get('adversarial_review')) != canonical(expected_adversarial_review):
+                    errors.append('report data adversarial review differs from current workflow review summary')
+            if canonical(data.get('adversarial_review')) != canonical(manifest.get('adversarial_review')):
+                errors.append('report data adversarial review differs from manifest')
             try:
                 expected_md = render_markdown(data).encode('utf-8')
                 if markdown_bytes is not None and expected_md != markdown_bytes:
@@ -725,19 +811,6 @@ def verify_report(result, manifest, data=None, markdown=None, data_bytes=None, m
                     errors.append('report markdown differs from rendering of report data')
             except Exception as exc:
                 errors.append('report markdown rendering failed: ' + str(exc))
-            ai = data.get('ai_narrative') or {}
-            for fid in ai.get('cited_field_ids') or []:
-                if fid not in expected_fields:
-                    errors.append('AI narrative cites unknown field ID: ' + str(fid))
-            man_ai = manifest.get('ai_narrative') or {}
-            if bool(man_ai.get('present')) != bool(ai.get('present')) or \
-               man_ai.get('source_sha256') != ai.get('source_sha256') or \
-               list(man_ai.get('cited_field_ids') or []) != list(ai.get('cited_field_ids') or []):
-                errors.append('manifest AI narrative metadata differs from report data')
-            if canonical(data.get('adversarial_review')) != canonical(manifest.get('adversarial_review')):
-                errors.append('report data adversarial review differs from manifest')
-            if canonical(data.get('human_review')) != canonical(manifest.get('human_review')):
-                errors.append('report data human review differs from manifest')
     elif markdown_bytes is not None:
         if sha(markdown_bytes) != manifest.get('markdown_sha256'):
             errors.append('markdown hash does not match manifest')
@@ -762,6 +835,10 @@ def verify_stored_report(workflow_store, workflow_id, workflow_module=None):
     report_stage = next((s for s in st['stages'] if s['name'] == 'report'), None)
     if not report_stage or not report_stage['output_artifacts']:
         return {'ok': False, 'workflow_id': workflow_id, 'errors': ['workflow report artifacts missing']}
+    if report_stage.get('status') != 'PASSED' or st.get('status') != 'COMPLETED':
+        return {'ok': False, 'workflow_id': workflow_id,
+                'errors': [f"workflow/report not current: workflow_status={st.get('status')}, "
+                           f"report_status={report_stage.get('status')}"]}
     ids = report_stage['output_artifacts']
     by_media = {}
     errors = []
@@ -792,10 +869,31 @@ def verify_stored_report(workflow_store, workflow_id, workflow_module=None):
     try:
         result = workflow_module.load_artifact_json(workflow_store, source_id, verify=True)
         data_bytes = workflow_module.load_artifact(workflow_store, by_media['data'][0], verify=True)['body']
+        wf = workflow_module._load_workflow(workflow_store, workflow_id)
+        latest, _ = workflow_module._latest_stages(workflow_store, workflow_id)
+        case_ids = (latest.get('NEEDS_AI') or {}).get('output_artifacts') or []
+        metadata = {}
+        if len(case_ids) > 1:
+            try:
+                metadata = workflow_module.load_artifact_json(workflow_store, case_ids[1], verify=True).get('metadata') or {}
+            except Exception:
+                metadata = {}
+        expected_narrative = workflow_module._report_narrative_for(wf['request'], metadata)
+        human_review_expected = None
+        hr_ids = (latest.get('NEEDS_REVIEW') or {}).get('output_artifacts') or []
+        if hr_ids:
+            human_review_expected = workflow_module.load_artifact_json(workflow_store, hr_ids[0], verify=True)
+        from . import adversarial as adversarial_module
+        expected_adv = adversarial_module.summary_of_reviews(workflow_store, workflow_id)
+        expected_extra = metadata.get('research_questions')
     except Exception as exc:
-        return {'ok': False, 'workflow_id': workflow_id, 'errors': errors + ['source/data artifact integrity failure: ' + str(exc)]}
+        return {'ok': False, 'workflow_id': workflow_id, 'errors': errors + ['source/data/external artifact integrity failure: ' + str(exc)]}
     ver = verify_report(result, manifest, data=by_media['data'][1],
-                        markdown_bytes=by_media['markdown'][1]['body'], data_bytes=data_bytes)
+                        markdown_bytes=by_media['markdown'][1]['body'], data_bytes=data_bytes,
+                        expected_narrative=expected_narrative,
+                        expected_human_review=human_review_expected,
+                        expected_adversarial_review=expected_adv,
+                        expected_extra_research_questions=expected_extra)
     ver['errors'] = errors + ver.get('errors', [])
     if manifest.get('workflow_id') != workflow_id:
         ver['errors'].append('manifest workflow_id mismatch')

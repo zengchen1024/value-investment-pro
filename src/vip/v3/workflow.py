@@ -819,10 +819,11 @@ def _stage_needs_ai(ctx):
     if kind == 'case':
         case = _validate_case_handoff(payload, ctx['symbol'], ctx['cutoff'],
                                       ctx['request'].get('actual_period'), warnings)
-        meta_payload = {'stage': 'NEEDS_AI', 'kind': 'case', 'not_human_review': True,
-                        'snapshot_id': snapshot_id,
+        warnings.append('legacy/non-canonical full-case handoff: structured assumptions handoff is the canonical contract that enforces complete provenance/falsification; full-case fields are not strictly validated here')
+        meta_payload = {'stage': 'NEEDS_AI', 'kind': 'case', 'canonical_structured_handoff': False,
+                        'not_human_review': True, 'snapshot_id': snapshot_id,
                         'warnings': warnings, 'metadata': {}, 'case_sha256': sha(canonical(case))}
-        log = ['validated AI case handoff; ignored gate authority fields stripped']
+        log = ['validated AI case handoff (legacy/non-canonical); ignored gate authority fields stripped']
     else:
         spec, metadata_fields = _validate_assumptions_handoff(
             payload, ctx['symbol'], ctx['cutoff'], ctx['request'].get('actual_period'), warnings)
@@ -839,6 +840,14 @@ def _stage_needs_ai(ctx):
         missing_forecast = pipeline.validate_forecast_provenance(case, bundle)
         need(not missing_base, 'AI handoff incomplete baseline provenance: ' + ', '.join(missing_base[:10]))
         need(not missing_forecast, 'AI handoff incomplete forecast provenance: ' + ', '.join(missing_forecast[:10]))
+        rqs = metadata_fields.get('research_questions')
+        if isinstance(rqs, list):
+            source_ids = set(bundle.get('source_ids') or [])
+            for i, item in enumerate(rqs):
+                if isinstance(item, dict):
+                    eids = item.get('evidence_ids') or []
+                    need(set(eids) <= source_ids,
+                         f'research_questions[{i}].evidence_ids not in archived source snapshot')
         meta_payload = {'stage': 'NEEDS_AI', 'kind': 'assumptions', 'not_human_review': True,
                         'snapshot_id': snapshot_id,
                         'warnings': warnings, 'metadata': metadata_fields,
@@ -1055,6 +1064,23 @@ def _stage_decision(ctx):
             'metadata': {'run_id': ev.get('run_id'), 'evaluation_artifact_id': ids[0]}}
 
 
+def _report_narrative_for(request, metadata):
+    narrative = request.get('narrative') if isinstance(request, dict) else None
+    if narrative is not None:
+        return narrative
+    metadata = metadata or {}
+    if isinstance(metadata.get('narrative'), dict):
+        return metadata['narrative']
+    built = {}
+    if isinstance(metadata.get('qualitative'), dict):
+        built.update(copy.deepcopy(metadata['qualitative']))
+    for key in ('business_analysis', 'industry_analysis', 'capital_allocation', 'counterarguments',
+                'monitoring', 'key_evidence', 'unknowns'):
+        if metadata.get(key) is not None:
+            built[key] = copy.deepcopy(metadata[key])
+    return built or None
+
+
 def _stage_report(ctx):
     from . import report as report_module
     from . import adversarial as adversarial_module
@@ -1075,19 +1101,7 @@ def _stage_report(ctx):
             metadata = meta_obj.get('metadata') or {}
         except Exception:
             metadata = {}
-    narrative = ctx['request'].get('narrative')
-    if narrative is None:
-        if isinstance(metadata.get('narrative'), dict):
-            narrative = metadata['narrative']
-        else:
-            built = {}
-            if isinstance(metadata.get('qualitative'), dict):
-                built.update(copy.deepcopy(metadata['qualitative']))
-            for key in ('business_analysis', 'industry_analysis', 'capital_allocation', 'counterarguments',
-                        'monitoring', 'key_evidence', 'unknowns'):
-                if metadata.get(key) is not None:
-                    built[key] = copy.deepcopy(metadata[key])
-            narrative = built or None
+    narrative = _report_narrative_for(ctx['request'], metadata)
     adv_summary = adversarial_module.summary_of_reviews(db, ctx['workflow_id'])
     human_review_payload = None
     hr_ids = ctx['latest_outputs'].get('NEEDS_REVIEW') or []
