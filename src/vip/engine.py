@@ -476,12 +476,14 @@ def risk(policy):
 
 def decide(m):
     states=('PASS','FAIL','UNKNOWN'); checks=m['checks']; required=('evidence','audit','quality','fatal_risk_absent','opportunity','return','margin')
+    if 'model_applicability' in checks: required=required+('model_applicability',)
     for k in required:
         c=checks[k]; require(c['status'] in states,'invalid three-state status')
         if c['status']!='UNKNOWN': require(bool(c.get('basis')),'non-unknown gate requires basis')
     s={k:checks[k]['status'] for k in required}; held=m['held']; require(type(held) is bool,'held must be boolean'); r=risk(m['risk_policy'])
     if s['fatal_risk_absent']=='FAIL' and s['evidence']=='PASS' and held: action,reason='SELL_REVIEW','verified fatal risk; human review'
     elif r['status']=='FAIL' and held: action,reason='REDUCE_REVIEW','confirmed risk budget exceeded'
+    elif s.get('model_applicability') not in (None,'PASS'): action,reason='DEFER','model not applicable or applicability unknown'
     elif s['evidence']!='PASS' or s['audit']!='PASS': action,reason='DEFER','data or audit gate not passed'
     elif s['fatal_risk_absent']!='PASS' or r['status']=='UNKNOWN': action,reason='DEFER','critical risk unknown'
     elif held and s['quality']=='FAIL': action,reason='SELL_REVIEW','investment thesis failed; human review'

@@ -1,0 +1,2905 @@
+{
+  "generated_at_utc": "2026-12-20T02:19:45Z",
+  "scope": "P2-04 three-company model applicability, independent reconstruction/audit, stress contract and pipeline evaluation validation; illustrative assumptions only",
+  "live_requests": true,
+  "mock_data": false,
+  "not_investment_advice": true,
+  "timing": {
+    "as_of_cutoff": "2026-12-18",
+    "actual_period": "2025-12-31",
+    "base_year": 2026,
+    "valuation_date": "2026-12-31",
+    "valuation_date_basis": "year_end_approximation",
+    "price_window": "2026-12-14..2026-12-18"
+  },
+  "model_formula_version": "vip-model-2-p2",
+  "companies": {
+    "300750.SZ": {
+      "symbol": "300750.SZ",
+      "live_fetch_errors": [],
+      "financials": {
+        "income": {
+          "snapshots": 1,
+          "facts": 275,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GINCOME"
+          ],
+          "complete_pages": true
+        },
+        "balance": {
+          "snapshots": 1,
+          "facts": 550,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GBALANCE"
+          ],
+          "complete_pages": true
+        },
+        "cashflow": {
+          "snapshots": 1,
+          "facts": 297,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GCASHFLOW"
+          ],
+          "complete_pages": true
+        }
+      },
+      "price_fetch": {
+        "request_window": "2026-12-14..2026-12-18",
+        "sources": [
+          "tencent"
+        ],
+        "primary_source": "eastmoney",
+        "fallback_used": true,
+        "fallback_errors": [
+          {
+            "start": "2026-12-14",
+            "end": "2026-12-18",
+            "eastmoney_error": "Remote end closed connection without response"
+          }
+        ],
+        "served_from_archive": false
+      },
+      "period": "2025-12-31",
+      "cutoff": "2026-12-18",
+      "reported_values": {
+        "absorbing_investment_cash": 44.813984000000005,
+        "admin_expense": 11.666741,
+        "assets": 974.8275440000001,
+        "beginning_cash_equivalents": 270.159734,
+        "bonds_payable": 3.4434340000000003,
+        "capex": 42.344558,
+        "cash": 333.51292700000005,
+        "cash_equivalent_increase": 29.770008,
+        "cash_for_services": 300.38183300000003,
+        "cash_from_sales": 477.79652400000003,
+        "cash_paid_to_employees": 32.789183,
+        "cash_taxes_paid": 34.458707000000004,
+        "construction_in_progress": 29.733108,
+        "contract_assets": 0.375468,
+        "contract_liabilities": 49.233377000000004,
+        "cost": 312.383297,
+        "current_assets": 638.481543,
+        "current_liabilities": 399.625988,
+        "current_liabilities_due": 22.237540000000003,
+        "debt_repaid": 51.702039000000006,
+        "deducted_net_income_parent": 64.50786500000001,
+        "deferred_revenue": 27.321553,
+        "deferred_tax_assets": 28.170283,
+        "deferred_tax_liabilities": 0.922254,
+        "diluted_eps": 16.14,
+        "disposal_gain": 0.17464000000000002,
+        "disposal_long_asset_cash": 0.21194900000000003,
+        "disposal_subsidiary_cash": 0.027411,
+        "dividends_and_interest_paid": 34.923036,
+        "dividends_receivable": 0.077327,
+        "employee_benefits_payable": 23.110912000000003,
+        "ending_cash_equivalents": 299.92974100000004,
+        "eps": 16.14,
+        "equity": 371.02632400000005,
+        "equity_method_income_disclosed": 7.353106,
+        "fair_value_change": 0.974079,
+        "fcf": 90.87542400000001,
+        "finance_expense": -7.939863000000001,
+        "finance_receivables": 43.205292,
+        "financing_cash_flow": -6.309543000000001,
+        "fixed_assets": 146.40059200000002,
+        "fx_effect_on_cash": -2.6646400000000003,
+        "goodwill": 0.8373280000000001,
+        "gross_margin": 0.2627284757044502,
+        "income_tax": 12.740236000000001,
+        "intangible_assets": 15.263875,
+        "interest_expense": 2.734017,
+        "interest_income": 10.594657000000002,
+        "inventory": 94.526239,
+        "investing_cash_flow": -94.47579,
+        "investment_income": 7.9705520000000005,
+        "investment_income_cash_received": 2.28047,
+        "investment_purchase_cash": 57.533827,
+        "investment_recovery_cash": 5.685583,
+        "lease_liabilities": 2.8050810000000004,
+        "liabilities": 603.8012200000001,
+        "loan_proceeds": 39.790079000000006,
+        "long_term_debt": 78.23493500000001,
+        "long_term_equity_investments": 64.884321,
+        "long_term_prepaid_expenses": 4.960638,
+        "long_term_receivables": 0.38618,
+        "minority_equity": 33.918577,
+        "minority_profit": 4.585027,
+        "net_income_parent": 72.201282,
+        "net_margin": 0.1704058755620114,
+        "nonbusiness_expense": 0.45561100000000004,
+        "nonbusiness_income": 0.46352000000000004,
+        "noncurrent_assets": 336.346001,
+        "noncurrent_liabilities": 204.17523200000002,
+        "notes_payable": 103.276999,
+        "notes_receivable": 1.3800160000000001,
+        "ocf": 133.21998200000002,
+        "operating_profit": 89.518636,
+        "operating_revenue": 423.701834,
+        "other_current_assets": 12.379304000000001,
+        "other_current_liabilities": 5.830358,
+        "other_equity_investments": 16.296853000000002,
+        "other_financing_payments": 5.2920050000000005,
+        "other_financing_receipts": 1.003474,
+        "other_investing_payments": 0.847516,
+        "other_investing_receipts": 0.098372,
+        "other_noncurrent_assets": 23.261595,
+        "other_noncurrent_financial_assets": 2.882264,
+        "other_noncurrent_liabilities": 4.4840100000000005,
+        "other_payables": 10.504098,
+        "other_receivables": 2.11977,
+        "payables": 160.32896200000002,
+        "prepayments": 14.282335000000002,
+        "provisions": 85.324358,
+        "quarter_capex": 12.256777999999997,
+        "quarter_net_income_parent": 23.167173000000005,
+        "quarter_ocf": 52.55955200000001,
+        "quarter_revenue": 140.62984699999998,
+        "receivables": 76.40326400000001,
+        "research_expense": 22.146581,
+        "revenue": 423.701834,
+        "right_of_use_assets": 3.2689660000000003,
+        "selling_expense": 3.7351180000000004,
+        "shares": 4.563803,
+        "short_term_debt": 12.935498,
+        "subsidiary_absorbing_investment_cash": 6.094575000000001,
+        "subsidiary_dividends_paid": 2.3023260000000003,
+        "tax_refunds_received": 7.688313000000001,
+        "taxes_and_surcharges": 2.832322,
+        "taxes_payable": 11.775019,
+        "total_operating_cost": 344.82419600000003,
+        "total_parent_equity": 337.107747,
+        "total_profit": 89.526545,
+        "trading_financial_assets": 58.993528000000005,
+        "treasury_stock": 7.097993000000001,
+        "ttm_capex": 42.344558,
+        "ttm_net_income_parent": 72.201282,
+        "ttm_ocf": 133.21998200000002,
+        "ttm_revenue": 423.701834
+      },
+      "missing_core": [
+        "eps_basis_shares"
+      ],
+      "missing_p2": [
+        "held_to_maturity_investments",
+        "bond_proceeds",
+        "restricted_cash",
+        "depreciation_amortization"
+      ],
+      "checks": {
+        "balance": "PASS",
+        "eps_consistency": "UNKNOWN"
+      },
+      "anomalies": [],
+      "accounting_scope_errors": [],
+      "derived_base": {
+        "ppe": 176.13370000000003,
+        "investments": 143.05696600000002,
+        "debt": 119.65648800000001,
+        "nwc_residual": -162.02078100000003,
+        "nwc_ratio": -0.38239339082020596,
+        "ebit_margin_proxy": 0.2112774333660307,
+        "tax_rate_proxy": 0.1423067985031702
+      },
+      "price": {
+        "period": "2026-12-18",
+        "close": 205.3,
+        "fact_id": "30f278e12c9a84d2cdb5ca9b75a96dcb4733a30b25c4756ab2ffe1790f196874",
+        "raw_id": "1248e587a81b1c422e6a7f85a97c26b01e0670606dd61c85af3a8ce6ac622bdb"
+      },
+      "source_fact_ids": {
+        "revenue": "6f90f50a21aaec3b1026e639cde873221444f85a70f4c9e126f2d56052f53d27",
+        "cost": "babea7de958c8595315d6c9d3128d682e8cfb51e2ba33b3ea20c510eccb98477",
+        "assets": "4ad51f2dd1d1c72c92d4a7faca9f822a4a9f3532adbb12d143f2ba4cdfe21aef",
+        "liabilities": "21b3eac2b08851959703fdaf42817a3409d696ba2c3e8177a614febb21ca2485",
+        "equity": "88fb450517ab92978beda570d4495e28bb8e5d4166ab6c479001e536c0eb90e6",
+        "shares": "fa36080f94c42d11ddac6150b950c2f861c6a2d202af8a3d71e2356dd2fed969",
+        "minority_equity": "a1b165930ab05c65a39d2080dd3f5479632e357051fbfdfe8b5fdda26635f428",
+        "cash": "38a37613253aec149bb29d501c30db23cac85749490510103c8aef45a49a4eab",
+        "ocf": "d3071d38b309f9ac591762321c015f89daf1c4348e18dc16e7976d67e82c5045",
+        "capex": "15e10be725e1971edcad81bb2d248d18e7b2cb35d1280f6cebe4838299f71129",
+        "operating_profit": "50bc656c47820df8ee71149ac07d3d317f118666a528e48449b4f893e9557aed",
+        "total_profit": "f34c1af56592dd30ef14d203e026cb579a06d845ef158d9b2f529d4c6dbc7e76",
+        "income_tax": "aba8e542762699295c3f07b4f0f15b58c7275778934dd13a37f3e08185cb31ab",
+        "eps": "6114a0b399570de4e47088634d6a936eb1edb4eac4e9a5f8bc78c2fdf763dc4f"
+      },
+      "source_raw_ids": [
+        "1248e587a81b1c422e6a7f85a97c26b01e0670606dd61c85af3a8ce6ac622bdb",
+        "38528916cc7334d10c9dcb7ca1eac7a947707c8dcf4bd96ad33cf2116c1abc9b",
+        "4e7138e1944af221f110d1b2723fa1353befd50ff0d95d3665d3f0c6fbc28ec8",
+        "550a39dbb91f6d7189c16694fad613d74aa2b2b73d3c67b316f876a54a1aff3b"
+      ],
+      "missing_core_note": "missing core fields remain UNKNOWN, not zero; the illustrative 2026e base uses archived 2025 annual facts plus the explicit one-year bridge documented in assumptions.",
+      "assumptions": {
+        "illustrative_only": true,
+        "note": "Illustrative model-applicability/diagnostic exercise using archived 2025-12-31 facts, a price near the 2026-12-18 cutoff and explicitly stated illustrative assumptions; NOT an investment valuation or recommendation. The 2026 year-end base is an explicit illustrative bridge, not a reported 2026 actual.",
+        "timing": {
+          "as_of_cutoff": "2026-12-18",
+          "actual_period": "2025-12-31",
+          "base_year": 2026,
+          "valuation_date": "2026-12-31",
+          "valuation_date_basis": "year_end_approximation",
+          "price_window": "2026-12-14..2026-12-18",
+          "note": "year_end_approximation gap is 13 days; 2025 annual facts are published before the cutoff."
+        },
+        "model_parameters": {
+          "wacc": 0.09,
+          "exit_pe": 15.0,
+          "exit_ev_fcff_operating": 10.0,
+          "required_return": 0.12,
+          "margin_policy": 0.25,
+          "minimum_cash_formula": "max(0, 0.05 * base_2026e.cash)",
+          "minimum_cash": 19.462945179505994,
+          "terminal": {
+            "growth": 0.02,
+            "incremental_roic": 0.12,
+            "convergence_check": true
+          },
+          "cash_policy": {
+            "version": "cash-policy-1",
+            "operating_cash_months": 1.0,
+            "base_operating_cost": 354.5349547582,
+            "restricted_cash_mode": "fixed"
+          },
+          "financing_policy": {
+            "version": "financing-policy-1",
+            "allow_new_debt": true,
+            "max_annual_debt_increase": 0.0
+          }
+        },
+        "base_2026e_bridge": {
+          "from_actual_period": "2025-12-31",
+          "assumed_2026_growth": {
+            "volume_growth": 0.03,
+            "price_growth": 0.03,
+            "combined": 1.0609
+          },
+          "formulas": {
+            "revenue26": "revenue2025 * (1+0.03)*(1+0.03)",
+            "ebit26": "revenue26 * ebit_margin_proxy; cost26 = revenue26 - ebit26",
+            "nwc26": "revenue26 * nwc_ratio2025",
+            "capex26": "capex2025 * combined_growth; da26 = da0 * combined_growth",
+            "fcff26": "nopat26 + da26 - capex26 - (nwc26 - nwc2025)",
+            "cash26": "cash2025 + fcff26 - after_tax_interest26 - dividend26 - minority_dividend26",
+            "equity26": "equity2025 + net_income26 - dividend26 - minority_dividend26",
+            "ppe26": "ppe2025 + capex26 - da26",
+            "minority_equity26": "minority_equity2025 + minority_profit26 - minority_dividend26",
+            "interest26": "debt2025 * 0.03",
+            "da0_2025": "0.8 * capex2025 if capex2025 > 0 else 0.03 * revenue2025",
+            "dividend26": "max(parent_net_income26, 0) * 0.30",
+            "balance_check": "assets26 - (debt2025 + equity26) checked within 1e-6 relative"
+          },
+          "opening_2025_actual": {
+            "revenue": 423.701834,
+            "nwc": -162.02078100000003,
+            "cash": 333.51292700000005,
+            "debt": 119.65648800000001,
+            "shares": 4.563803,
+            "ppe": 176.13370000000003,
+            "equity": 371.02632400000005,
+            "minority_equity": 33.918577,
+            "investments": 143.05696600000002
+          },
+          "derived_2026e_base": {
+            "revenue": 449.5052756906,
+            "nwc": -171.88784656290002,
+            "cash": 389.2589035901198,
+            "debt": 119.65648800000001,
+            "shares": 4.563803,
+            "ppe": 185.11836831644004,
+            "equity": 425.8899033436598,
+            "minority_equity": 37.32355560101,
+            "investments": 143.05696600000002
+          },
+          "bridge_2026e": {
+            "cash": 389.2589035901198,
+            "restricted_cash": 0.0,
+            "operating_cash": 29.544579563183333,
+            "investments": 143.05696600000002,
+            "debt": 119.65648800000001,
+            "minority_value": 37.32355560101,
+            "other_claims": 0.0
+          },
+          "intermediate_2026e": {
+            "revenue": 449.5052756906,
+            "cost": 354.5349547582,
+            "ebit_margin": 0.2112774333660307,
+            "tax_rate": 0.1423067985031702,
+            "capex": 44.923341582199996,
+            "da": 35.93867326576,
+            "nwc": -171.88784656290002,
+            "fcff": 82.33779585415155,
+            "interest": 3.5896946400000003,
+            "net_income": 78.37654191951394,
+            "parent_net_income": 73.51228677521394,
+            "dividend": 22.05368603256418,
+            "minority_profit": 4.8642551443,
+            "minority_dividend": 1.4592765432900001,
+            "cash": 389.2589035901198,
+            "equity": 425.8899033436598,
+            "minority_equity": 37.32355560101
+          }
+        },
+        "driver_base": {
+          "ebit_margin_proxy": 0.2112774333660307,
+          "tax_rate_proxy": 0.1423067985031702,
+          "nwc_ratio": -0.38239339082020596,
+          "interest_rate": 0.03,
+          "payout": 0.3,
+          "capex_base_2025": 42.344558,
+          "da_base_2025": 33.8756464,
+          "minority_profit_base_2025": 4.585027,
+          "forecast_revenue_formula": "revenue(year)=revenue2025 * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026) for years 2027..2036",
+          "forecast_da_formula": "da(year)=da_base_2025 * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026)",
+          "forecast_capex_formula": "capex(year)=capex_base_2025 * capex_mult * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026); capex_mult bear/base/bull=0.8/1.0/1.1; stress override equals base-scenario absolute capex/DA",
+          "forecast_minority_formula": "minority_profit=minority_profit_base_2025 * scale; minority_dividend=minority_profit*0.30",
+          "other_drivers": "tax_rate, interest_rate, payout, nwc_ratio constant; investment_income=0; buyback=0; debt_change=0"
+        },
+        "scenario_drivers": {
+          "bear": {
+            "volume_growth": 0.01,
+            "price_growth": 0.01,
+            "margin_mult": 0.85,
+            "capex_mult": 0.8
+          },
+          "base": {
+            "volume_growth": 0.03,
+            "price_growth": 0.03,
+            "margin_mult": 1.0,
+            "capex_mult": 1.0
+          },
+          "bull": {
+            "volume_growth": 0.04,
+            "price_growth": 0.04,
+            "margin_mult": 1.08,
+            "capex_mult": 1.1
+          },
+          "stress": {
+            "volume_growth": 0.0,
+            "price_growth": 0.02,
+            "margin_mult": 0.55,
+            "capex_da": "set equal to base-scenario absolute values",
+            "tax_rate": "same as base",
+            "interest_rate": "same as base",
+            "payout": "same as base"
+          }
+        },
+        "source_fact_ids": {
+          "revenue": "6f90f50a21aaec3b1026e639cde873221444f85a70f4c9e126f2d56052f53d27",
+          "cost": "babea7de958c8595315d6c9d3128d682e8cfb51e2ba33b3ea20c510eccb98477",
+          "assets": "4ad51f2dd1d1c72c92d4a7faca9f822a4a9f3532adbb12d143f2ba4cdfe21aef",
+          "liabilities": "21b3eac2b08851959703fdaf42817a3409d696ba2c3e8177a614febb21ca2485",
+          "equity": "88fb450517ab92978beda570d4495e28bb8e5d4166ab6c479001e536c0eb90e6",
+          "shares": "fa36080f94c42d11ddac6150b950c2f861c6a2d202af8a3d71e2356dd2fed969",
+          "minority_equity": "a1b165930ab05c65a39d2080dd3f5479632e357051fbfdfe8b5fdda26635f428",
+          "cash": "38a37613253aec149bb29d501c30db23cac85749490510103c8aef45a49a4eab",
+          "ocf": "d3071d38b309f9ac591762321c015f89daf1c4348e18dc16e7976d67e82c5045",
+          "capex": "15e10be725e1971edcad81bb2d248d18e7b2cb35d1280f6cebe4838299f71129",
+          "operating_profit": "50bc656c47820df8ee71149ac07d3d317f118666a528e48449b4f893e9557aed",
+          "total_profit": "f34c1af56592dd30ef14d203e026cb579a06d845ef158d9b2f529d4c6dbc7e76",
+          "income_tax": "aba8e542762699295c3f07b4f0f15b58c7275778934dd13a37f3e08185cb31ab",
+          "eps": "6114a0b399570de4e47088634d6a936eb1edb4eac4e9a5f8bc78c2fdf763dc4f"
+        },
+        "source_raw_ids": [
+          "1248e587a81b1c422e6a7f85a97c26b01e0670606dd61c85af3a8ce6ac622bdb",
+          "38528916cc7334d10c9dcb7ca1eac7a947707c8dcf4bd96ad33cf2116c1abc9b",
+          "4e7138e1944af221f110d1b2723fa1353befd50ff0d95d3665d3f0c6fbc28ec8",
+          "550a39dbb91f6d7189c16694fad613d74aa2b2b73d3c67b316f876a54a1aff3b"
+        ]
+      },
+      "company_type_declared": "non-financial manufacturing (battery; declared for applicability validation)",
+      "model_applicability": {
+        "status": "APPLICABLE",
+        "model": "ten_year_enterprise_fcff_dcf",
+        "declared": "non-financial manufacturing (battery; declared for applicability validation)",
+        "declared_fields": {
+          "company_type": "non-financial manufacturing (battery; declared for applicability validation)"
+        },
+        "excluded_terms": [],
+        "basis": "Declared non-financial operating company; standard ten-year enterprise FCFF model applies subject to data and economic review."
+      },
+      "model_formula_version": "vip-model-2-p2",
+      "falsification_conditions": [
+        "300750.SZ: FY2026e revenue below 449.505 CNY_bn or EBIT margin below 18.0% would falsify the illustrative base operating bridge.",
+        "300750.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+      ],
+      "modes": {
+        "parent_eps_pe": {
+          "bear": {
+            "status": "PASS",
+            "valuation_per_share": 281.0834566842341,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 248.04390264626036,
+            "investor_irr": 0.03929988775860871,
+            "buy_ceiling": 104.95350883088201,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020100000000000007,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": -0.040171151276976874,
+              "terminal_share_ev": 0.45763009671443217,
+              "terminal_reserve_growth": 0.7499704942720253
+            },
+            "min_excess_cash": 408.6493617183424,
+            "min_cash": 439.99877763553496,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "base": {
+            "status": "PASS",
+            "valuation_per_share": 392.42728764552743,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 444.5413222171206,
+            "investor_irr": 0.1036836247722005,
+            "buy_ceiling": 179.80805857053127,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.060899999999999954,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.009988073194612765,
+              "terminal_share_ev": 0.5177011684950203,
+              "terminal_reserve_growth": 1.067215941452996
+            },
+            "min_excess_cash": 417.1872173566137,
+            "min_cash": 448.5310618151949,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "bull": {
+            "status": "PASS",
+            "valuation_per_share": 469.9856481735417,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 588.3911127200225,
+            "investor_irr": 0.13608833611304438,
+            "buy_ceiling": 233.621704688032,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.08160000000000012,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.030581621501463995,
+              "terminal_share_ev": 0.5452959190245742,
+              "terminal_reserve_growth": 1.2669706848954918
+            },
+            "min_excess_cash": 421.8876406886306,
+            "min_cash": 453.1582586166998,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "stress": {
+            "status": "PASS",
+            "valuation_per_share": 191.9484585964672,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 149.88540952522547,
+            "investor_irr": -0.01561034095388919,
+            "buy_ceiling": 63.383004369980156,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020000000000000018,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.23640004971309145,
+              "terminal_share_ev": 0.519114755026606,
+              "terminal_reserve_growth": 0.8071197710335127
+            },
+            "min_excess_cash": 379.2290753258715,
+            "min_cash": 412.9971612559828,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "_pipeline_evaluation": {
+            "decision": {
+              "action": "DEFER",
+              "reason": "data or audit gate not passed",
+              "risk": {
+                "status": "UNKNOWN",
+                "max_weight": null
+              },
+              "automatic_trade": false
+            },
+            "source_status": "UNKNOWN",
+            "economic_status": "UNKNOWN",
+            "review_state": "ABSENT",
+            "gates": {
+              "quality": "UNKNOWN",
+              "fatal_risk_absent": "UNKNOWN",
+              "model_applicability": "PASS",
+              "evidence": "UNKNOWN",
+              "audit": "UNKNOWN",
+              "return": "FAIL",
+              "margin": "FAIL",
+              "opportunity": "UNKNOWN"
+            },
+            "missing_actuals": [
+              "eps_basis_shares"
+            ],
+            "bundle_errors": [],
+            "missing_baseline_provenance": [],
+            "model_applicability": "APPLICABLE",
+            "value_range": {
+              "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
+              "currency": "CNY",
+              "per_share": {
+                "bear": 281.0834566842341,
+                "base": 392.42728764552743,
+                "bull": 469.9856481735417,
+                "stress": 191.9484585964672
+              },
+              "exit_value_per_share": {
+                "bear": 248.04390264626036,
+                "base": 444.5413222171206,
+                "bull": 588.3911127200225,
+                "stress": 149.88540952522547
+              },
+              "base_buy_ceiling": 179.80805857053127,
+              "price": 205.3,
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+            },
+            "downside": {
+              "stress_per_share": 191.9484585964672,
+              "stress_loss_vs_price": 0.06503429811754902,
+              "minimum_cash": 19.462945179505994
+            },
+            "stress_diagnostics": {
+              "min_revenue_growth": 0.020000000000000018,
+              "min_ebit_margin": 0.11620258835131689,
+              "max_nwc_intensity": -0.38239339082020596,
+              "min_tax_rate": 0.1423067985031702,
+              "max_interest_rate": 0.03,
+              "min_capex": 47.659173084555974,
+              "max_da": 64.90924154440242,
+              "liquidity_ok": true,
+              "min_cash": 412.9971612559828,
+              "min_excess_cash": 379.2290753258715,
+              "stress_per_share": 191.9484585964672,
+              "downside_vs_base": 0.5108687274319954,
+              "financing_policy": {
+                "version": "financing-policy-1",
+                "allow_new_debt": true,
+                "max_annual_debt_increase": 0.0
+              },
+              "wacc": 0.09,
+              "terminal_growth": 0.02,
+              "exit_pe": 15.0
+            },
+            "economic_review_contract": {
+              "certification_note": "NOT_CERTIFIED_BY_CODE; requires separate human review",
+              "falsification_conditions": [
+                "300750.SZ: FY2026e revenue below 449.505 CNY_bn or EBIT margin below 18.0% would falsify the illustrative base operating bridge.",
+                "300750.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+              ],
+              "review_context": {
+                "case_sha256": "b6899ca985a5d7427eec2e4d9c49f256377f0446eab099d88747ce17088cccdc",
+                "bundle_sha256": "dfbf8f7666399aa954068a785197c22f0a49d6a4698c4881beae4bb80601a474",
+                "model_formula_version": "vip-model-2-p2",
+                "formula_versions": {
+                  "model": "vip-model-2-p2",
+                  "nwc": "nwc-map-1",
+                  "cash": "cash-policy-1",
+                  "buyback": "buyback-policy-1",
+                  "valuation": "valuation-policy-1",
+                  "financing": "financing-policy-1"
+                },
+                "audit_versions": {
+                  "decimal_reconstruction": "vip-model-2-p2",
+                  "arithmetic_reconciliation": "vip-model-2-p2"
+                },
+                "data_versions": {
+                  "mapping": "eastmoney-map-3",
+                  "selection_policy": "published_date_latest_v2",
+                  "metrics": "vip-metrics-2",
+                  "p2_fields": "vip-p2-fields-1"
+                },
+                "api_version": "3.0.0"
+              }
+            },
+            "warnings": [
+              "Not a trade; scenario values are conditional.",
+              "Source numerical matches do not prove semantic validity; independent local review required.",
+              "Year-end convention only; vendor snapshots are not certified point-in-time history.",
+              "Stress scenario is a conditional test, not a maximum possible loss guarantee."
+            ]
+          }
+        },
+        "operating_ev_bridge": {
+          "bear": {
+            "status": "PASS",
+            "valuation_per_share": 281.0834566842341,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 343.635967191801,
+            "investor_irr": 0.07045701225297096,
+            "buy_ceiling": 135.73159524499644,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020100000000000007,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": -0.040171151276976874,
+              "terminal_share_ev": 0.45763009671443217,
+              "terminal_reserve_growth": 0.7499704942720253
+            },
+            "min_excess_cash": 408.6493617183424,
+            "min_cash": 439.99877763553496,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "base": {
+            "status": "PASS",
+            "valuation_per_share": 392.42728764552743,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 505.17652339853936,
+            "investor_irr": 0.11637483973159257,
+            "buy_ceiling": 199.33097054624065,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.060899999999999954,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.009988073194612765,
+              "terminal_share_ev": 0.5177011684950203,
+              "terminal_reserve_growth": 1.067215941452996
+            },
+            "min_excess_cash": 417.1872173566137,
+            "min_cash": 448.5310618151949,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "bull": {
+            "status": "PASS",
+            "valuation_per_share": 469.9856481735417,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 619.3622439077697,
+            "investor_irr": 0.14127861222063587,
+            "buy_ceiling": 243.593580037426,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.08160000000000012,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.030581621501463995,
+              "terminal_share_ev": 0.5452959190245742,
+              "terminal_reserve_growth": 1.2669706848954918
+            },
+            "min_excess_cash": 421.8876406886306,
+            "min_cash": 453.1582586166998,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "stress": {
+            "status": "PASS",
+            "valuation_per_share": 191.9484585964672,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 217.6371252417261,
+            "investor_irr": 0.018771427731176682,
+            "buy_ceiling": 85.1972435637946,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020000000000000018,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.23640004971309145,
+              "terminal_share_ev": 0.519114755026606,
+              "terminal_reserve_growth": 0.8071197710335127
+            },
+            "min_excess_cash": 379.2290753258715,
+            "min_cash": 412.9971612559828,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "_pipeline_evaluation": {
+            "decision": {
+              "action": "DEFER",
+              "reason": "data or audit gate not passed",
+              "risk": {
+                "status": "UNKNOWN",
+                "max_weight": null
+              },
+              "automatic_trade": false
+            },
+            "source_status": "UNKNOWN",
+            "economic_status": "UNKNOWN",
+            "review_state": "ABSENT",
+            "gates": {
+              "quality": "UNKNOWN",
+              "fatal_risk_absent": "UNKNOWN",
+              "model_applicability": "PASS",
+              "evidence": "UNKNOWN",
+              "audit": "UNKNOWN",
+              "return": "FAIL",
+              "margin": "FAIL",
+              "opportunity": "UNKNOWN"
+            },
+            "missing_actuals": [
+              "eps_basis_shares"
+            ],
+            "bundle_errors": [],
+            "missing_baseline_provenance": [],
+            "model_applicability": "APPLICABLE",
+            "value_range": {
+              "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
+              "currency": "CNY",
+              "per_share": {
+                "bear": 281.0834566842341,
+                "base": 392.42728764552743,
+                "bull": 469.9856481735417,
+                "stress": 191.9484585964672
+              },
+              "exit_value_per_share": {
+                "bear": 343.635967191801,
+                "base": 505.17652339853936,
+                "bull": 619.3622439077697,
+                "stress": 217.6371252417261
+              },
+              "base_buy_ceiling": 199.33097054624065,
+              "price": 205.3,
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+            },
+            "downside": {
+              "stress_per_share": 191.9484585964672,
+              "stress_loss_vs_price": 0.06503429811754902,
+              "minimum_cash": 19.462945179505994
+            },
+            "stress_diagnostics": {
+              "min_revenue_growth": 0.020000000000000018,
+              "min_ebit_margin": 0.11620258835131689,
+              "max_nwc_intensity": -0.38239339082020596,
+              "min_tax_rate": 0.1423067985031702,
+              "max_interest_rate": 0.03,
+              "min_capex": 47.659173084555974,
+              "max_da": 64.90924154440242,
+              "liquidity_ok": true,
+              "min_cash": 412.9971612559828,
+              "min_excess_cash": 379.2290753258715,
+              "stress_per_share": 191.9484585964672,
+              "downside_vs_base": 0.5108687274319954,
+              "financing_policy": {
+                "version": "financing-policy-1",
+                "allow_new_debt": true,
+                "max_annual_debt_increase": 0.0
+              },
+              "wacc": 0.09,
+              "terminal_growth": 0.02,
+              "exit_pe": 15.0
+            },
+            "economic_review_contract": {
+              "certification_note": "NOT_CERTIFIED_BY_CODE; requires separate human review",
+              "falsification_conditions": [
+                "300750.SZ: FY2026e revenue below 449.505 CNY_bn or EBIT margin below 18.0% would falsify the illustrative base operating bridge.",
+                "300750.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+              ],
+              "review_context": {
+                "case_sha256": "4697316d59bd43a922ce036d0eea469904b38e4e9403d57c6c824d1bdf141a98",
+                "bundle_sha256": "dfbf8f7666399aa954068a785197c22f0a49d6a4698c4881beae4bb80601a474",
+                "model_formula_version": "vip-model-2-p2",
+                "formula_versions": {
+                  "model": "vip-model-2-p2",
+                  "nwc": "nwc-map-1",
+                  "cash": "cash-policy-1",
+                  "buyback": "buyback-policy-1",
+                  "valuation": "valuation-policy-1",
+                  "financing": "financing-policy-1"
+                },
+                "audit_versions": {
+                  "decimal_reconstruction": "vip-model-2-p2",
+                  "arithmetic_reconciliation": "vip-model-2-p2"
+                },
+                "data_versions": {
+                  "mapping": "eastmoney-map-3",
+                  "selection_policy": "published_date_latest_v2",
+                  "metrics": "vip-metrics-2",
+                  "p2_fields": "vip-p2-fields-1"
+                },
+                "api_version": "3.0.0"
+              }
+            },
+            "warnings": [
+              "Not a trade; scenario values are conditional.",
+              "Source numerical matches do not prove semantic validity; independent local review required.",
+              "Year-end convention only; vendor snapshots are not certified point-in-time history.",
+              "Stress scenario is a conditional test, not a maximum possible loss guarantee."
+            ]
+          }
+        }
+      },
+      "value_range_parent_eps_pe": {
+        "bear": 281.0835,
+        "base": 392.4273,
+        "bull": 469.9856,
+        "stress": 191.9485
+      },
+      "value_range_operating_ev_bridge": {
+        "bear": 281.0835,
+        "base": 392.4273,
+        "bull": 469.9856,
+        "stress": 191.9485
+      },
+      "exit_value_range_parent_eps_pe": {
+        "bear": 248.0439,
+        "base": 444.5413,
+        "bull": 588.3911,
+        "stress": 149.8854
+      },
+      "exit_value_range_operating_ev_bridge": {
+        "bear": 343.636,
+        "base": 505.1765,
+        "bull": 619.3622,
+        "stress": 217.6371
+      },
+      "downside_stress": {
+        "parent_eps_pe": {
+          "status": "PASS",
+          "valuation_per_share": 191.9484585964672,
+          "exit_mode": "parent_eps_pe",
+          "exit_value_per_share": 149.88540952522547,
+          "investor_irr": -0.01561034095388919,
+          "buy_ceiling": 63.383004369980156,
+          "independent_reconstruction": "PASS",
+          "arithmetic_audit": "PASS",
+          "model_formula_version": "vip-model-2-p2",
+          "terminal_diagnostics": {
+            "explicit_last_revenue_growth": 0.020000000000000018,
+            "terminal_growth": 0.02,
+            "converged_with_explicit": true,
+            "terminal_reinvestment_rate": 0.16666666666666669,
+            "explicit_last_reinvestment_rate": 0.23640004971309145,
+            "terminal_share_ev": 0.519114755026606,
+            "terminal_reserve_growth": 0.8071197710335127
+          },
+          "min_excess_cash": 379.2290753258715,
+          "min_cash": 412.9971612559828,
+          "warnings": [],
+          "pipeline_stress_contract": "PASS"
+        },
+        "operating_ev_bridge": {
+          "status": "PASS",
+          "valuation_per_share": 191.9484585964672,
+          "exit_mode": "operating_ev_bridge",
+          "exit_value_per_share": 217.6371252417261,
+          "investor_irr": 0.018771427731176682,
+          "buy_ceiling": 85.1972435637946,
+          "independent_reconstruction": "PASS",
+          "arithmetic_audit": "PASS",
+          "model_formula_version": "vip-model-2-p2",
+          "terminal_diagnostics": {
+            "explicit_last_revenue_growth": 0.020000000000000018,
+            "terminal_growth": 0.02,
+            "converged_with_explicit": true,
+            "terminal_reinvestment_rate": 0.16666666666666669,
+            "explicit_last_reinvestment_rate": 0.23640004971309145,
+            "terminal_share_ev": 0.519114755026606,
+            "terminal_reserve_growth": 0.8071197710335127
+          },
+          "min_excess_cash": 379.2290753258715,
+          "min_cash": 412.9971612559828,
+          "warnings": [],
+          "pipeline_stress_contract": "PASS"
+        }
+      },
+      "overall_status": "PASS",
+      "status_scope": "PASS means model applicability, engine arithmetic, independent Decimal reconstruction, second-path audit, stress contract and pipeline evaluation execution completed for illustrative inputs. It is NOT source/economic review approval, NOT complete data validation and NOT an investment valuation.",
+      "data_status": {
+        "missing_core": [
+          "eps_basis_shares"
+        ],
+        "missing_p2_count": 4,
+        "accounting_checks": {
+          "balance": "PASS",
+          "eps_consistency": "UNKNOWN"
+        },
+        "status": "PARTIAL_MISSING_CORE",
+        "note": "Missing fields remain UNKNOWN and pipeline economic/source gates remain UNKNOWN/DEFER."
+      },
+      "pipeline_status": {
+        "parent_eps_pe": "DEFER",
+        "operating_ev_bridge": "DEFER"
+      },
+      "source_economic_status": {
+        "parent_eps_pe": {
+          "source_status": "UNKNOWN",
+          "economic_status": "UNKNOWN",
+          "review_state": "ABSENT",
+          "missing_actuals": [
+            "eps_basis_shares"
+          ],
+          "bundle_errors": []
+        },
+        "operating_ev_bridge": {
+          "source_status": "UNKNOWN",
+          "economic_status": "UNKNOWN",
+          "review_state": "ABSENT",
+          "missing_actuals": [
+            "eps_basis_shares"
+          ],
+          "bundle_errors": []
+        }
+      }
+    },
+    "600519.SH": {
+      "symbol": "600519.SH",
+      "live_fetch_errors": [],
+      "financials": {
+        "income": {
+          "snapshots": 1,
+          "facts": 268,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GINCOME"
+          ],
+          "complete_pages": true
+        },
+        "balance": {
+          "snapshots": 1,
+          "facts": 390,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GBALANCE"
+          ],
+          "complete_pages": true
+        },
+        "cashflow": {
+          "snapshots": 1,
+          "facts": 222,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GCASHFLOW"
+          ],
+          "complete_pages": true
+        }
+      },
+      "price_fetch": {
+        "request_window": "2026-12-14..2026-12-18",
+        "sources": [
+          "tencent"
+        ],
+        "primary_source": "eastmoney",
+        "fallback_used": true,
+        "fallback_errors": [
+          {
+            "start": "2026-12-14",
+            "end": "2026-12-18",
+            "eastmoney_error": "Remote end closed connection without response"
+          }
+        ],
+        "served_from_archive": false
+      },
+      "period": "2025-12-31",
+      "cutoff": "2026-12-18",
+      "reported_values": {
+        "admin_expense": 8.32006165966,
+        "assets": 303.83484402144,
+        "beginning_cash_equivalents": 169.97008925783,
+        "capex": 3.12759491641,
+        "cash": 51.6906109465,
+        "cash_equivalent_increase": -43.544479810110005,
+        "cash_for_services": 11.45014394022,
+        "cash_from_sales": 183.9904034878,
+        "cash_paid_to_employees": 15.473458699700002,
+        "cash_taxes_paid": 77.43059798628,
+        "construction_in_progress": 2.47188603058,
+        "contract_liabilities": 8.00673978094,
+        "cost": 14.89227757091,
+        "current_assets": 252.51866239857003,
+        "current_liabilities": 49.61047681781,
+        "current_liabilities_due": 0.04420623705,
+        "deducted_net_income_parent": 82.29310765525001,
+        "deferred_tax_assets": 6.602469151220001,
+        "deferred_tax_liabilities": 0.07560835179000001,
+        "diluted_eps": 65.66,
+        "disposal_gain": 0.00310662519,
+        "disposal_long_asset_cash": 0.00015594950000000002,
+        "dividends_and_interest_paid": 67.24173334545,
+        "employee_benefits_payable": 5.5234471665000004,
+        "ending_cash_equivalents": 126.42560944772,
+        "eps": 65.66,
+        "equity": 253.95925390907001,
+        "equity_method_income_disclosed": 0.00018187367000000002,
+        "fair_value_change": 0.07616259766,
+        "fcf": 58.394610072940004,
+        "finance_expense": -0.8152402847200001,
+        "finance_receivables": 4.45706416016,
+        "financing_cash_flow": -73.42708120886999,
+        "fixed_assets": 22.48812230435,
+        "fx_effect_on_cash": 0.0022953583,
+        "gross_margin": 0.9134442518467243,
+        "income_tax": 29.444936771410003,
+        "intangible_assets": 8.68561868856,
+        "interest_expense": 0.02873494829,
+        "interest_income": 0.8429882406000001,
+        "inventory": 61.427421796180006,
+        "investing_cash_flow": -31.641898948890002,
+        "investment_income": 0.00056117614,
+        "investment_income_cash_received": 0.11168365590000001,
+        "investment_purchase_cash": 62.097,
+        "investment_recovery_cash": 33.455136,
+        "lease_liabilities": 0.18950494277000002,
+        "liabilities": 49.875590112370006,
+        "long_term_equity_investments": 0.14718187367,
+        "long_term_prepaid_expenses": 0.13532458008000003,
+        "minority_equity": 9.32144287689,
+        "minority_profit": 2.99025773199,
+        "net_income_parent": 82.32006710168,
+        "net_margin": 0.4784543507255062,
+        "nonbusiness_expense": 0.12863559886,
+        "nonbusiness_income": 0.07494703970000001,
+        "noncurrent_assets": 51.316181622870005,
+        "noncurrent_liabilities": 0.26511329456000005,
+        "ocf": 61.52220498935,
+        "operating_profit": 114.80895016424002,
+        "operating_revenue": 168.83810251479002,
+        "other_current_assets": 0.05102701056,
+        "other_current_liabilities": 0.9949597102400001,
+        "other_financing_payments": 6.1853478634200005,
+        "other_investing_payments": 0.00902994127,
+        "other_investing_receipts": 0.024750303390000002,
+        "other_noncurrent_assets": 0.17547298142,
+        "other_noncurrent_financial_assets": 4.10514159322,
+        "other_payables": 5.298261266220001,
+        "other_receivables": 0.03628130294,
+        "payables": 4.00730904987,
+        "prepayments": 0.00663731431,
+        "quarter_capex": 0.8447326465200002,
+        "quarter_net_income_parent": 17.693320389499988,
+        "quarter_ocf": 23.325402834080002,
+        "quarter_revenue": 41.15028225603001,
+        "receivables": 0.0026090484900000003,
+        "research_expense": 0.19011224658000003,
+        "revenue": 172.05417189091003,
+        "right_of_use_assets": 0.22173822751,
+        "selling_expense": 7.2534996006800005,
+        "shares": 1.252270215,
+        "subsidiary_dividends_paid": 2.5699340675,
+        "taxes_and_surcharges": 27.35422768488,
+        "taxes_payable": 7.69716983069,
+        "total_operating_cost": 57.37081803433001,
+        "total_parent_equity": 244.63781103218,
+        "total_profit": 114.75526160508001,
+        "treasury_stock": 0.12011260153000002,
+        "ttm_capex": 3.12759491641,
+        "ttm_net_income_parent": 82.32006710168,
+        "ttm_ocf": 61.52220498935,
+        "ttm_revenue": 172.05417189091003
+      },
+      "missing_core": [
+        "eps_basis_shares"
+      ],
+      "missing_p2": [
+        "notes_receivable",
+        "notes_payable",
+        "contract_assets",
+        "other_noncurrent_liabilities",
+        "dividends_receivable",
+        "long_term_receivables",
+        "short_term_debt",
+        "long_term_debt",
+        "bonds_payable",
+        "deferred_revenue",
+        "provisions",
+        "goodwill",
+        "other_equity_investments",
+        "trading_financial_assets",
+        "held_to_maturity_investments",
+        "tax_refunds_received",
+        "disposal_subsidiary_cash",
+        "debt_repaid",
+        "loan_proceeds",
+        "bond_proceeds",
+        "absorbing_investment_cash",
+        "subsidiary_absorbing_investment_cash",
+        "other_financing_receipts",
+        "restricted_cash",
+        "depreciation_amortization"
+      ],
+      "checks": {
+        "balance": "PASS",
+        "eps_consistency": "UNKNOWN"
+      },
+      "anomalies": [],
+      "accounting_scope_errors": [],
+      "derived_base": {
+        "ppe": 24.96000833493,
+        "investments": 4.25232346689,
+        "debt": 0.23371117982,
+        "nwc_residual": 173.29002234057,
+        "nwc_ratio": 1.0071829147534044,
+        "ebit_margin_proxy": 0.6672837333873775,
+        "tax_rate_proxy": 0.25658899086250286
+      },
+      "price": {
+        "period": "2026-12-18",
+        "close": 1516.44,
+        "fact_id": "b9e99a39750873916b7df2e8a7fc887ece9d6ce6baaf71d8e8946b5d6ed70fde",
+        "raw_id": "6b66152eb3cd455317d433a7a906ad9907d5cf6f1a85f2eb6d776455ccdeb875"
+      },
+      "source_fact_ids": {
+        "revenue": "8aa90f20e0b063b0f2ab323fc55a687d46932eae656ab3e7729c7c9f30b35d51",
+        "cost": "1086d5cb44662ec7c6acde3d9f1c8db610ba7ce429431867c935e5f8dd027223",
+        "assets": "99fad553bd324845c918b8107c610ddb30a664ab70a731fc52c7fcc0e8453222",
+        "liabilities": "19d37eb88c3b34e1246df43d16c1bf9bc2fb1ab9a9ccb857f75bf2fc0c0d1c7a",
+        "equity": "f701513f25b034e7cbc56510ea2c11f6d4bd2b90f4f47b8e5ce725407dc5a48d",
+        "shares": "9407c2a4938eddc4e1813561f08a32fbc50d651e468d947843ed80deb4637ba7",
+        "minority_equity": "aead6da5438c69504b738dec55852216a69dcf13feeed0eaff9651caa35ccf17",
+        "cash": "9a4a8c0154d0c52d64b29e1dbe8f7e0d238ee8612c3b8d17b8938eb9a0012f64",
+        "ocf": "572d49ac1bcfc137ce8405f3d4f118d773a52ef6c74d72a001373b006b388e1b",
+        "capex": "ff70d8f77a7e5a7362c161e96350c58fd126097bf97c2911ca36776c688be1fa",
+        "operating_profit": "0f7cb62aec254308f42eef9d23ca9fdb98b002142dbbf6248f05a29cf08e6798",
+        "total_profit": "d9fef656c26bf6de2de3460a41ecd55b6b3b20e4dc114ae13e9c4dd479a049a0",
+        "income_tax": "e09db7880100fb1a88532fa4efe9c412e6a23f679c5a3694b65de46b960187ff",
+        "eps": "06890e28f34b836576a61fbb1f04d7540d4081757d13ded2c9c79f57de8cc3f9"
+      },
+      "source_raw_ids": [
+        "26c57f0a25e6fd042b861ba5c968a93147d9c8fc2a7f08aade1fd2ae562a4262",
+        "3d72f22381ea31d2c754eb69f7a8c1486b9bb1ef5ceed4f1d131189a0586f5d1",
+        "6b66152eb3cd455317d433a7a906ad9907d5cf6f1a85f2eb6d776455ccdeb875",
+        "e07e7f272bcf3afec260a6a9088bcb25bfd971e149ebef7ab76cd26474e43602"
+      ],
+      "missing_core_note": "missing core fields remain UNKNOWN, not zero; the illustrative 2026e base uses archived 2025 annual facts plus the explicit one-year bridge documented in assumptions.",
+      "assumptions": {
+        "illustrative_only": true,
+        "note": "Illustrative model-applicability/diagnostic exercise using archived 2025-12-31 facts, a price near the 2026-12-18 cutoff and explicitly stated illustrative assumptions; NOT an investment valuation or recommendation. The 2026 year-end base is an explicit illustrative bridge, not a reported 2026 actual.",
+        "timing": {
+          "as_of_cutoff": "2026-12-18",
+          "actual_period": "2025-12-31",
+          "base_year": 2026,
+          "valuation_date": "2026-12-31",
+          "valuation_date_basis": "year_end_approximation",
+          "price_window": "2026-12-14..2026-12-18",
+          "note": "year_end_approximation gap is 13 days; 2025 annual facts are published before the cutoff."
+        },
+        "model_parameters": {
+          "wacc": 0.09,
+          "exit_pe": 15.0,
+          "exit_ev_fcff_operating": 10.0,
+          "required_return": 0.12,
+          "margin_policy": 0.25,
+          "minimum_cash_formula": "max(0, 0.05 * base_2026e.cash)",
+          "minimum_cash": 5.1926816879094595,
+          "terminal": {
+            "growth": 0.02,
+            "incremental_roic": 0.12,
+            "convergence_check": true
+          },
+          "cash_policy": {
+            "version": "cash-policy-1",
+            "operating_cash_months": 1.0,
+            "base_operating_cost": 60.731455729824205,
+            "restricted_cash_mode": "fixed"
+          },
+          "financing_policy": {
+            "version": "financing-policy-1",
+            "allow_new_debt": true,
+            "max_annual_debt_increase": 0.0
+          }
+        },
+        "base_2026e_bridge": {
+          "from_actual_period": "2025-12-31",
+          "assumed_2026_growth": {
+            "volume_growth": 0.03,
+            "price_growth": 0.03,
+            "combined": 1.0609
+          },
+          "formulas": {
+            "revenue26": "revenue2025 * (1+0.03)*(1+0.03)",
+            "ebit26": "revenue26 * ebit_margin_proxy; cost26 = revenue26 - ebit26",
+            "nwc26": "revenue26 * nwc_ratio2025",
+            "capex26": "capex2025 * combined_growth; da26 = da0 * combined_growth",
+            "fcff26": "nopat26 + da26 - capex26 - (nwc26 - nwc2025)",
+            "cash26": "cash2025 + fcff26 - after_tax_interest26 - dividend26 - minority_dividend26",
+            "equity26": "equity2025 + net_income26 - dividend26 - minority_dividend26",
+            "ppe26": "ppe2025 + capex26 - da26",
+            "minority_equity26": "minority_equity2025 + minority_profit26 - minority_dividend26",
+            "interest26": "debt2025 * 0.03",
+            "da0_2025": "0.8 * capex2025 if capex2025 > 0 else 0.03 * revenue2025",
+            "dividend26": "max(parent_net_income26, 0) * 0.30",
+            "balance_check": "assets26 - (debt2025 + equity26) checked within 1e-6 relative"
+          },
+          "opening_2025_actual": {
+            "revenue": 172.05417189091003,
+            "nwc": 173.29002234057,
+            "cash": 51.6906109465,
+            "debt": 0.23371117982,
+            "shares": 1.252270215,
+            "ppe": 24.96000833493,
+            "equity": 253.95925390907001,
+            "minority_equity": 9.32144287689,
+            "investments": 4.25232346689
+          },
+          "derived_2026e_base": {
+            "revenue": 182.53227095906644,
+            "nwc": 183.84338470111072,
+            "cash": 103.85363375818919,
+            "debt": 0.23371117982,
+            "shares": 1.252270215,
+            "ppe": 25.623621424293873,
+            "equity": 317.33925217066377,
+            "minority_equity": 11.542097976397734,
+            "investments": 4.25232346689
+          },
+          "bridge_2026e": {
+            "cash": 103.85363375818919,
+            "restricted_cash": 0.0,
+            "operating_cash": 5.060954644152017,
+            "investments": 4.25232346689,
+            "debt": 0.23371117982,
+            "minority_value": 11.542097976397734,
+            "other_claims": 0.0
+          },
+          "intermediate_2026e": {
+            "revenue": 182.53227095906644,
+            "cost": 60.731455729824205,
+            "ebit_margin": 0.6672837333873775,
+            "tax_rate": 0.25658899086250286,
+            "capex": 3.318065446819369,
+            "da": 2.6544523574554955,
+            "nwc": 183.84338470111072,
+            "fcff": 79.3310915134362,
+            "interest": 0.0070113353946,
+            "net_income": 90.5428546594197,
+            "parent_net_income": 87.37049023155151,
+            "dividend": 26.211147069465454,
+            "minority_profit": 3.1723644278681906,
+            "minority_dividend": 0.9517093283604572,
+            "cash": 103.85363375818919,
+            "equity": 317.33925217066377,
+            "minority_equity": 11.542097976397734
+          }
+        },
+        "driver_base": {
+          "ebit_margin_proxy": 0.6672837333873775,
+          "tax_rate_proxy": 0.25658899086250286,
+          "nwc_ratio": 1.0071829147534044,
+          "interest_rate": 0.03,
+          "payout": 0.3,
+          "capex_base_2025": 3.12759491641,
+          "da_base_2025": 2.5020759331280003,
+          "minority_profit_base_2025": 2.99025773199,
+          "forecast_revenue_formula": "revenue(year)=revenue2025 * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026) for years 2027..2036",
+          "forecast_da_formula": "da(year)=da_base_2025 * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026)",
+          "forecast_capex_formula": "capex(year)=capex_base_2025 * capex_mult * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026); capex_mult bear/base/bull=0.8/1.0/1.1; stress override equals base-scenario absolute capex/DA",
+          "forecast_minority_formula": "minority_profit=minority_profit_base_2025 * scale; minority_dividend=minority_profit*0.30",
+          "other_drivers": "tax_rate, interest_rate, payout, nwc_ratio constant; investment_income=0; buyback=0; debt_change=0"
+        },
+        "scenario_drivers": {
+          "bear": {
+            "volume_growth": 0.01,
+            "price_growth": 0.01,
+            "margin_mult": 0.85,
+            "capex_mult": 0.8
+          },
+          "base": {
+            "volume_growth": 0.03,
+            "price_growth": 0.03,
+            "margin_mult": 1.0,
+            "capex_mult": 1.0
+          },
+          "bull": {
+            "volume_growth": 0.04,
+            "price_growth": 0.04,
+            "margin_mult": 1.08,
+            "capex_mult": 1.1
+          },
+          "stress": {
+            "volume_growth": 0.0,
+            "price_growth": 0.02,
+            "margin_mult": 0.55,
+            "capex_da": "set equal to base-scenario absolute values",
+            "tax_rate": "same as base",
+            "interest_rate": "same as base",
+            "payout": "same as base"
+          }
+        },
+        "source_fact_ids": {
+          "revenue": "8aa90f20e0b063b0f2ab323fc55a687d46932eae656ab3e7729c7c9f30b35d51",
+          "cost": "1086d5cb44662ec7c6acde3d9f1c8db610ba7ce429431867c935e5f8dd027223",
+          "assets": "99fad553bd324845c918b8107c610ddb30a664ab70a731fc52c7fcc0e8453222",
+          "liabilities": "19d37eb88c3b34e1246df43d16c1bf9bc2fb1ab9a9ccb857f75bf2fc0c0d1c7a",
+          "equity": "f701513f25b034e7cbc56510ea2c11f6d4bd2b90f4f47b8e5ce725407dc5a48d",
+          "shares": "9407c2a4938eddc4e1813561f08a32fbc50d651e468d947843ed80deb4637ba7",
+          "minority_equity": "aead6da5438c69504b738dec55852216a69dcf13feeed0eaff9651caa35ccf17",
+          "cash": "9a4a8c0154d0c52d64b29e1dbe8f7e0d238ee8612c3b8d17b8938eb9a0012f64",
+          "ocf": "572d49ac1bcfc137ce8405f3d4f118d773a52ef6c74d72a001373b006b388e1b",
+          "capex": "ff70d8f77a7e5a7362c161e96350c58fd126097bf97c2911ca36776c688be1fa",
+          "operating_profit": "0f7cb62aec254308f42eef9d23ca9fdb98b002142dbbf6248f05a29cf08e6798",
+          "total_profit": "d9fef656c26bf6de2de3460a41ecd55b6b3b20e4dc114ae13e9c4dd479a049a0",
+          "income_tax": "e09db7880100fb1a88532fa4efe9c412e6a23f679c5a3694b65de46b960187ff",
+          "eps": "06890e28f34b836576a61fbb1f04d7540d4081757d13ded2c9c79f57de8cc3f9"
+        },
+        "source_raw_ids": [
+          "26c57f0a25e6fd042b861ba5c968a93147d9c8fc2a7f08aade1fd2ae562a4262",
+          "3d72f22381ea31d2c754eb69f7a8c1486b9bb1ef5ceed4f1d131189a0586f5d1",
+          "6b66152eb3cd455317d433a7a906ad9907d5cf6f1a85f2eb6d776455ccdeb875",
+          "e07e7f272bcf3afec260a6a9088bcb25bfd971e149ebef7ab76cd26474e43602"
+        ]
+      },
+      "company_type_declared": "non-financial consumer (baijiu; declared for applicability validation)",
+      "model_applicability": {
+        "status": "APPLICABLE",
+        "model": "ten_year_enterprise_fcff_dcf",
+        "declared": "non-financial consumer (baijiu; declared for applicability validation)",
+        "declared_fields": {
+          "company_type": "non-financial consumer (baijiu; declared for applicability validation)"
+        },
+        "excluded_terms": [],
+        "basis": "Declared non-financial operating company; standard ten-year enterprise FCFF model applies subject to data and economic review."
+      },
+      "model_formula_version": "vip-model-2-p2",
+      "falsification_conditions": [
+        "600519.SH: FY2026e revenue below 182.532 CNY_bn or EBIT margin below 56.7% would falsify the illustrative base operating bridge.",
+        "600519.SH: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+      ],
+      "modes": {
+        "parent_eps_pe": {
+          "bear": {
+            "status": "PASS",
+            "valuation_per_share": 869.1100399857626,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 1078.4837549602353,
+            "investor_irr": -0.018268979252542283,
+            "buy_ceiling": 456.8335064096285,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.02010000000000023,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.048750983683614364,
+              "terminal_share_ev": 0.48213820696519544,
+              "terminal_reserve_growth": 0.16066156438852003
+            },
+            "min_excess_cash": 148.39795008529657,
+            "min_cash": 155.1137425629879,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "base": {
+            "status": "PASS",
+            "valuation_per_share": 1287.3983572285595,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 1890.2273302395297,
+            "investor_irr": 0.039589859569759356,
+            "buy_ceiling": 765.8402862365451,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.060899999999999954,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.12708714096377519,
+              "terminal_share_ev": 0.5508165659640611,
+              "terminal_reserve_growth": 0.18281294081910612
+            },
+            "min_excess_cash": 153.82444007764556,
+            "min_cash": 159.19360685962644,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "bull": {
+            "status": "PASS",
+            "valuation_per_share": 1582.57094944202,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 2483.3043186304103,
+            "investor_irr": 0.06897710078454311,
+            "buy_ceiling": 987.5903163958935,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.08160000000000012,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.1552870502912434,
+              "terminal_share_ev": 0.5807592955851709,
+              "terminal_reserve_growth": 0.1861994189209951
+            },
+            "min_excess_cash": 157.21626826890866,
+            "min_cash": 161.81193173367717,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "stress": {
+            "status": "PASS",
+            "valuation_per_share": 572.1712778930431,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 680.7879731086348,
+            "investor_irr": -0.06482604843165368,
+            "buy_ceiling": 288.40950021534013,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020000000000000018,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.09591695069250634,
+              "terminal_share_ev": 0.49575819283166433,
+              "terminal_reserve_growth": 0.23474139500780125
+            },
+            "min_excess_cash": 125.20626130186642,
+            "min_cash": 135.02731622142,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "_pipeline_evaluation": {
+            "decision": {
+              "action": "DEFER",
+              "reason": "data or audit gate not passed",
+              "risk": {
+                "status": "UNKNOWN",
+                "max_weight": null
+              },
+              "automatic_trade": false
+            },
+            "source_status": "UNKNOWN",
+            "economic_status": "UNKNOWN",
+            "review_state": "ABSENT",
+            "gates": {
+              "quality": "UNKNOWN",
+              "fatal_risk_absent": "UNKNOWN",
+              "model_applicability": "PASS",
+              "evidence": "UNKNOWN",
+              "audit": "UNKNOWN",
+              "return": "FAIL",
+              "margin": "FAIL",
+              "opportunity": "UNKNOWN"
+            },
+            "missing_actuals": [
+              "eps_basis_shares"
+            ],
+            "bundle_errors": [],
+            "missing_baseline_provenance": [],
+            "model_applicability": "APPLICABLE",
+            "value_range": {
+              "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
+              "currency": "CNY",
+              "per_share": {
+                "bear": 869.1100399857626,
+                "base": 1287.3983572285595,
+                "bull": 1582.57094944202,
+                "stress": 572.1712778930431
+              },
+              "exit_value_per_share": {
+                "bear": 1078.4837549602353,
+                "base": 1890.2273302395297,
+                "bull": 2483.3043186304103,
+                "stress": 680.7879731086348
+              },
+              "base_buy_ceiling": 765.8402862365451,
+              "price": 1516.44,
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+            },
+            "downside": {
+              "stress_per_share": 572.1712778930431,
+              "stress_loss_vs_price": 0.6226878228660263,
+              "minimum_cash": 5.1926816879094595
+            },
+            "stress_diagnostics": {
+              "min_revenue_growth": 0.020000000000000018,
+              "min_ebit_margin": 0.36700605336305764,
+              "max_nwc_intensity": 1.0071829147534044,
+              "min_tax_rate": 0.25658899086250286,
+              "max_interest_rate": 0.03,
+              "min_capex": 3.5201356325306685,
+              "max_da": 4.794236224695079,
+              "liquidity_ok": true,
+              "min_cash": 135.02731622142,
+              "min_excess_cash": 125.20626130186642,
+              "stress_per_share": 572.1712778930431,
+              "downside_vs_base": 0.5555600372795395,
+              "financing_policy": {
+                "version": "financing-policy-1",
+                "allow_new_debt": true,
+                "max_annual_debt_increase": 0.0
+              },
+              "wacc": 0.09,
+              "terminal_growth": 0.02,
+              "exit_pe": 15.0
+            },
+            "economic_review_contract": {
+              "certification_note": "NOT_CERTIFIED_BY_CODE; requires separate human review",
+              "falsification_conditions": [
+                "600519.SH: FY2026e revenue below 182.532 CNY_bn or EBIT margin below 56.7% would falsify the illustrative base operating bridge.",
+                "600519.SH: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+              ],
+              "review_context": {
+                "case_sha256": "e1122ed631a2353ef340ea2a4e09bb8356773572745768ff67ac650197ac8c45",
+                "bundle_sha256": "83cbb62eb1d40b36d9ed056059e5c97c3c8fceb8262f0abd988c1ad2fd1cda5a",
+                "model_formula_version": "vip-model-2-p2",
+                "formula_versions": {
+                  "model": "vip-model-2-p2",
+                  "nwc": "nwc-map-1",
+                  "cash": "cash-policy-1",
+                  "buyback": "buyback-policy-1",
+                  "valuation": "valuation-policy-1",
+                  "financing": "financing-policy-1"
+                },
+                "audit_versions": {
+                  "decimal_reconstruction": "vip-model-2-p2",
+                  "arithmetic_reconciliation": "vip-model-2-p2"
+                },
+                "data_versions": {
+                  "mapping": "eastmoney-map-3",
+                  "selection_policy": "published_date_latest_v2",
+                  "metrics": "vip-metrics-2",
+                  "p2_fields": "vip-p2-fields-1"
+                },
+                "api_version": "3.0.0"
+              }
+            },
+            "warnings": [
+              "Not a trade; scenario values are conditional.",
+              "Source numerical matches do not prove semantic validity; independent local review required.",
+              "Year-end convention only; vendor snapshots are not certified point-in-time history.",
+              "Stress scenario is a conditional test, not a maximum possible loss guarantee."
+            ]
+          }
+        },
+        "operating_ev_bridge": {
+          "bear": {
+            "status": "PASS",
+            "valuation_per_share": 869.1100399857626,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 1135.2814358805501,
+            "investor_irr": -0.013663434499558591,
+            "buy_ceiling": 475.12083956638793,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.02010000000000023,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.048750983683614364,
+              "terminal_share_ev": 0.48213820696519544,
+              "terminal_reserve_growth": 0.16066156438852003
+            },
+            "min_excess_cash": 148.39795008529657,
+            "min_cash": 155.1137425629879,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "base": {
+            "status": "PASS",
+            "valuation_per_share": 1287.3983572285595,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 1738.2775814619292,
+            "investor_irr": 0.03174901760258153,
+            "buy_ceiling": 716.916533823478,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.060899999999999954,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.12708714096377519,
+              "terminal_share_ev": 0.5508165659640611,
+              "terminal_reserve_growth": 0.18281294081910612
+            },
+            "min_excess_cash": 153.82444007764556,
+            "min_cash": 159.19360685962644,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "bull": {
+            "status": "PASS",
+            "valuation_per_share": 1582.57094944202,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 2170.033023057289,
+            "investor_irr": 0.05608881429246704,
+            "buy_ceiling": 886.7253434292551,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.08160000000000012,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.1552870502912434,
+              "terminal_share_ev": 0.5807592955851709,
+              "terminal_reserve_growth": 0.1861994189209951
+            },
+            "min_excess_cash": 157.21626826890866,
+            "min_cash": 161.81193173367717,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "stress": {
+            "status": "PASS",
+            "valuation_per_share": 572.1712778930431,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 729.2320407357737,
+            "investor_irr": -0.058878979829030176,
+            "buy_ceiling": 304.0071934628686,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020000000000000018,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.09591695069250634,
+              "terminal_share_ev": 0.49575819283166433,
+              "terminal_reserve_growth": 0.23474139500780125
+            },
+            "min_excess_cash": 125.20626130186642,
+            "min_cash": 135.02731622142,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "_pipeline_evaluation": {
+            "decision": {
+              "action": "DEFER",
+              "reason": "data or audit gate not passed",
+              "risk": {
+                "status": "UNKNOWN",
+                "max_weight": null
+              },
+              "automatic_trade": false
+            },
+            "source_status": "UNKNOWN",
+            "economic_status": "UNKNOWN",
+            "review_state": "ABSENT",
+            "gates": {
+              "quality": "UNKNOWN",
+              "fatal_risk_absent": "UNKNOWN",
+              "model_applicability": "PASS",
+              "evidence": "UNKNOWN",
+              "audit": "UNKNOWN",
+              "return": "FAIL",
+              "margin": "FAIL",
+              "opportunity": "UNKNOWN"
+            },
+            "missing_actuals": [
+              "eps_basis_shares"
+            ],
+            "bundle_errors": [],
+            "missing_baseline_provenance": [],
+            "model_applicability": "APPLICABLE",
+            "value_range": {
+              "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
+              "currency": "CNY",
+              "per_share": {
+                "bear": 869.1100399857626,
+                "base": 1287.3983572285595,
+                "bull": 1582.57094944202,
+                "stress": 572.1712778930431
+              },
+              "exit_value_per_share": {
+                "bear": 1135.2814358805501,
+                "base": 1738.2775814619292,
+                "bull": 2170.033023057289,
+                "stress": 729.2320407357737
+              },
+              "base_buy_ceiling": 716.916533823478,
+              "price": 1516.44,
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+            },
+            "downside": {
+              "stress_per_share": 572.1712778930431,
+              "stress_loss_vs_price": 0.6226878228660263,
+              "minimum_cash": 5.1926816879094595
+            },
+            "stress_diagnostics": {
+              "min_revenue_growth": 0.020000000000000018,
+              "min_ebit_margin": 0.36700605336305764,
+              "max_nwc_intensity": 1.0071829147534044,
+              "min_tax_rate": 0.25658899086250286,
+              "max_interest_rate": 0.03,
+              "min_capex": 3.5201356325306685,
+              "max_da": 4.794236224695079,
+              "liquidity_ok": true,
+              "min_cash": 135.02731622142,
+              "min_excess_cash": 125.20626130186642,
+              "stress_per_share": 572.1712778930431,
+              "downside_vs_base": 0.5555600372795395,
+              "financing_policy": {
+                "version": "financing-policy-1",
+                "allow_new_debt": true,
+                "max_annual_debt_increase": 0.0
+              },
+              "wacc": 0.09,
+              "terminal_growth": 0.02,
+              "exit_pe": 15.0
+            },
+            "economic_review_contract": {
+              "certification_note": "NOT_CERTIFIED_BY_CODE; requires separate human review",
+              "falsification_conditions": [
+                "600519.SH: FY2026e revenue below 182.532 CNY_bn or EBIT margin below 56.7% would falsify the illustrative base operating bridge.",
+                "600519.SH: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+              ],
+              "review_context": {
+                "case_sha256": "50cd5e305a9da5cbec9d8c750e63b1bbf62bb700eadfa63dc929236adb0bc0c7",
+                "bundle_sha256": "83cbb62eb1d40b36d9ed056059e5c97c3c8fceb8262f0abd988c1ad2fd1cda5a",
+                "model_formula_version": "vip-model-2-p2",
+                "formula_versions": {
+                  "model": "vip-model-2-p2",
+                  "nwc": "nwc-map-1",
+                  "cash": "cash-policy-1",
+                  "buyback": "buyback-policy-1",
+                  "valuation": "valuation-policy-1",
+                  "financing": "financing-policy-1"
+                },
+                "audit_versions": {
+                  "decimal_reconstruction": "vip-model-2-p2",
+                  "arithmetic_reconciliation": "vip-model-2-p2"
+                },
+                "data_versions": {
+                  "mapping": "eastmoney-map-3",
+                  "selection_policy": "published_date_latest_v2",
+                  "metrics": "vip-metrics-2",
+                  "p2_fields": "vip-p2-fields-1"
+                },
+                "api_version": "3.0.0"
+              }
+            },
+            "warnings": [
+              "Not a trade; scenario values are conditional.",
+              "Source numerical matches do not prove semantic validity; independent local review required.",
+              "Year-end convention only; vendor snapshots are not certified point-in-time history.",
+              "Stress scenario is a conditional test, not a maximum possible loss guarantee."
+            ]
+          }
+        }
+      },
+      "value_range_parent_eps_pe": {
+        "bear": 869.11,
+        "base": 1287.3984,
+        "bull": 1582.5709,
+        "stress": 572.1713
+      },
+      "value_range_operating_ev_bridge": {
+        "bear": 869.11,
+        "base": 1287.3984,
+        "bull": 1582.5709,
+        "stress": 572.1713
+      },
+      "exit_value_range_parent_eps_pe": {
+        "bear": 1078.4838,
+        "base": 1890.2273,
+        "bull": 2483.3043,
+        "stress": 680.788
+      },
+      "exit_value_range_operating_ev_bridge": {
+        "bear": 1135.2814,
+        "base": 1738.2776,
+        "bull": 2170.033,
+        "stress": 729.232
+      },
+      "downside_stress": {
+        "parent_eps_pe": {
+          "status": "PASS",
+          "valuation_per_share": 572.1712778930431,
+          "exit_mode": "parent_eps_pe",
+          "exit_value_per_share": 680.7879731086348,
+          "investor_irr": -0.06482604843165368,
+          "buy_ceiling": 288.40950021534013,
+          "independent_reconstruction": "PASS",
+          "arithmetic_audit": "PASS",
+          "model_formula_version": "vip-model-2-p2",
+          "terminal_diagnostics": {
+            "explicit_last_revenue_growth": 0.020000000000000018,
+            "terminal_growth": 0.02,
+            "converged_with_explicit": true,
+            "terminal_reinvestment_rate": 0.16666666666666669,
+            "explicit_last_reinvestment_rate": 0.09591695069250634,
+            "terminal_share_ev": 0.49575819283166433,
+            "terminal_reserve_growth": 0.23474139500780125
+          },
+          "min_excess_cash": 125.20626130186642,
+          "min_cash": 135.02731622142,
+          "warnings": [],
+          "pipeline_stress_contract": "PASS"
+        },
+        "operating_ev_bridge": {
+          "status": "PASS",
+          "valuation_per_share": 572.1712778930431,
+          "exit_mode": "operating_ev_bridge",
+          "exit_value_per_share": 729.2320407357737,
+          "investor_irr": -0.058878979829030176,
+          "buy_ceiling": 304.0071934628686,
+          "independent_reconstruction": "PASS",
+          "arithmetic_audit": "PASS",
+          "model_formula_version": "vip-model-2-p2",
+          "terminal_diagnostics": {
+            "explicit_last_revenue_growth": 0.020000000000000018,
+            "terminal_growth": 0.02,
+            "converged_with_explicit": true,
+            "terminal_reinvestment_rate": 0.16666666666666669,
+            "explicit_last_reinvestment_rate": 0.09591695069250634,
+            "terminal_share_ev": 0.49575819283166433,
+            "terminal_reserve_growth": 0.23474139500780125
+          },
+          "min_excess_cash": 125.20626130186642,
+          "min_cash": 135.02731622142,
+          "warnings": [],
+          "pipeline_stress_contract": "PASS"
+        }
+      },
+      "overall_status": "PASS",
+      "status_scope": "PASS means model applicability, engine arithmetic, independent Decimal reconstruction, second-path audit, stress contract and pipeline evaluation execution completed for illustrative inputs. It is NOT source/economic review approval, NOT complete data validation and NOT an investment valuation.",
+      "data_status": {
+        "missing_core": [
+          "eps_basis_shares"
+        ],
+        "missing_p2_count": 25,
+        "accounting_checks": {
+          "balance": "PASS",
+          "eps_consistency": "UNKNOWN"
+        },
+        "status": "PARTIAL_MISSING_CORE",
+        "note": "Missing fields remain UNKNOWN and pipeline economic/source gates remain UNKNOWN/DEFER."
+      },
+      "pipeline_status": {
+        "parent_eps_pe": "DEFER",
+        "operating_ev_bridge": "DEFER"
+      },
+      "source_economic_status": {
+        "parent_eps_pe": {
+          "source_status": "UNKNOWN",
+          "economic_status": "UNKNOWN",
+          "review_state": "ABSENT",
+          "missing_actuals": [
+            "eps_basis_shares"
+          ],
+          "bundle_errors": []
+        },
+        "operating_ev_bridge": {
+          "source_status": "UNKNOWN",
+          "economic_status": "UNKNOWN",
+          "review_state": "ABSENT",
+          "missing_actuals": [
+            "eps_basis_shares"
+          ],
+          "bundle_errors": []
+        }
+      }
+    },
+    "000333.SZ": {
+      "symbol": "000333.SZ",
+      "live_fetch_errors": [],
+      "financials": {
+        "income": {
+          "snapshots": 1,
+          "facts": 275,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GINCOME"
+          ],
+          "complete_pages": true
+        },
+        "balance": {
+          "snapshots": 1,
+          "facts": 539,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GBALANCE"
+          ],
+          "complete_pages": true
+        },
+        "cashflow": {
+          "snapshots": 1,
+          "facts": 291,
+          "mapping_version": "eastmoney-map-3",
+          "report_names": [
+            "RPT_F10_FINANCE_GCASHFLOW"
+          ],
+          "complete_pages": true
+        }
+      },
+      "price_fetch": {
+        "request_window": "2026-12-14..2026-12-18",
+        "sources": [
+          "tencent"
+        ],
+        "primary_source": "eastmoney",
+        "fallback_used": true,
+        "fallback_errors": [
+          {
+            "start": "2026-12-14",
+            "end": "2026-12-18",
+            "eastmoney_error": "Remote end closed connection without response"
+          }
+        ],
+        "served_from_archive": false
+      },
+      "period": "2025-12-31",
+      "cutoff": "2026-12-18",
+      "reported_values": {
+        "absorbing_investment_cash": 4.725891000000001,
+        "admin_expense": 16.092311000000002,
+        "assets": 608.791766,
+        "beginning_cash_equivalents": 55.118728000000004,
+        "bonds_payable": 3.1947740000000002,
+        "capex": 11.141889,
+        "cash": 85.24715,
+        "cash_equivalent_increase": 13.389942000000001,
+        "cash_for_services": 281.799282,
+        "cash_from_sales": 426.2108,
+        "cash_paid_to_employees": 43.785067000000005,
+        "cash_taxes_paid": 20.316919000000002,
+        "construction_in_progress": 3.054828,
+        "contract_assets": 4.2685010000000005,
+        "contract_liabilities": 46.99306,
+        "cost": 335.989528,
+        "current_assets": 416.662341,
+        "current_liabilities": 343.38370000000003,
+        "current_liabilities_due": 5.821777,
+        "debt_repaid": 112.064327,
+        "deducted_net_income_parent": 41.267233000000004,
+        "deferred_revenue": 2.638278,
+        "deferred_tax_assets": 15.118022000000002,
+        "deferred_tax_liabilities": 5.89194,
+        "diluted_eps": 5.76,
+        "disposal_gain": -0.07602400000000001,
+        "disposal_long_asset_cash": 0.475524,
+        "disposal_subsidiary_cash": 0.364974,
+        "dividends_and_interest_paid": 33.080135,
+        "employee_benefits_payable": 9.645445,
+        "ending_cash_equivalents": 68.50867000000001,
+        "eps": 5.8,
+        "equity": 236.424223,
+        "equity_method_income_disclosed": 0.588828,
+        "fair_value_change": 0.782358,
+        "fcf": 42.204041000000004,
+        "finance_expense": -5.903546,
+        "finance_receivables": 14.935344,
+        "financing_cash_flow": -64.957779,
+        "fixed_assets": 44.983394000000004,
+        "fx_effect_on_cash": -0.338482,
+        "goodwill": 34.256859,
+        "gross_margin": 0.26720225920209834,
+        "income_tax": 8.565147000000001,
+        "intangible_assets": 21.61886,
+        "interest_expense": 2.211331,
+        "interest_income": 8.444301000000001,
+        "inventory": 64.628834,
+        "investing_cash_flow": 25.340273,
+        "investment_income": 1.6946610000000002,
+        "investment_income_cash_received": 9.200825,
+        "investment_purchase_cash": 164.904908,
+        "investment_recovery_cash": 197.53196100000002,
+        "lease_liabilities": 1.901053,
+        "liabilities": 372.367543,
+        "loan_proceeds": 88.85953500000001,
+        "long_term_debt": 12.658843000000001,
+        "long_term_equity_investments": 4.775044,
+        "long_term_prepaid_expenses": 2.3734770000000003,
+        "long_term_receivables": 0.139663,
+        "minority_equity": 13.202918,
+        "minority_profit": 0.574785,
+        "net_income_parent": 43.945411,
+        "net_margin": 0.09584554045754443,
+        "nonbusiness_expense": 0.35106400000000004,
+        "nonbusiness_income": 0.45763400000000004,
+        "noncurrent_assets": 192.12942500000003,
+        "noncurrent_liabilities": 28.983843,
+        "notes_payable": 27.121881000000002,
+        "notes_receivable": 5.2467630000000005,
+        "ocf": 53.34593,
+        "operating_profit": 52.978773000000004,
+        "operating_revenue": 456.45173100000005,
+        "other_current_assets": 25.376475000000003,
+        "other_current_liabilities": 92.537419,
+        "other_equity_investments": 0.029901,
+        "other_financing_payments": 13.42861,
+        "other_financing_receipts": 0.029867,
+        "other_investing_payments": 0.09707500000000001,
+        "other_investing_receipts": 0.065997,
+        "other_noncurrent_assets": 56.058664,
+        "other_noncurrent_financial_assets": 4.7860890000000005,
+        "other_noncurrent_liabilities": 0.468216,
+        "other_payables": 4.823476,
+        "other_receivables": 3.1905910000000004,
+        "payables": 103.680491,
+        "prepayments": 2.987292,
+        "provisions": 0.853874,
+        "quarter_capex": 4.4863930000000005,
+        "quarter_net_income_parent": 6.062027999999998,
+        "quarter_ocf": -3.7201549999999983,
+        "quarter_revenue": 93.78633099999996,
+        "receivables": 40.450097,
+        "research_expense": 17.787624,
+        "revenue": 458.502407,
+        "right_of_use_assets": 3.170163,
+        "selling_expense": 42.891490000000005,
+        "shares": 7.597145,
+        "short_term_debt": 43.90455,
+        "subsidiary_absorbing_investment_cash": 2.018304,
+        "subsidiary_dividends_paid": 0.549386,
+        "tax_refunds_received": 11.569973000000001,
+        "taxes_and_surcharges": 2.217289,
+        "taxes_payable": 7.164093,
+        "total_operating_cost": 409.076613,
+        "total_parent_equity": 223.221305,
+        "total_profit": 53.085343,
+        "trading_financial_assets": 0.710717,
+        "treasury_stock": 8.151117000000001,
+        "ttm_capex": 11.141889,
+        "ttm_net_income_parent": 43.945411,
+        "ttm_ocf": 53.34593,
+        "ttm_revenue": 458.502407
+      },
+      "missing_core": [
+        "eps_basis_shares"
+      ],
+      "missing_p2": [
+        "dividends_receivable",
+        "held_to_maturity_investments",
+        "bond_proceeds",
+        "restricted_cash",
+        "depreciation_amortization"
+      ],
+      "checks": {
+        "balance": "PASS",
+        "eps_consistency": "UNKNOWN"
+      },
+      "anomalies": [],
+      "accounting_scope_errors": [],
+      "derived_base": {
+        "ppe": 48.038222000000005,
+        "investments": 10.301751000000001,
+        "debt": 67.480997,
+        "nwc_residual": 160.31809699999997,
+        "nwc_ratio": 0.3496559550231543,
+        "ebit_margin_proxy": 0.11554742612289057,
+        "tax_rate_proxy": 0.16134673934385244
+      },
+      "price": {
+        "period": "2026-12-18",
+        "close": 93.3,
+        "fact_id": "3f6f5530afcc750683f667a5a618f0dfec366a3921fdb30ce1613eb93806fe10",
+        "raw_id": "e7772c695c971ca3f6e7e3ddf53e41de2ea4bf15f3c701f5700ba62c02f68731"
+      },
+      "source_fact_ids": {
+        "revenue": "13a03918fbf56d59394a269e6e8ac5dc6523b1445e62af67737e564958c20fcc",
+        "cost": "8d5a8721ff329751b587b9d57fba9dea08d69a6e57e4b1e6ba5e34add3bd66c2",
+        "assets": "9be90c60f47a7d724d161bb8c6933987f4988816811faccaeb0aac3ee987403f",
+        "liabilities": "0dbedf56af53ad3626d6f8bc1165923ac6ff1a0d24b1a4d5742cba46c972ab38",
+        "equity": "254da289f5a00332e4e63cfd008be2a9bad388010eb474d2040c89aa71010479",
+        "shares": "f5f35f73e05b3ae8fa9049068aa36bf6111af6f54fc05d43075cbcd1b00af2f3",
+        "minority_equity": "02be7c121c85e1e9467af148b201f77a82cf9b2b74c4dc2e94c9aacfda96d975",
+        "cash": "030bc93e73e7c71fc82eb1853e66745d6a7ad4676911bf0d1151f4b9060b06ae",
+        "ocf": "cbb28ffb40183c3a70f7346586b84f512391d8482f6f120ad18d2fca93550e60",
+        "capex": "f0d71de31c8fa66335f2bbf2e6bf2ef503cd73a0114aa0f4ca0f7f44cdeb0e4a",
+        "operating_profit": "aaa72e724db907ec11021a153e5c73f6c188cb1dc28a7ffd9af61b4a79f59005",
+        "total_profit": "2f13fe7edc964afc9f195e352174542102ec1fca94cc2ea50d15d1992fee2551",
+        "income_tax": "588b5db78bb41e587f5acd43006b252db4595a4954eb8a7a81117bf878993c23",
+        "eps": "2e39beb169ec31c17f7f9bae2218772bf39d7243cd175945da9b76d6cac3809e"
+      },
+      "source_raw_ids": [
+        "1c0c0e030323f385215a21c5218b010d90e23b23eac130fd3de5f1ea85a8658a",
+        "33e264d1adaa5e023f85ae3cfc48d5a76803fcb617ce6ef5d597fd5f9b840423",
+        "6df1b5be859fd87e9a6c0bac66b184cbab0b43f9d0b45fdf439098517183b1e4",
+        "e7772c695c971ca3f6e7e3ddf53e41de2ea4bf15f3c701f5700ba62c02f68731"
+      ],
+      "missing_core_note": "missing core fields remain UNKNOWN, not zero; the illustrative 2026e base uses archived 2025 annual facts plus the explicit one-year bridge documented in assumptions.",
+      "assumptions": {
+        "illustrative_only": true,
+        "note": "Illustrative model-applicability/diagnostic exercise using archived 2025-12-31 facts, a price near the 2026-12-18 cutoff and explicitly stated illustrative assumptions; NOT an investment valuation or recommendation. The 2026 year-end base is an explicit illustrative bridge, not a reported 2026 actual.",
+        "timing": {
+          "as_of_cutoff": "2026-12-18",
+          "actual_period": "2025-12-31",
+          "base_year": 2026,
+          "valuation_date": "2026-12-31",
+          "valuation_date_basis": "year_end_approximation",
+          "price_window": "2026-12-14..2026-12-18",
+          "note": "year_end_approximation gap is 13 days; 2025 annual facts are published before the cutoff."
+        },
+        "model_parameters": {
+          "wacc": 0.09,
+          "exit_pe": 15.0,
+          "exit_ev_fcff_operating": 10.0,
+          "required_return": 0.12,
+          "margin_policy": 0.25,
+          "minimum_cash_formula": "max(0, 0.05 * base_2026e.cash)",
+          "minimum_cash": 5.246344797798688,
+          "terminal": {
+            "growth": 0.02,
+            "incremental_roic": 0.12,
+            "convergence_check": true
+          },
+          "cash_policy": {
+            "version": "cash-policy-1",
+            "operating_cash_months": 1.0,
+            "base_operating_cost": 430.22002331059997,
+            "restricted_cash_mode": "fixed"
+          },
+          "financing_policy": {
+            "version": "financing-policy-1",
+            "allow_new_debt": true,
+            "max_annual_debt_increase": 0.0
+          }
+        },
+        "base_2026e_bridge": {
+          "from_actual_period": "2025-12-31",
+          "assumed_2026_growth": {
+            "volume_growth": 0.03,
+            "price_growth": 0.03,
+            "combined": 1.0609
+          },
+          "formulas": {
+            "revenue26": "revenue2025 * (1+0.03)*(1+0.03)",
+            "ebit26": "revenue26 * ebit_margin_proxy; cost26 = revenue26 - ebit26",
+            "nwc26": "revenue26 * nwc_ratio2025",
+            "capex26": "capex2025 * combined_growth; da26 = da0 * combined_growth",
+            "fcff26": "nopat26 + da26 - capex26 - (nwc26 - nwc2025)",
+            "cash26": "cash2025 + fcff26 - after_tax_interest26 - dividend26 - minority_dividend26",
+            "equity26": "equity2025 + net_income26 - dividend26 - minority_dividend26",
+            "ppe26": "ppe2025 + capex26 - da26",
+            "minority_equity26": "minority_equity2025 + minority_profit26 - minority_dividend26",
+            "interest26": "debt2025 * 0.03",
+            "da0_2025": "0.8 * capex2025 if capex2025 > 0 else 0.03 * revenue2025",
+            "dividend26": "max(parent_net_income26, 0) * 0.30",
+            "balance_check": "assets26 - (debt2025 + equity26) checked within 1e-6 relative"
+          },
+          "opening_2025_actual": {
+            "revenue": 458.502407,
+            "nwc": 160.31809699999997,
+            "cash": 85.24715,
+            "debt": 67.480997,
+            "shares": 7.597145,
+            "ppe": 48.038222000000005,
+            "equity": 236.424223,
+            "minority_equity": 13.202918,
+            "investments": 10.301751000000001
+          },
+          "derived_2026e_base": {
+            "revenue": 486.4252035863,
+            "nwc": 170.08146910729997,
+            "cash": 104.92689595597376,
+            "debt": 67.480997,
+            "shares": 7.597145,
+            "ppe": 50.40230800802,
+            "equity": 268.2314270712937,
+            "minority_equity": 13.62977058455,
+            "investments": 10.301751000000001
+          },
+          "bridge_2026e": {
+            "cash": 104.92689595597376,
+            "restricted_cash": 0.0,
+            "operating_cash": 35.85166860921667,
+            "investments": 10.301751000000001,
+            "debt": 67.480997,
+            "minority_value": 13.62977058455,
+            "other_claims": 0.0
+          },
+          "intermediate_2026e": {
+            "revenue": 486.4252035863,
+            "cost": 430.22002331059997,
+            "ebit_margin": 0.11554742612289057,
+            "tax_rate": 0.16134673934385244,
+            "capex": 11.8204300401,
+            "da": 9.45634403208,
+            "nwc": 170.08146910729997,
+            "fcff": 35.00919958866239,
+            "interest": 2.02442991,
+            "net_income": 45.438862958991066,
+            "parent_net_income": 44.82907355249107,
+            "dividend": 13.44872206574732,
+            "minority_profit": 0.6097894064999999,
+            "minority_dividend": 0.18293682194999997,
+            "cash": 104.92689595597376,
+            "equity": 268.2314270712937,
+            "minority_equity": 13.62977058455
+          }
+        },
+        "driver_base": {
+          "ebit_margin_proxy": 0.11554742612289057,
+          "tax_rate_proxy": 0.16134673934385244,
+          "nwc_ratio": 0.3496559550231543,
+          "interest_rate": 0.03,
+          "payout": 0.3,
+          "capex_base_2025": 11.141889,
+          "da_base_2025": 8.9135112,
+          "minority_profit_base_2025": 0.574785,
+          "forecast_revenue_formula": "revenue(year)=revenue2025 * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026) for years 2027..2036",
+          "forecast_da_formula": "da(year)=da_base_2025 * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026)",
+          "forecast_capex_formula": "capex(year)=capex_base_2025 * capex_mult * (1.03*1.03) * ((1+volume_growth)*(1+price_growth))**(year-2026); capex_mult bear/base/bull=0.8/1.0/1.1; stress override equals base-scenario absolute capex/DA",
+          "forecast_minority_formula": "minority_profit=minority_profit_base_2025 * scale; minority_dividend=minority_profit*0.30",
+          "other_drivers": "tax_rate, interest_rate, payout, nwc_ratio constant; investment_income=0; buyback=0; debt_change=0"
+        },
+        "scenario_drivers": {
+          "bear": {
+            "volume_growth": 0.01,
+            "price_growth": 0.01,
+            "margin_mult": 0.85,
+            "capex_mult": 0.8
+          },
+          "base": {
+            "volume_growth": 0.03,
+            "price_growth": 0.03,
+            "margin_mult": 1.0,
+            "capex_mult": 1.0
+          },
+          "bull": {
+            "volume_growth": 0.04,
+            "price_growth": 0.04,
+            "margin_mult": 1.08,
+            "capex_mult": 1.1
+          },
+          "stress": {
+            "volume_growth": 0.0,
+            "price_growth": 0.02,
+            "margin_mult": 0.55,
+            "capex_da": "set equal to base-scenario absolute values",
+            "tax_rate": "same as base",
+            "interest_rate": "same as base",
+            "payout": "same as base"
+          }
+        },
+        "source_fact_ids": {
+          "revenue": "13a03918fbf56d59394a269e6e8ac5dc6523b1445e62af67737e564958c20fcc",
+          "cost": "8d5a8721ff329751b587b9d57fba9dea08d69a6e57e4b1e6ba5e34add3bd66c2",
+          "assets": "9be90c60f47a7d724d161bb8c6933987f4988816811faccaeb0aac3ee987403f",
+          "liabilities": "0dbedf56af53ad3626d6f8bc1165923ac6ff1a0d24b1a4d5742cba46c972ab38",
+          "equity": "254da289f5a00332e4e63cfd008be2a9bad388010eb474d2040c89aa71010479",
+          "shares": "f5f35f73e05b3ae8fa9049068aa36bf6111af6f54fc05d43075cbcd1b00af2f3",
+          "minority_equity": "02be7c121c85e1e9467af148b201f77a82cf9b2b74c4dc2e94c9aacfda96d975",
+          "cash": "030bc93e73e7c71fc82eb1853e66745d6a7ad4676911bf0d1151f4b9060b06ae",
+          "ocf": "cbb28ffb40183c3a70f7346586b84f512391d8482f6f120ad18d2fca93550e60",
+          "capex": "f0d71de31c8fa66335f2bbf2e6bf2ef503cd73a0114aa0f4ca0f7f44cdeb0e4a",
+          "operating_profit": "aaa72e724db907ec11021a153e5c73f6c188cb1dc28a7ffd9af61b4a79f59005",
+          "total_profit": "2f13fe7edc964afc9f195e352174542102ec1fca94cc2ea50d15d1992fee2551",
+          "income_tax": "588b5db78bb41e587f5acd43006b252db4595a4954eb8a7a81117bf878993c23",
+          "eps": "2e39beb169ec31c17f7f9bae2218772bf39d7243cd175945da9b76d6cac3809e"
+        },
+        "source_raw_ids": [
+          "1c0c0e030323f385215a21c5218b010d90e23b23eac130fd3de5f1ea85a8658a",
+          "33e264d1adaa5e023f85ae3cfc48d5a76803fcb617ce6ef5d597fd5f9b840423",
+          "6df1b5be859fd87e9a6c0bac66b184cbab0b43f9d0b45fdf439098517183b1e4",
+          "e7772c695c971ca3f6e7e3ddf53e41de2ea4bf15f3c701f5700ba62c02f68731"
+        ]
+      },
+      "company_type_declared": "non-financial manufacturing (home appliances; declared for applicability validation)",
+      "model_applicability": {
+        "status": "APPLICABLE",
+        "model": "ten_year_enterprise_fcff_dcf",
+        "declared": "non-financial manufacturing (home appliances; declared for applicability validation)",
+        "declared_fields": {
+          "company_type": "non-financial manufacturing (home appliances; declared for applicability validation)"
+        },
+        "excluded_terms": [],
+        "basis": "Declared non-financial operating company; standard ten-year enterprise FCFF model applies subject to data and economic review."
+      },
+      "model_formula_version": "vip-model-2-p2",
+      "falsification_conditions": [
+        "000333.SZ: FY2026e revenue below 486.425 CNY_bn or EBIT margin below 9.8% would falsify the illustrative base operating bridge.",
+        "000333.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+      ],
+      "modes": {
+        "parent_eps_pe": {
+          "bear": {
+            "status": "PASS",
+            "valuation_per_share": 65.49128849857648,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 91.70512311771485,
+            "investor_irr": 0.01630592816667409,
+            "buy_ceiling": 38.80713646805688,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020100000000000007,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.1016204140585934,
+              "terminal_share_ev": 0.49146419214608084,
+              "terminal_reserve_growth": 0.8920622293410994
+            },
+            "min_excess_cash": 91.64087084385098,
+            "min_cash": 128.92984429710341,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "base": {
+            "status": "PASS",
+            "valuation_per_share": 93.71031505999625,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 162.5641700949683,
+            "investor_irr": 0.07774470323587546,
+            "buy_ceiling": 65.7643382655483,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.060900000000000176,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.3009439202701796,
+              "terminal_share_ev": 0.60092791923759,
+              "terminal_reserve_growth": 1.2950420291350204
+            },
+            "min_excess_cash": 87.84248020312734,
+            "min_cash": 125.8775154306453,
+            "warnings": [
+              "terminal value exceeds 60% of enterprise value; review assumptions"
+            ],
+            "pipeline_stress_contract": "PASS"
+          },
+          "bull": {
+            "status": "PASS",
+            "valuation_per_share": 114.08389917810288,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 214.24669572765603,
+            "investor_irr": 0.10873250905609033,
+            "buy_ceiling": 85.0794177471349,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.08160000000000034,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.3742906664597923,
+              "terminal_share_ev": 0.6480107707456056,
+              "terminal_reserve_growth": 1.5546880866189954
+            },
+            "min_excess_cash": 86.19556545139801,
+            "min_cash": 124.56745339921878,
+            "warnings": [
+              "terminal value exceeds 60% of enterprise value; review assumptions"
+            ],
+            "pipeline_stress_contract": "PASS"
+          },
+          "stress": {
+            "status": "PASS",
+            "valuation_per_share": 37.75473276806476,
+            "exit_mode": "parent_eps_pe",
+            "exit_value_per_share": 57.57722710217426,
+            "investor_irr": -0.03301149481714766,
+            "buy_ceiling": 24.354117197871027,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020000000000000018,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.29245553539985225,
+              "terminal_share_ev": 0.542393013168154,
+              "terminal_reserve_growth": 0.9254450304908848
+            },
+            "min_excess_cash": 77.62076675983276,
+            "min_cash": 116.33931688677929,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "_pipeline_evaluation": {
+            "decision": {
+              "action": "DEFER",
+              "reason": "data or audit gate not passed",
+              "risk": {
+                "status": "UNKNOWN",
+                "max_weight": null
+              },
+              "automatic_trade": false
+            },
+            "source_status": "UNKNOWN",
+            "economic_status": "UNKNOWN",
+            "review_state": "ABSENT",
+            "gates": {
+              "quality": "UNKNOWN",
+              "fatal_risk_absent": "UNKNOWN",
+              "model_applicability": "PASS",
+              "evidence": "UNKNOWN",
+              "audit": "UNKNOWN",
+              "return": "FAIL",
+              "margin": "FAIL",
+              "opportunity": "UNKNOWN"
+            },
+            "missing_actuals": [
+              "eps_basis_shares"
+            ],
+            "bundle_errors": [],
+            "missing_baseline_provenance": [],
+            "model_applicability": "APPLICABLE",
+            "value_range": {
+              "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
+              "currency": "CNY",
+              "per_share": {
+                "bear": 65.49128849857648,
+                "base": 93.71031505999625,
+                "bull": 114.08389917810288,
+                "stress": 37.75473276806476
+              },
+              "exit_value_per_share": {
+                "bear": 91.70512311771485,
+                "base": 162.5641700949683,
+                "bull": 214.24669572765603,
+                "stress": 57.57722710217426
+              },
+              "base_buy_ceiling": 65.7643382655483,
+              "price": 93.3,
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+            },
+            "downside": {
+              "stress_per_share": 37.75473276806476,
+              "stress_loss_vs_price": 0.5953404848010208,
+              "minimum_cash": 5.246344797798688
+            },
+            "stress_diagnostics": {
+              "min_revenue_growth": 0.020000000000000018,
+              "min_ebit_margin": 0.06355108436758981,
+              "max_nwc_intensity": 0.3496559550231543,
+              "min_tax_rate": 0.16134673934385244,
+              "max_interest_rate": 0.03,
+              "min_capex": 12.54029422954209,
+              "max_da": 17.079209195238743,
+              "liquidity_ok": true,
+              "min_cash": 116.33931688677929,
+              "min_excess_cash": 77.62076675983276,
+              "stress_per_share": 37.75473276806476,
+              "downside_vs_base": 0.5971123056848864,
+              "financing_policy": {
+                "version": "financing-policy-1",
+                "allow_new_debt": true,
+                "max_annual_debt_increase": 0.0
+              },
+              "wacc": 0.09,
+              "terminal_growth": 0.02,
+              "exit_pe": 15.0
+            },
+            "economic_review_contract": {
+              "certification_note": "NOT_CERTIFIED_BY_CODE; requires separate human review",
+              "falsification_conditions": [
+                "000333.SZ: FY2026e revenue below 486.425 CNY_bn or EBIT margin below 9.8% would falsify the illustrative base operating bridge.",
+                "000333.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+              ],
+              "review_context": {
+                "case_sha256": "aba1bc2c9f2df1ad28061e1eb898d270fac63eaf73118ba53e131103914dde7b",
+                "bundle_sha256": "df36b6d6ee4b648b2f11d7efd9333133d5828f72cf1264f40f3ebb3f261f12dd",
+                "model_formula_version": "vip-model-2-p2",
+                "formula_versions": {
+                  "model": "vip-model-2-p2",
+                  "nwc": "nwc-map-1",
+                  "cash": "cash-policy-1",
+                  "buyback": "buyback-policy-1",
+                  "valuation": "valuation-policy-1",
+                  "financing": "financing-policy-1"
+                },
+                "audit_versions": {
+                  "decimal_reconstruction": "vip-model-2-p2",
+                  "arithmetic_reconciliation": "vip-model-2-p2"
+                },
+                "data_versions": {
+                  "mapping": "eastmoney-map-3",
+                  "selection_policy": "published_date_latest_v2",
+                  "metrics": "vip-metrics-2",
+                  "p2_fields": "vip-p2-fields-1"
+                },
+                "api_version": "3.0.0"
+              }
+            },
+            "warnings": [
+              "Not a trade; scenario values are conditional.",
+              "Source numerical matches do not prove semantic validity; independent local review required.",
+              "Year-end convention only; vendor snapshots are not certified point-in-time history.",
+              "Stress scenario is a conditional test, not a maximum possible loss guarantee.",
+              "base: terminal value exceeds 60% of enterprise value; review assumptions",
+              "bull: terminal value exceeds 60% of enterprise value; review assumptions"
+            ]
+          }
+        },
+        "operating_ev_bridge": {
+          "bear": {
+            "status": "PASS",
+            "valuation_per_share": 65.49128849857648,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 86.27653208615482,
+            "investor_irr": 0.010739248465101103,
+            "buy_ceiling": 37.05927544349828,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020100000000000007,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.1016204140585934,
+              "terminal_share_ev": 0.49146419214608084,
+              "terminal_reserve_growth": 0.8920622293410994
+            },
+            "min_excess_cash": 91.64087084385098,
+            "min_cash": 128.92984429710341,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "base": {
+            "status": "PASS",
+            "valuation_per_share": 93.71031505999625,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 125.7344614960074,
+            "investor_irr": 0.05344095364053969,
+            "buy_ceiling": 53.90615778524869,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.060900000000000176,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.3009439202701796,
+              "terminal_share_ev": 0.60092791923759,
+              "terminal_reserve_growth": 1.2950420291350204
+            },
+            "min_excess_cash": 87.84248020312734,
+            "min_cash": 125.8775154306453,
+            "warnings": [
+              "terminal value exceeds 60% of enterprise value; review assumptions"
+            ],
+            "pipeline_stress_contract": "PASS"
+          },
+          "bull": {
+            "status": "PASS",
+            "valuation_per_share": 114.08389917810288,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 154.58263910871932,
+            "investor_irr": 0.07725448864598838,
+            "buy_ceiling": 65.86918832940532,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.08160000000000034,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.3742906664597923,
+              "terminal_share_ev": 0.6480107707456056,
+              "terminal_reserve_growth": 1.5546880866189954
+            },
+            "min_excess_cash": 86.19556545139801,
+            "min_cash": 124.56745339921878,
+            "warnings": [
+              "terminal value exceeds 60% of enterprise value; review assumptions"
+            ],
+            "pipeline_stress_contract": "PASS"
+          },
+          "stress": {
+            "status": "PASS",
+            "valuation_per_share": 37.75473276806476,
+            "exit_mode": "operating_ev_bridge",
+            "exit_value_per_share": 47.75503450953292,
+            "investor_irr": -0.04929750074266176,
+            "buy_ceiling": 21.191634058401135,
+            "independent_reconstruction": "PASS",
+            "arithmetic_audit": "PASS",
+            "model_formula_version": "vip-model-2-p2",
+            "terminal_diagnostics": {
+              "explicit_last_revenue_growth": 0.020000000000000018,
+              "terminal_growth": 0.02,
+              "converged_with_explicit": true,
+              "terminal_reinvestment_rate": 0.16666666666666669,
+              "explicit_last_reinvestment_rate": 0.29245553539985225,
+              "terminal_share_ev": 0.542393013168154,
+              "terminal_reserve_growth": 0.9254450304908848
+            },
+            "min_excess_cash": 77.62076675983276,
+            "min_cash": 116.33931688677929,
+            "warnings": [],
+            "pipeline_stress_contract": "PASS"
+          },
+          "_pipeline_evaluation": {
+            "decision": {
+              "action": "DEFER",
+              "reason": "data or audit gate not passed",
+              "risk": {
+                "status": "UNKNOWN",
+                "max_weight": null
+              },
+              "automatic_trade": false
+            },
+            "source_status": "UNKNOWN",
+            "economic_status": "UNKNOWN",
+            "review_state": "ABSENT",
+            "gates": {
+              "quality": "UNKNOWN",
+              "fatal_risk_absent": "UNKNOWN",
+              "model_applicability": "PASS",
+              "evidence": "UNKNOWN",
+              "audit": "UNKNOWN",
+              "return": "FAIL",
+              "margin": "FAIL",
+              "opportunity": "UNKNOWN"
+            },
+            "missing_actuals": [
+              "eps_basis_shares"
+            ],
+            "bundle_errors": [],
+            "missing_baseline_provenance": [],
+            "model_applicability": "APPLICABLE",
+            "value_range": {
+              "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
+              "currency": "CNY",
+              "per_share": {
+                "bear": 65.49128849857648,
+                "base": 93.71031505999625,
+                "bull": 114.08389917810288,
+                "stress": 37.75473276806476
+              },
+              "exit_value_per_share": {
+                "bear": 86.27653208615482,
+                "base": 125.7344614960074,
+                "bull": 154.58263910871932,
+                "stress": 47.75503450953292
+              },
+              "base_buy_ceiling": 53.90615778524869,
+              "price": 93.3,
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+            },
+            "downside": {
+              "stress_per_share": 37.75473276806476,
+              "stress_loss_vs_price": 0.5953404848010208,
+              "minimum_cash": 5.246344797798688
+            },
+            "stress_diagnostics": {
+              "min_revenue_growth": 0.020000000000000018,
+              "min_ebit_margin": 0.06355108436758981,
+              "max_nwc_intensity": 0.3496559550231543,
+              "min_tax_rate": 0.16134673934385244,
+              "max_interest_rate": 0.03,
+              "min_capex": 12.54029422954209,
+              "max_da": 17.079209195238743,
+              "liquidity_ok": true,
+              "min_cash": 116.33931688677929,
+              "min_excess_cash": 77.62076675983276,
+              "stress_per_share": 37.75473276806476,
+              "downside_vs_base": 0.5971123056848864,
+              "financing_policy": {
+                "version": "financing-policy-1",
+                "allow_new_debt": true,
+                "max_annual_debt_increase": 0.0
+              },
+              "wacc": 0.09,
+              "terminal_growth": 0.02,
+              "exit_pe": 15.0
+            },
+            "economic_review_contract": {
+              "certification_note": "NOT_CERTIFIED_BY_CODE; requires separate human review",
+              "falsification_conditions": [
+                "000333.SZ: FY2026e revenue below 486.425 CNY_bn or EBIT margin below 9.8% would falsify the illustrative base operating bridge.",
+                "000333.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+              ],
+              "review_context": {
+                "case_sha256": "c48fe1ccd4376ac597b5377eade517b8fcae22f51166cd85d5406143495f85a6",
+                "bundle_sha256": "df36b6d6ee4b648b2f11d7efd9333133d5828f72cf1264f40f3ebb3f261f12dd",
+                "model_formula_version": "vip-model-2-p2",
+                "formula_versions": {
+                  "model": "vip-model-2-p2",
+                  "nwc": "nwc-map-1",
+                  "cash": "cash-policy-1",
+                  "buyback": "buyback-policy-1",
+                  "valuation": "valuation-policy-1",
+                  "financing": "financing-policy-1"
+                },
+                "audit_versions": {
+                  "decimal_reconstruction": "vip-model-2-p2",
+                  "arithmetic_reconciliation": "vip-model-2-p2"
+                },
+                "data_versions": {
+                  "mapping": "eastmoney-map-3",
+                  "selection_policy": "published_date_latest_v2",
+                  "metrics": "vip-metrics-2",
+                  "p2_fields": "vip-p2-fields-1"
+                },
+                "api_version": "3.0.0"
+              }
+            },
+            "warnings": [
+              "Not a trade; scenario values are conditional.",
+              "Source numerical matches do not prove semantic validity; independent local review required.",
+              "Year-end convention only; vendor snapshots are not certified point-in-time history.",
+              "Stress scenario is a conditional test, not a maximum possible loss guarantee.",
+              "base: terminal value exceeds 60% of enterprise value; review assumptions",
+              "bull: terminal value exceeds 60% of enterprise value; review assumptions"
+            ]
+          }
+        }
+      },
+      "value_range_parent_eps_pe": {
+        "bear": 65.4913,
+        "base": 93.7103,
+        "bull": 114.0839,
+        "stress": 37.7547
+      },
+      "value_range_operating_ev_bridge": {
+        "bear": 65.4913,
+        "base": 93.7103,
+        "bull": 114.0839,
+        "stress": 37.7547
+      },
+      "exit_value_range_parent_eps_pe": {
+        "bear": 91.7051,
+        "base": 162.5642,
+        "bull": 214.2467,
+        "stress": 57.5772
+      },
+      "exit_value_range_operating_ev_bridge": {
+        "bear": 86.2765,
+        "base": 125.7345,
+        "bull": 154.5826,
+        "stress": 47.755
+      },
+      "downside_stress": {
+        "parent_eps_pe": {
+          "status": "PASS",
+          "valuation_per_share": 37.75473276806476,
+          "exit_mode": "parent_eps_pe",
+          "exit_value_per_share": 57.57722710217426,
+          "investor_irr": -0.03301149481714766,
+          "buy_ceiling": 24.354117197871027,
+          "independent_reconstruction": "PASS",
+          "arithmetic_audit": "PASS",
+          "model_formula_version": "vip-model-2-p2",
+          "terminal_diagnostics": {
+            "explicit_last_revenue_growth": 0.020000000000000018,
+            "terminal_growth": 0.02,
+            "converged_with_explicit": true,
+            "terminal_reinvestment_rate": 0.16666666666666669,
+            "explicit_last_reinvestment_rate": 0.29245553539985225,
+            "terminal_share_ev": 0.542393013168154,
+            "terminal_reserve_growth": 0.9254450304908848
+          },
+          "min_excess_cash": 77.62076675983276,
+          "min_cash": 116.33931688677929,
+          "warnings": [],
+          "pipeline_stress_contract": "PASS"
+        },
+        "operating_ev_bridge": {
+          "status": "PASS",
+          "valuation_per_share": 37.75473276806476,
+          "exit_mode": "operating_ev_bridge",
+          "exit_value_per_share": 47.75503450953292,
+          "investor_irr": -0.04929750074266176,
+          "buy_ceiling": 21.191634058401135,
+          "independent_reconstruction": "PASS",
+          "arithmetic_audit": "PASS",
+          "model_formula_version": "vip-model-2-p2",
+          "terminal_diagnostics": {
+            "explicit_last_revenue_growth": 0.020000000000000018,
+            "terminal_growth": 0.02,
+            "converged_with_explicit": true,
+            "terminal_reinvestment_rate": 0.16666666666666669,
+            "explicit_last_reinvestment_rate": 0.29245553539985225,
+            "terminal_share_ev": 0.542393013168154,
+            "terminal_reserve_growth": 0.9254450304908848
+          },
+          "min_excess_cash": 77.62076675983276,
+          "min_cash": 116.33931688677929,
+          "warnings": [],
+          "pipeline_stress_contract": "PASS"
+        }
+      },
+      "overall_status": "PASS",
+      "status_scope": "PASS means model applicability, engine arithmetic, independent Decimal reconstruction, second-path audit, stress contract and pipeline evaluation execution completed for illustrative inputs. It is NOT source/economic review approval, NOT complete data validation and NOT an investment valuation.",
+      "data_status": {
+        "missing_core": [
+          "eps_basis_shares"
+        ],
+        "missing_p2_count": 5,
+        "accounting_checks": {
+          "balance": "PASS",
+          "eps_consistency": "UNKNOWN"
+        },
+        "status": "PARTIAL_MISSING_CORE",
+        "note": "Missing fields remain UNKNOWN and pipeline economic/source gates remain UNKNOWN/DEFER."
+      },
+      "pipeline_status": {
+        "parent_eps_pe": "DEFER",
+        "operating_ev_bridge": "DEFER"
+      },
+      "source_economic_status": {
+        "parent_eps_pe": {
+          "source_status": "UNKNOWN",
+          "economic_status": "UNKNOWN",
+          "review_state": "ABSENT",
+          "missing_actuals": [
+            "eps_basis_shares"
+          ],
+          "bundle_errors": []
+        },
+        "operating_ev_bridge": {
+          "source_status": "UNKNOWN",
+          "economic_status": "UNKNOWN",
+          "review_state": "ABSENT",
+          "missing_actuals": [
+            "eps_basis_shares"
+          ],
+          "bundle_errors": []
+        }
+      }
+    }
+  },
+  "database_check": {
+    "status": "PASS",
+    "schema_version": 2,
+    "integrity_check": "ok",
+    "table_counts": {
+      "facts": 3122,
+      "filings": 0,
+      "raw": 12,
+      "raw_observations": 12,
+      "reviews": 0,
+      "run_snapshots": 6,
+      "runs": 6,
+      "snapshot_facts": 3122,
+      "snapshots": 3
+    },
+    "hashes": {
+      "raw_checked": 12,
+      "facts_checked": 3122,
+      "runs_checked": 6,
+      "reviews_checked": 0,
+      "raw_observations_checked": 12,
+      "snapshots_checked": 3,
+      "snapshot_facts_checked": 3122,
+      "run_snapshots_checked": 6,
+      "mismatch_count": 0,
+      "mismatches": []
+    }
+  }
+}

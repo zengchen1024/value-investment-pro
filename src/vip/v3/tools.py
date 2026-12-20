@@ -4,6 +4,7 @@ from .store import Store,need
 from . import providers,data,pipeline,backtest,primary
 from ..analytics import reverse_dcf,multibagger,portfolio_stress,wealth
 from ..engine import forecast
+from ..audit import audit_model
 from .independent import reconstruct
 
 def obj(**properties):return {'type':'object','properties':properties,'required':[k for k,v in properties.items() if 'default' not in v],'additionalProperties':False}
@@ -34,9 +35,12 @@ def t_metrics(db,symbol,cutoff):return data.metrics(data.snapshot(db,symbol,cuto
 def t_claim(db,claim,cutoff):return primary.verify_claim(db,claim,cutoff)
 @tool('prepare_evidence','Build a source-bound data bundle and list missing actuals before valuation.',obj(case=O))
 def t_evidence(db,case):return pipeline.materialize(db,case)
-@tool('run_financial_model','Run unified ten-year forecast and independent arithmetic reconstruction. Diagnostic, no decision.',obj(model=O))
+@tool('run_financial_model','Run unified ten-year forecast with independent Decimal reconstruction and second-path statement/valuation audit. Diagnostic, no decision.',obj(model=O))
 def t_model(db,model):
-    r=forecast(model);return {'model':r,'independent_audit':reconstruct(model,r),'warning':'Conditional on assumptions, not source verified.'}
+    r=forecast(model)
+    return {'model':r,'independent_audit':reconstruct(model,r),'arithmetic_audit':audit_model(model,r),
+            'economic_contract':{'economic_assumptions':'NOT_CERTIFIED','requires_review':True},
+            'warning':'Conditional on assumptions, not source verified.'}
 @tool('run_research','Run full four-scenario research with independently reconstructed results, source and review gates, save run. Alternatives must be stored run IDs.',obj(case=O,alternative_run_ids={'type':'array','items':S,'default':[]}))
 def t_run(db,case,alternative_run_ids):return pipeline.evaluate(db,case,alternative_run_ids)
 @tool('get_research_run','Retrieve stored case and result by content hash.',obj(run_id=S))

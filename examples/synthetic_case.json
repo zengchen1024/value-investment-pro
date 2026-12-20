@@ -1300,6 +1300,34 @@
       "evidence_ids": [
         "revenue"
       ]
+    },
+    "wacc": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "terminal.growth": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "terminal.incremental_roic": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
+    },
+    "exit_pe": {
+      "kind": "estimate",
+      "rationale": "Synthetic example; no real source claim.",
+      "evidence_ids": [
+        "revenue"
+      ]
     }
   },
   "scenario_rationales": {
@@ -1307,5 +1335,11 @@
     "base": "Synthetic illustrative scenario, not a company forecast.",
     "bull": "Synthetic illustrative scenario, not a company forecast.",
     "stress": "Synthetic illustrative scenario, not a company forecast."
-  }
+  },
+  "company_type": "non-financial manufacturing (synthetic example)",
+  "industry": "synthetic manufacturing",
+  "falsification_conditions": [
+    "Synthetic example only: revenue below 90 CNY_bn or EBIT margin below 10% would falsify the synthetic base assumptions.",
+    "Synthetic example only: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
+  ]
 }

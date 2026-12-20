@@ -18,6 +18,7 @@ from .v3.store import Store, need, day
 from .v3.providers import symbol_ok
 from .v3 import pipeline
 from .v3.independent import reconstruct
+from .audit import audit_model
 from .engine import forecast, close
 
 DRIVERS = ('volume_growth', 'price_growth', 'ebit_margin', 'tax_rate', 'da', 'capex',
@@ -165,6 +166,17 @@ def build(spec, db=None):
     need(isinstance(spec.get('held'), bool), 'held must be boolean')
     basis = spec.get('valuation_date_basis')
     need(basis in ('year_end_actual', 'year_end_approximation'), 'valuation_date_basis must be year_end_actual or year_end_approximation')
+    company_type = spec.get('company_type')
+    if company_type is not None:
+        need(isinstance(company_type, str) and company_type.strip(), 'company_type must be a non-empty string')
+        company_type = company_type.strip()
+    industry = spec.get('industry')
+    if industry is not None:
+        need(isinstance(industry, str) and industry.strip(), 'industry must be a non-empty string')
+        industry = industry.strip()
+    falsification = pipeline.validate_falsification_conditions(spec.get('falsification_conditions'))
+    applicability = pipeline.model_applicability({'company_type': company_type, 'industry': industry})
+    need(applicability['status'] != 'NOT_APPLICABLE', 'model not applicable: ' + applicability['basis'])
     ms = spec.get('model')
     need(isinstance(ms, dict), 'model object required')
     need(set(ms) <= MODEL_KEYS, f'model: unexpected keys {sorted(set(ms) - MODEL_KEYS)}')
@@ -173,6 +185,10 @@ def build(spec, db=None):
     required = (MODEL_KEYS - OPTIONAL_MODEL_KEYS) - ({'exit_pe'} if operating_exit else set())
     need(required <= set(ms), f'model: missing keys {sorted(required - set(ms))}')
     warnings, bundle = [], None
+    if company_type is None and industry is None:
+        warnings.append('company_type/industry not declared: model applicability UNKNOWN')
+    if not falsification:
+        warnings.append('falsification_conditions unresolved')
     if db is not None:
         bundle = pipeline.materialize(db, {'symbol': symbol, 'as_of': as_of, 'actual_period': period,
                                            'primary_claims': spec.get('primary_claims', [])})
@@ -227,6 +243,7 @@ def build(spec, db=None):
         try:
             r = forecast(m)
             reconstruct(m, r)
+            audit_model(m, r)
         except ValueError as e:
             raise ValueError(f'scenario {name}: {e}') from None
         models[name] = m
@@ -239,9 +256,15 @@ def build(spec, db=None):
     prov = _provenance(ms, ms['price'], bundle, warnings, models)
     case = {'symbol': symbol, 'as_of': as_of, 'actual_period': period, 'valuation_date_basis': basis,
             'held': spec['held'], 'primary_claims': spec.get('primary_claims', []),
+            'falsification_conditions': falsification,
             'scenarios': models, 'scenario_rationales': {k: rat[k] for k in SCENARIOS},
             'baseline_provenance': prov}
+    if company_type is not None:
+        case['company_type'] = company_type
+    if industry is not None:
+        case['industry'] = industry
     summary = {'forecast_check': check, 'warnings': warnings,
+               'model_applicability': applicability['status'],
                'bundle': None if bundle is None else {'missing': bundle['missing'], 'errors': bundle['errors'],
                                                        'price': None if bundle['price'] is None else bundle['price']['value'],
                                                        'proofs': sorted(bundle['proofs']), 'digest': bundle['digest']}}

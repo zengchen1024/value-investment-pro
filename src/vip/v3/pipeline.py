@@ -1,5 +1,6 @@
 """V3 production pipeline. Never trust booleans embedded in an LLM-generated case."""
 import math
+import re
 from datetime import date
 from .store import need,sha,canonical,day
 from .providers import symbol_ok
@@ -7,6 +8,11 @@ from .data import snapshot,metrics,base_accounting_scope_errors
 from .primary import verify_claim
 from .independent import reconstruct
 from .. import API_VERSION
+from .. import engine as model_engine
+from .. import audit as audit_module
+from . import data as data_module
+from . import providers as providers_module
+from . import independent as independent_module
 from ..engine import forecast,check_actual,close,decide
 from ..audit import audit_model
 from ..analytics import sensitivity,portfolio_stress,nwc_sensitivity,nwc_classification_sensitivity
@@ -15,6 +21,87 @@ ACTUAL=('revenue','cost','ocf','capex','assets','liabilities','equity','shares',
 SPLIT_NONOP_FIELDS=('cash_interest_income','dividend_received','equity_method_income',
                     'fair_value_change','disposal_gain','disposal_proceeds')
 POLICY_KEYS=('cash_policy','nwc_policy','valuation_policy','buyback_policy','financing_policy')
+NEGATIVE_DECLARATION_PHRASES=('not a financial','not financial','not a bank','non-financial','nonfinancial',
+                              'non financial','non_financial','non-bank','nonbank','非金融','非银行')
+PLACEHOLDER_DECLARATIONS={'unknown','n/a','na','none','null','other','其他','未知','不确定','待定',
+                          '未披露','无','待确认','tbd'}
+BENIGN_ZH_COMPOUNDS=('保险箱','保险柜','重组蛋白','重组人','重组疫苗','重组药物','重组质粒','重组DNA')
+EXCLUDED_TERMS_ZH=('银行','保险','证券','券商','信托','金融','融资租赁','资产管理','基金管理','期货',
+                   '基金','重组','重整','清算','清盘','破产','衍生品','复杂金融工具','资产证券化',
+                   '小额贷款','典当','交易所')
+EXCLUDED_TERMS_EN=re.compile(
+    r'(?<![a-z])(?:'
+    r'investment\s+banks?|commercial\s+banks?|banks?|banking|bankrupt\w*|'
+    r'insurers?|insurance|reinsurance|securities|brokerages?|brokers?|broker-dealers?|'
+    r'trusts?|financials?|financing|finance|fintech|'
+    r'restructur\w*|reorganiz\w*|liquidat\w*|insolven\w*|'
+    r'derivatives?|asset\s+managers?|asset\s+management|wealth\s+management|fund\s+management|'
+    r'hedge\s+funds?|private\s+equity(?:\s+funds?)?|mutual\s+funds?|reits?|'
+    r'financial\s+institutions?|credit\s+institutions?|lenders?|lending|pawnshops?|'
+    r'stock\s+exchanges?|futures\s+exchanges?|payment\s+institutions?'
+    r')(?![a-z])')
+
+
+def model_applicability(case):
+    """Explicit applicability for the going-concern non-financial 10-year FCFF model."""
+    need(isinstance(case,dict),'case must be an object')
+    parts=[];declared={}
+    for key in ('company_type','industry'):
+        if key in case and case[key] is not None:
+            need(isinstance(case[key],str),key+' must be a string')
+            value=case[key].strip()
+            if value:
+                parts.append(value);declared[key]=value
+    if not parts:
+        return {'status':'UNKNOWN','model':'ten_year_enterprise_fcff_dcf','declared':None,
+                'declared_fields':{},'excluded_terms':[],
+                'basis':'No company_type or industry declared; applicability to going-concern non-financial operating companies cannot be verified.'}
+    meaningful=[]
+    for value in parts:
+        compact=re.sub(r'[^a-z0-9\u4e00-\u9fff]+','',value.lower())
+        if compact not in PLACEHOLDER_DECLARATIONS:
+            meaningful.append(value)
+    if not meaningful:
+        return {'status':'UNKNOWN','model':'ten_year_enterprise_fcff_dcf','declared':' ; '.join(parts),
+                'declared_fields':declared,'excluded_terms':[],
+                'basis':'Placeholder company_type/industry declaration; applicability cannot be verified.'}
+    raw=' ; '.join(meaningful)
+    probe=raw.lower().replace('\u2013','-').replace('\u2014','-').replace('\u2212','-').replace('\u00a0',' ')
+    for compound in BENIGN_ZH_COMPOUNDS:
+        probe=probe.replace(compound.lower(),' ')
+    # Remove negated scopes such as "不涉及金融业务", "无银行、保险业务", "not a bank or insurance company".
+    neg='不涉及|不从事|未涉及|没有|不含|不包括|无|not\b|no\b|without\b|excluding\b|except\b|非'
+    probe=re.sub(r'\([^)]*(?:'+neg+r')[^)]*\)',' ',probe)
+    probe=re.sub(r'（[^）]*(?:'+neg+r')[^）]*）',' ',probe)
+    for pattern in (
+        r'(?:不涉及|不从事|未涉及|没有|不含|不包括|无)(?:银行|保险|证券|信托|金融|融资|期货|基金)[^,，;；。]*',
+        r'(?:不涉及|不从事|未涉及)[^,，;；。]*',
+        r'\bnot\s+(?:a|an)?\s*[^,;.]*',
+        r'\b(?:no|without|excluding|except)\s+[^,;.]*',
+        r'\bnon[-\s_]?financials?\b', r'\bnon[-\s_]?banks?\b'):
+        probe=re.sub(pattern,' ',probe)
+    probe=probe.replace('非金融',' ').replace('非银行',' ')
+    matched=[term for term in EXCLUDED_TERMS_ZH if term in probe]
+    m=EXCLUDED_TERMS_EN.search(probe)
+    if m:matched.append(m.group(0))
+    if matched:
+        return {'status':'NOT_APPLICABLE','model':'ten_year_enterprise_fcff_dcf','declared':raw,
+                'declared_fields':declared,'excluded_terms':sorted(set(matched)),
+                'basis':'Model supports going-concern non-financial operating companies only; declared financial, restructuring or complex-financial business is not applicable.'}
+    return {'status':'APPLICABLE','model':'ten_year_enterprise_fcff_dcf','declared':raw,
+            'declared_fields':declared,'excluded_terms':[],
+            'basis':'Declared non-financial operating company; standard ten-year enterprise FCFF model applies subject to data and economic review.'}
+
+
+def validate_falsification_conditions(value):
+    if value is None:return []
+    need(isinstance(value,list),'falsification_conditions must be a list')
+    need(len(value)<=50,'too many falsification_conditions')
+    out=[]
+    for i,item in enumerate(value):
+        need(isinstance(item,str) and item.strip(),f'falsification_conditions[{i}] must be a non-empty string')
+        out.append(item.strip())
+    return out
 
 
 def _effective_debt_cap(policy):
@@ -61,6 +148,37 @@ def required_provenance_keys(base_model,models=None):
             if name!='base' and model.get('financing_policy')!=base_fp:
                 keys.append('financing_policy.'+name)
     return list(dict.fromkeys(keys))
+
+
+def missing_provenance_keys(case,bundle):
+    provenance=case.get('baseline_provenance') or {}
+    base_model=case['scenarios']['base'];models=case['scenarios'];known_ids=set(bundle.get('source_ids') or [])
+    missing=[]
+    for key in required_provenance_keys(base_model,models):
+        entry=provenance.get(key,{}) if isinstance(provenance,dict) else {}
+        if (not isinstance(entry,dict) or entry.get('kind') not in ('actual','estimate','judgment')
+                or not entry.get('rationale') or not entry.get('evidence_ids')
+                or not set(entry['evidence_ids'])<=known_ids):
+            missing.append(key)
+    return missing
+
+
+def review_context(case,bundle):
+    return {'case_sha256':sha(canonical(case)),'bundle_sha256':bundle['digest'],
+            'model_formula_version':model_engine.MODEL_FORMULA_VERSION,
+            'formula_versions':{'model':model_engine.MODEL_FORMULA_VERSION,
+                                'nwc':model_engine.NWC_MAPPING_VERSION,
+                                'cash':model_engine.CASH_POLICY_VERSION,
+                                'buyback':model_engine.BUYBACK_POLICY_VERSION,
+                                'valuation':model_engine.VALUATION_POLICY_VERSION,
+                                'financing':model_engine.FINANCING_POLICY_VERSION},
+            'audit_versions':{'decimal_reconstruction':independent_module.MODEL_FORMULA_VERSION,
+                              'arithmetic_reconciliation':audit_module.FORMULA_VERSION},
+            'data_versions':{'mapping':providers_module.MAPPING_VERSION,
+                             'selection_policy':data_module.SELECTION_POLICY_VERSION,
+                             'metrics':data_module.METRICS_VERSION,
+                             'p2_fields':data_module.P2_FIELDS_VERSION},
+            'api_version':API_VERSION}
 
 
 def _nonop_cash_and_pretax(year):
@@ -157,22 +275,51 @@ def materialize(store,case,snapshot_id=None):
 
 def review_db(store):
     store.db.execute('CREATE TABLE IF NOT EXISTS reviews(case_id TEXT PRIMARY KEY, body BLOB NOT NULL, digest TEXT NOT NULL)');store.db.commit()
+REVIEW_KEYS={'case_sha256','bundle_sha256','reviewer','source_findings','economic_findings',
+             'source_status','economic_status','judgments','risk_policy'}
+
 def register_review(store,case,review):
     """Human CLI only; an attestation, not cryptographic proof of human identity."""
-    cid=sha(canonical(case));b=materialize(store,case);need(review['case_sha256']==cid and review['bundle_sha256']==b['digest'],'review not bound to case/source snapshot');need(isinstance(review['reviewer'],str) and review['reviewer'].strip(),'named reviewer required');need(isinstance(review.get('source_findings'),str) and review['source_findings'].strip(),'source findings required');need(isinstance(review.get('economic_findings'),str) and review['economic_findings'].strip(),'economic findings required');need(review.get('source_status') in ('PASS','FAIL','UNKNOWN') and review.get('economic_status') in ('PASS','FAIL','UNKNOWN'),'invalid review status');
+    need(isinstance(review,dict),'review must be an object');need('_review_context' not in review,'reserved review field: _review_context')
+    need(set(review)<=REVIEW_KEYS,'unexpected review keys: '+str(sorted(set(review)-REVIEW_KEYS)))
+    cid=sha(canonical(case));b=materialize(store,case);need(review.get('case_sha256')==cid and review.get('bundle_sha256')==b['digest'],'review not bound to case/source snapshot');need(isinstance(review.get('reviewer'),str) and review['reviewer'].strip(),'named reviewer required');need(isinstance(review.get('source_findings'),str) and review['source_findings'].strip(),'source findings required');need(isinstance(review.get('economic_findings'),str) and review['economic_findings'].strip(),'economic findings required');need(review.get('source_status') in ('PASS','FAIL','UNKNOWN') and review.get('economic_status') in ('PASS','FAIL','UNKNOWN'),'invalid review status');
     if review['source_status']=='PASS':need(not b['missing'] and not b['errors'] and set(b['proofs'])==set(ACTUAL) and b['price'] is not None and b['price']['origin']=='network','primary matches or network price missing; cannot approve source gate')
+    judgments=review.get('judgments')
+    need(isinstance(judgments,dict) and set(judgments)=={'quality','fatal_risk_absent'},'judgments must contain exactly quality and fatal_risk_absent')
     for key in ('quality','fatal_risk_absent'):
-        item=review['judgments'][key];need(item['status'] in ('PASS','FAIL','UNKNOWN'),'invalid judgment');
-        if item['status']!='UNKNOWN':need(bool(item.get('rationale')) and bool(item.get('evidence_ids')) and set(item['evidence_ids'])<=set(b['source_ids']),'judgment evidence not in source snapshot')
-    body=canonical(review);review_db(store)
+        item=judgments[key];need(isinstance(item,dict) and item.get('status') in ('PASS','FAIL','UNKNOWN'),'invalid judgment')
+        if 'rationale' in item:need(isinstance(item['rationale'],str),'judgment rationale must be a string')
+        if 'evidence_ids' in item:need(isinstance(item['evidence_ids'],list) and all(isinstance(x,str) and x for x in item['evidence_ids']),'judgment evidence_ids must be strings')
+        if item['status']!='UNKNOWN':
+            need(isinstance(item.get('rationale'),str) and item['rationale'].strip() and item.get('evidence_ids')
+                 and set(item['evidence_ids'])<=set(b['source_ids']),'judgment evidence not in source snapshot')
+    if 'risk_policy' in review:need(isinstance(review['risk_policy'],dict),'risk_policy must be an object')
+    if review['economic_status']=='PASS':
+        applicability=model_applicability(case)
+        need(applicability['status']=='APPLICABLE','economic PASS requires applicable non-financial company declaration; applicability='+applicability['status'])
+        need(bool(validate_falsification_conditions(case.get('falsification_conditions'))),
+             'economic PASS requires non-empty falsification_conditions')
+        need(not b['missing'] and not b['errors'],'economic PASS requires no missing actuals or data errors')
+        need(not missing_provenance_keys(case,b),'economic PASS requires complete baseline provenance')
+    body_obj=dict(review);ctx=review_context(case,b);body_obj['_review_context']=ctx
+    body=canonical(body_obj);review_db(store)
     with store.db:store.db.execute('INSERT OR REPLACE INTO reviews VALUES(?,?,?)',(cid,body,sha(body)))
-    return {'case_sha256':cid,'review_sha256':sha(body),'warning':'Local attestation only; authorship not authenticated. Do not let the analysis agent create it.'}
-def get_review(store,case,bundle):
+    return {'case_sha256':cid,'review_sha256':sha(body),'review_context':ctx,'warning':'Local attestation only; authorship not authenticated. Do not let the analysis agent create it.'}
+def _review_lookup(store,case,bundle):
     review_db(store);r=store.db.execute('SELECT * FROM reviews WHERE case_id=?',(sha(canonical(case)),)).fetchone()
-    if not r:return None
-    need(sha(r['body'])==r['digest'],'review hash mismatch');j=__import__('json').loads(r['body']);return j if j['bundle_sha256']==bundle['digest'] else None
+    if not r:return None,'ABSENT'
+    need(sha(r['body'])==r['digest'],'review hash mismatch');j=__import__('json').loads(r['body'])
+    if j.get('bundle_sha256')!=bundle['digest']:return None,'STALE_BUNDLE'
+    if '_review_context' not in j:return None,'LEGACY_UNBOUND'
+    if j.get('_review_context')!=review_context(case,bundle):return None,'STALE_CONTEXT'
+    return j,'VALID'
+def get_review(store,case,bundle):
+    return _review_lookup(store,case,bundle)[0]
 
 def compute(store,case,snapshot_id=None):
+    applicability=model_applicability(case)
+    need(applicability['status']!='NOT_APPLICABLE','model not applicable: '+applicability['basis'])
+    falsification=validate_falsification_conditions(case.get('falsification_conditions'))
     bundle=materialize(store,case,snapshot_id=snapshot_id);models=case['scenarios'];need(set(models)=={'bear','base','bull','stress'},'four scenarios required');base_model=models['base'];cutoff=bundle['cutoff']
     need(str(base_model['base_year'])==cutoff[:4],'base year mismatch')
     basis=case['valuation_date_basis'];need(basis in ('year_end_actual','year_end_approximation'),'unsupported valuation convention')
@@ -187,12 +334,7 @@ def compute(store,case,snapshot_id=None):
     for name in models:
         need(bool(case['scenario_rationales'][name]),'missing scenario rationale')
     validate_scenario_policies(models,base_model)
-    known_ids=set(bundle['source_ids']);provenance=case['baseline_provenance'];missing_provenance=[]
-    for key in required_provenance_keys(base_model,models):
-        entry=provenance.get(key,{})
-        if (entry.get('kind') not in ('actual','estimate','judgment') or not entry.get('rationale')
-                or not entry.get('evidence_ids') or not set(entry['evidence_ids'])<=known_ids):
-            missing_provenance.append(key)
+    missing_provenance=missing_provenance_keys(case,bundle)
 
     results={name:forecast(model) for name,model in models.items()}
     audit={name:reconstruct(models[name],result) for name,result in results.items()}
@@ -203,21 +345,29 @@ def compute(store,case,snapshot_id=None):
          and results['stress']['valuation']['per_share']<=base_per_share,'scenario ordering invalid')
     diag=stress_diagnostics(base_model,models['stress'],base_result,results['stress'])
 
-    review=get_review(store,case,bundle)
+    review,review_state=_review_lookup(store,case,bundle)
     source_ready=(not bundle['missing'] and not bundle['errors'] and set(bundle['proofs'])==set(ACTUAL)
                   and bundle['price'] is not None and bundle['price']['origin']=='network')
     evidence_status=review['source_status'] if review and source_ready else 'UNKNOWN'
-    audit_status=(review['economic_status']
-                  if review and not missing_provenance and not bundle['errors'] and not bundle['missing'] else 'UNKNOWN')
+    data_ready=bool(review is not None and not missing_provenance and not bundle['errors'] and not bundle['missing'])
+    contract_ready=(applicability['status']=='APPLICABLE' and bool(falsification))
+    if review is not None and review['economic_status']=='PASS':
+        audit_status='PASS' if data_ready and contract_ready else 'UNKNOWN'
+    else:
+        audit_status=(review['economic_status'] if data_ready and review is not None else 'UNKNOWN')
     price=base_model['price']
     comparison={'name':bundle['symbol'],'currency':'CNY','as_of':cutoff,'horizon':10,'base_irr':base_result['investor_irr'],
                 'stress_loss':max(0,min(1,1-results['stress']['valuation']['per_share']/price)),
                 'verified':evidence_status=='PASS' and audit_status=='PASS',
                 'basis':'recomputed common forecast; stress intrinsic-value loss proxy'}
-    return {'bundle':bundle,'review_present':review is not None,'missing_baseline_provenance':missing_provenance,
+    ctx=review_context(case,bundle)
+    return {'bundle':bundle,'review_present':review is not None,'review_state':review_state,
+            'missing_baseline_provenance':missing_provenance,
             'source_status':evidence_status,'economic_status':audit_status,'results':results,
             'independent_audit':audit,'arithmetic_audit':arithmetic_audit,
-            'stress_diagnostics':diag,'comparison':comparison,'review':review}
+            'stress_diagnostics':diag,'comparison':comparison,'review':review,
+            'model_applicability':applicability,'falsification_conditions':falsification,
+            'review_context':ctx}
 
 
 def run_snapshot(store,run_id):
@@ -234,7 +384,8 @@ def evaluate(store,case,alternative_run_ids=(),save=True):
     from ..validate import opportunities
     c=compute(store,case);b=c['bundle'];base=case['scenarios']['base'];v=c['results']['base'];rv=c['review'];gates={k:{'status':'UNKNOWN','basis':None} for k in ('quality','fatal_risk_absent')}
     if rv:
-        for k in gates:gates[k]={'status':rv['judgments'][k]['status'],'basis':{'rationale':rv['judgments'][k].get('rationale'),'evidence_ids':rv['judgments'][k].get('evidence_ids')}}
+        for k in ('quality','fatal_risk_absent'):gates[k]={'status':rv['judgments'][k]['status'],'basis':{'rationale':rv['judgments'][k].get('rationale'),'evidence_ids':rv['judgments'][k].get('evidence_ids')}}
+    gates['model_applicability']={'status':'PASS' if c['model_applicability']['status']=='APPLICABLE' else 'UNKNOWN','basis':c['model_applicability']}
     gates['evidence']={'status':c['source_status'],'basis':{'bundle_sha256':b['digest'],'missing':b['missing'],'errors':b['errors']}};gates['audit']={'status':c['economic_status'],'basis':{'arithmetic':c['independent_audit'],'arithmetic_reconciliation':c['arithmetic_audit'],'missing_provenance':c['missing_baseline_provenance']}};gates['return']={'status':'PASS' if v['investor_irr']>=base['required_return'] else 'FAIL','basis':{'irr':v['investor_irr'],'hurdle':base['required_return']}};gates['margin']={'status':'PASS' if base['price']<=v['buy_ceiling'] else 'FAIL','basis':{'price':base['price'],'ceiling':v['buy_ceiling']}}
     candidates=[];seen={b['symbol']};need(len(alternative_run_ids)<=30,'too many alternative cases')
     for rid in alternative_run_ids:
@@ -246,8 +397,38 @@ def evaluate(store,case,alternative_run_ids=(),save=True):
     for name,res in c['results'].items():
         if res.get('warnings'):model_warnings[name]=list(res['warnings'])
     warnings=['Not a trade; scenario values are conditional.','Source numerical matches do not prove semantic validity; independent local review required.','Year-end convention only; vendor snapshots are not certified point-in-time history.','Stress scenario is a conditional test, not a maximum possible loss guarantee.']
+    if c['model_applicability']['status']=='UNKNOWN':
+        warnings.append('Model applicability UNKNOWN: declare company_type or industry; financial, restructuring and complex-financial businesses are not supported.')
+    if not c['falsification_conditions']:
+        warnings.append('Falsification conditions missing: supply case.falsification_conditions for economic review.')
+    if c.get('review_state')=='LEGACY_UNBOUND':
+        warnings.append('Legacy review lacks P2-04 model/audit/context binding and is treated as invalid; re-register review.')
+    elif c.get('review_state') in ('STALE_BUNDLE','STALE_CONTEXT'):
+        warnings.append('Review binding is stale for current case/bundle/model/audit versions; re-register review.')
     for name,items in model_warnings.items():
         for msg in items:warnings.append(f'{name}: {msg}')
-    out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'arithmetic_audit':c['arithmetic_audit'],'stress_diagnostics':c['stress_diagnostics'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'nwc_sensitivity':nwc_sensitivity(base,v),'nwc_classification_sensitivity':nwc_classification_sensitivity(base,v),'model_warnings':model_warnings,'warnings':warnings}
+    value_range={'basis':'Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.',
+                 'currency':'CNY','per_share':{name:c['results'][name]['valuation']['per_share'] for name in c['results']},
+                 'exit_value_per_share':{name:c['results'][name]['exit_price'] for name in c['results']},
+                 'base_buy_ceiling':v['buy_ceiling'],'price':base['price'],
+                 'warning':'Scenario ranges are conditional on assumptions, not probabilities or guarantees.'}
+    downside={'basis':'Stress scenario intrinsic value and loss proxy; not a maximum possible loss guarantee.',
+              'stress_per_share':c['results']['stress']['valuation']['per_share'],
+              'stress_loss_vs_price':c['comparison']['stress_loss'],
+              'stress_diagnostics':c['stress_diagnostics'],
+              'minimum_cash':base['minimum_cash']}
+    economic_contract={'model_formula_version':model_engine.MODEL_FORMULA_VERSION,
+                       'model_applicability':c['model_applicability'],
+                       'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],
+                       'review_context':c['review_context'],
+                       'falsification_conditions':c['falsification_conditions'],
+                       'required_case_fields':['company_type or industry declaration','scenario_rationales',
+                                               'baseline_provenance','falsification_conditions'],
+                       'required_review_fields':['case_sha256','bundle_sha256','reviewer','source_findings',
+                                                 'economic_findings','source_status','economic_status','judgments'],
+                       'independent_checks':{'decimal_reconstruction':c['independent_audit'],
+                                             'arithmetic_reconciliation':c['arithmetic_audit']},
+                       'certification_note':'NOT_CERTIFIED_BY_CODE; requires separate human review'}
+    out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'arithmetic_audit':c['arithmetic_audit'],'stress_diagnostics':c['stress_diagnostics'],'model_applicability':c['model_applicability'],'source_status':c['source_status'],'economic_status':c['economic_status'],'review_state':c['review_state'],'falsification_conditions':c['falsification_conditions'],'value_range':value_range,'downside':downside,'economic_review_contract':economic_contract,'review_context':c['review_context'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'nwc_sensitivity':nwc_sensitivity(base,v),'nwc_classification_sensitivity':nwc_classification_sensitivity(base,v),'model_warnings':model_warnings,'warnings':warnings}
     if save:out['run_id']=store.save_run(b['symbol'],b['cutoff'],case,out)
     return out
