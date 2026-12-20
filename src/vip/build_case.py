@@ -23,22 +23,37 @@ from .engine import forecast, close
 DRIVERS = ('volume_growth', 'price_growth', 'ebit_margin', 'tax_rate', 'da', 'capex',
            'nwc_ratio', 'interest_rate', 'investment_income', 'minority_profit',
            'minority_dividend', 'payout', 'buyback', 'buyback_price', 'debt_change')
+OPTIONAL_DRIVERS = ('cash_interest_income', 'dividend_received', 'equity_method_income',
+                    'fair_value_change', 'disposal_gain', 'disposal_proceeds')
 BASE_FIELDS = ('revenue', 'nwc', 'cash', 'debt', 'shares', 'ppe', 'equity', 'minority_equity', 'investments')
 BRIDGE_FIELDS = ('restricted_cash', 'operating_cash', 'minority_value', 'other_claims')
 BRIDGE_KEYS = ('cash', 'restricted_cash', 'operating_cash', 'investments', 'debt', 'minority_value', 'other_claims')
 MODEL_KEYS = {'base_year', 'valuation_date', 'price', 'wacc', 'required_return', 'margin',
-              'exit_pe', 'minimum_cash', 'terminal', 'base', 'bridge', 'provenance'}
+              'exit_pe', 'minimum_cash', 'terminal', 'base', 'bridge', 'provenance',
+              'cash_policy', 'nwc_policy'}
 SCENARIOS = ('bear', 'base', 'bull', 'stress')
 
 
 def _drivers(d, label):
     need(isinstance(d, dict), f'{label}: driver object required')
+    allowed = set(DRIVERS) | set(OPTIONAL_DRIVERS) | {'nwc_components'}
     missing = [k for k in DRIVERS if k not in d]
-    extra = [k for k in d if k not in DRIVERS]
+    extra = [k for k in d if k not in allowed]
     need(not missing and not extra, f'{label}: missing={missing} unexpected={extra}')
     for k in DRIVERS:
         need(type(d[k]) in (int, float), f'{label}.{k}: number required')
-    return {k: d[k] for k in DRIVERS}
+    out = {k: d[k] for k in DRIVERS}
+    for k in OPTIONAL_DRIVERS:
+        if k in d:
+            need(type(d[k]) in (int, float), f'{label}.{k}: number required')
+            out[k] = d[k]
+    if 'nwc_components' in d:
+        comps = d['nwc_components']
+        need(isinstance(comps, dict) and comps, f'{label}.nwc_components: non-empty object required')
+        for name, value in comps.items():
+            need(isinstance(name, str) and type(value) in (int, float), f'{label}.nwc_components: numeric account values required')
+        out['nwc_components'] = dict(comps)
+    return out
 
 
 def _scenario_years(name, sc, base_year):
@@ -58,10 +73,19 @@ def _scenario_years(name, sc, base_year):
         need(set(sc) == {'start', 'end'}, f'scenario {name}: use years, flat, or start+end')
         start = _drivers(sc['start'], f'{name}.start')
         end = _drivers(sc['end'], f'{name}.end')
+        need('nwc_components' not in start and 'nwc_components' not in end,
+             f'scenario {name}: nwc_components is supported only in explicit years or flat scenarios')
+    start_opt = set(start) & set(OPTIONAL_DRIVERS); end_opt = set(end) & set(OPTIONAL_DRIVERS)
+    need(start_opt == end_opt, f'scenario {name}: optional split drivers must be set for both start and end')
     out = []
     for i in range(10):
         t = i / 9
         row = {k: start[k] + (end[k] - start[k]) * t for k in DRIVERS}
+        for k in OPTIONAL_DRIVERS:
+            if k in start_opt:
+                row[k] = start[k] + (end[k] - start[k]) * t
+        if 'nwc_components' in start:
+            row['nwc_components'] = dict(start['nwc_components'])
         out.append({'year': base_year + i + 1, **row})
     return out
 
@@ -85,6 +109,9 @@ def _provenance(model_spec, price, bundle, warnings):
     origins = (bundle or {}).get('origins', {})
     archived_price = (bundle or {}).get('price')
     keys = list(BASE_FIELDS) + ['bridge.' + k for k in BRIDGE_KEYS] + ['price']
+    for policy_key in ('cash_policy', 'nwc_policy'):
+        if model_spec.get(policy_key) is not None:
+            keys.append(policy_key)
     out = {}
     for key in keys:
         item = raw.get(key)
@@ -125,7 +152,7 @@ def build(spec, db=None):
     ms = spec.get('model')
     need(isinstance(ms, dict), 'model object required')
     need(set(ms) <= MODEL_KEYS, f'model: unexpected keys {sorted(set(ms) - MODEL_KEYS)}')
-    required = MODEL_KEYS - {'provenance', 'bridge', 'price'}
+    required = MODEL_KEYS - {'provenance', 'bridge', 'price', 'cash_policy', 'nwc_policy'}
     need(required <= set(ms), f'model: missing keys {sorted(required - set(ms))}')
     warnings, bundle = [], None
     if db is not None:
@@ -159,6 +186,9 @@ def build(spec, db=None):
                   base=base, bridge=bridge, terminal=terminal, wacc=ms['wacc'], exit_pe=ms['exit_pe'],
                   price=ms['price'], required_return=ms['required_return'], margin=ms['margin'],
                   minimum_cash=ms['minimum_cash'])
+    for optional_policy in ('cash_policy', 'nwc_policy'):
+        if optional_policy in ms:
+            shared[optional_policy] = ms[optional_policy]
     models, check = {}, {}
     for name in SCENARIOS:
         m = dict(shared, years=_scenario_years(name, scs[name], ms['base_year']))

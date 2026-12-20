@@ -1,5 +1,6 @@
 """Auxiliary diagnostics. These are scenario calculations, not forecasts."""
-from .engine import require, number, dcf, irr
+import copy
+from .engine import require, number, dcf, irr, forecast
 
 def reverse_dcf(price, shares, net_nonoperating, normalized_fcff, wacc, g, years=10):
     require(price>0 and shares>0 and normalized_fcff>0 and 0<=g<wacc<1 and years==10,'invalid reverse DCF inputs')
@@ -40,3 +41,71 @@ def sensitivity(model, result, waccs, growths):
             v=dcf(result['rows'],model['base_year'],w,g,model['bridge'],model['base']['shares'],tf)['per_share']
             rows.append({'wacc':w,'growth':g,'per_share':v})
     return rows
+
+def nwc_sensitivity(model,result,deltas=(-0.02,0.02)):
+    """NWC-ratio sensitivity; perturbs operating components when component projection is used."""
+    out=[]
+    component_years=any('nwc_components' in y for y in model['years'])
+    for delta in deltas:
+        require(type(delta) in (int,float),'delta must be numeric')
+        m=copy.deepcopy(model)
+        if component_years:
+            policy=m.get('nwc_policy')
+            if policy is None:
+                out.append({'delta_nwc_ratio':delta,'status':'INVALID','reason':'component projection requires nwc_policy'});continue
+            base_ratio=model['base']['nwc']/model['base']['revenue']
+            if abs(base_ratio)<1e-12:
+                out.append({'delta_nwc_ratio':delta,'status':'INVALID','reason':'cannot scale zero base NWC ratio'});continue
+            factor=(base_ratio+delta)/base_ratio
+            if factor<0:
+                out.append({'delta_nwc_ratio':delta,'status':'INVALID','reason':'negative component scaling factor'});continue
+            classes=policy['classification']
+            for row in m['years']:
+                comps=row['nwc_components']
+                row['nwc_components']={k:(v*factor if classes[k]=='operating' else v) for k,v in comps.items()}
+            applied={'method':'operating_component_scale','factor':factor,'base_ratio':base_ratio}
+        else:
+            for row in m['years']:
+                row['nwc_ratio']=number(row['nwc_ratio'],'nwc_ratio')+delta
+            applied={'method':'nwc_ratio_shift'}
+        try:
+            r=forecast(m)
+        except ValueError as exc:
+            out.append({'delta_nwc_ratio':delta,'status':'INVALID','reason':str(exc),**applied});continue
+        out.append({'delta_nwc_ratio':delta,'status':'OK','per_share':r['valuation']['per_share'],
+                    'fcff_year1':r['rows'][0]['fcff'],'min_excess_cash':min(x['excess_cash'] for x in r['rows']),
+                    'warnings':r.get('warnings',[]),**applied})
+    return out
+
+
+def nwc_classification_sensitivity(model,result):
+    """One-account-at-a-time classification sensitivity for explicit component projections.
+
+    Holds all non-NWC cash flows constant and reports the resulting NWC and FCFF delta;
+    it is a deterministic disclosure diagnostic, not a full revaluation with a new
+    balance-sheet reclassification.
+    """
+    policy=model.get('nwc_policy')
+    if not policy or not all('nwc_components' in y for y in model['years']):return []
+    classes=policy['classification'];years=model['years']
+    def series(cls):
+        prev=model['base']['nwc'];deltas=[];nwcs=[]
+        for y in years:
+            comps=y['nwc_components'];op=sum(comps[k] for k in comps if cls[k]=='operating')
+            deltas.append(op-prev);nwcs.append(op);prev=op
+        return nwcs,deltas
+    base_nwc,base_delta=series(classes)
+    out=[]
+    for acct in sorted(classes):
+        for alt in ('operating','financing','non_operating'):
+            if alt==classes[acct]:continue
+            variant=dict(classes);variant[acct]=alt
+            alt_nwc,alt_delta=series(variant)
+            fcff_delta=[-(a-b) for a,b in zip(alt_delta,base_delta)]
+            out.append({'account':acct,'from_class':classes[acct],'to_class':alt,
+                        'nwc_year1_delta':alt_nwc[0]-base_nwc[0],
+                        'nwc_last_delta':alt_nwc[-1]-base_nwc[-1],
+                        'fcff_year1_delta':fcff_delta[0],
+                        'cumulative_fcff_delta':sum(fcff_delta),
+                        'warning':'FCFF delta holds other cash flows constant; balance-sheet reclassification is not rerun.'})
+    return out

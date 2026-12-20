@@ -62,24 +62,22 @@ class HistoricalRegressionTests(unittest.TestCase):
 
 def with_equity_method():
     m = model()
-    m['years'] = [dict(y, tax_rate=0.0, payout=0.0, investment_income=0.0, equity_method_income=100.0,
+    m['years'] = [dict(y, tax_rate=0.0, payout=0.0, investment_income=100.0, equity_method_income=100.0,
                        dividend_received=0.0, fair_value_change=0.0, disposal_gain=0.0, disposal_proceeds=0.0)
                   for y in m['years']]
     return m
 
 
 class KnownDefectExpectations(unittest.TestCase):
-    @unittest.expectedFailure
     def test_f01_non_cash_equity_method_income_does_not_increase_cash(self):
         m = with_equity_method()
         base = copy.deepcopy(m)
-        base['years'] = [dict(y, equity_method_income=0.0) for y in base['years']]
+        base['years'] = [dict(y, investment_income=0.0, equity_method_income=0.0) for y in base['years']]
         rb = forecast(base); r = forecast(m)
         self.assertAlmostEqual(r['rows'][0]['cash'], rb['rows'][0]['cash'])
         self.assertAlmostEqual(r['rows'][0]['investments'], m['base']['investments'] + 100.0)
         self.assertAlmostEqual(r['rows'][0]['equity'], rb['rows'][0]['equity'] + 100.0)
 
-    @unittest.expectedFailure
     def test_f01_dividend_received_reduces_investment_book_and_balances(self):
         m = model()
         m['base']['investments'] = 100.0; m['base']['equity'] = 150.0
@@ -93,7 +91,6 @@ class KnownDefectExpectations(unittest.TestCase):
         self.assertAlmostEqual(r['rows'][0]['cash'] + r['rows'][0]['investments'] + r['rows'][0]['ppe'] + r['rows'][0]['nwc'],
                                r['rows'][0]['debt'] + r['rows'][0]['equity'])
 
-    @unittest.expectedFailure
     def test_f02_dynamic_operating_cash_scales_with_cost_and_feeds_fcff(self):
         m = model(); base_cost = 100 * 0.85
         m['cash_policy'] = {'version': 'cash-policy-1', 'operating_cash_months': 1.2,
@@ -147,7 +144,6 @@ class KnownDefectExpectations(unittest.TestCase):
         self.assertLessEqual(low['buyback_actual'], model()['years'][0]['buyback'])
         self.assertGreater(low['treasury_shares'], low['cancelled_shares'])
 
-    @unittest.expectedFailure
     def test_f05_nwc_classification_rejects_inconsistent_base_and_lists_accounts(self):
         m = model()
         m['nwc_policy'] = {'version': 'nwc-map-1',
@@ -158,10 +154,11 @@ class KnownDefectExpectations(unittest.TestCase):
                            'rationales': {k: 'explicit policy rationale' for k in
                                           ('inventory', 'receivables', 'payables', 'provisions', 'deferred_revenue',
                                            'deferred_tax', 'short_term_debt')},
-                           'components': {'inventory': 10, 'receivables': 5, 'payables': -15, 'provisions': -8,
+                           'components': {'inventory': 20, 'receivables': 5, 'payables': -15, 'provisions': -8,
                                           'deferred_revenue': -2, 'deferred_tax': -2, 'short_term_debt': -10}}
         with self.assertRaisesRegex(ValueError, 'base nwc must equal classified operating components'):
             forecast(m)
+        m['nwc_policy']['components']['inventory'] = 10
         r = forecast(m)
         self.assertEqual(r['nwc_policy']['version'], 'nwc-map-1')
         self.assertEqual(r['nwc_policy']['operating_total'], -10)

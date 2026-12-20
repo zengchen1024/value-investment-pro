@@ -7,7 +7,7 @@ from .primary import verify_claim
 from .independent import reconstruct
 from .. import API_VERSION
 from ..engine import forecast,check_actual,close,decide
-from ..analytics import sensitivity,portfolio_stress
+from ..analytics import sensitivity,portfolio_stress,nwc_sensitivity,nwc_classification_sensitivity
 
 ACTUAL=('revenue','cost','ocf','capex','assets','liabilities','equity','shares','net_income_parent','eps_basis_shares','eps')
 
@@ -69,15 +69,21 @@ def compute(store,case,snapshot_id=None):
     if bundle['price'] is not None:need(close(base_model['price'],bundle['price']['value'],.0005),'model price not bound to data')
 
     known_ids=set(bundle['source_ids']);provenance=case['baseline_provenance'];missing_provenance=[]
-    for key in (*base_model['base'],*('bridge.'+x for x in base_model['bridge']),'price'):
+    provenance_keys=list(base_model['base'])+['bridge.'+x for x in base_model['bridge']]+['price']
+    for policy_key in ('cash_policy','nwc_policy'):
+        if base_model.get(policy_key) is not None:provenance_keys.append(policy_key)
+    for key in provenance_keys:
         entry=provenance.get(key,{})
         if (entry.get('kind') not in ('actual','estimate','judgment') or not entry.get('rationale')
                 or not entry.get('evidence_ids') or not set(entry['evidence_ids'])<=known_ids):
             missing_provenance.append(key)
+    shared_keys=('base','bridge','base_year','valuation_date','price','unit','share_unit','required_return','margin','minimum_cash')
     for name,model in models.items():
         need(bool(case['scenario_rationales'][name]),'missing scenario rationale')
-        for key in ('base','bridge','base_year','valuation_date','price','unit','share_unit','required_return','margin','minimum_cash'):
-            need(model[key]==base_model[key],'scenario starting point differs: '+key)
+        for key in shared_keys:
+            need(model.get(key)==base_model.get(key),'scenario starting point differs: '+key)
+        for key in ('cash_policy','nwc_policy'):
+            need((key in model)==(key in base_model) and model.get(key)==base_model.get(key),'scenario starting point differs: '+key)
 
     results={name:forecast(model) for name,model in models.items()}
     audit={name:reconstruct(models[name],result) for name,result in results.items()}
@@ -122,6 +128,13 @@ def evaluate(store,case,alternative_run_ids=(),save=True):
         old,sid=run_snapshot(store,rid);cc=compute(store,old['case'],snapshot_id=sid);x=cc['comparison'];need(x['name'] not in seen,'duplicate or self alternative');seen.add(x['name']);x['basis']={'run_id':rid,'recomputed':True,'snapshot_id':sid};candidates.append(x)
     gates['opportunity']=opportunities(c['comparison'],candidates)
     # Only separate user-controlled review policy is accepted; ignore LLM case booleans.
-    policy=rv.get('risk_policy',{}) if rv else {};decision=decide({'held':case['held'],'checks':gates,'risk_policy':policy});out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'warnings':['Not a trade; scenario values are conditional.','Source numerical matches do not prove semantic validity; independent local review required.','Year-end convention only; vendor snapshots are not certified point-in-time history.']}
+    policy=rv.get('risk_policy',{}) if rv else {};decision=decide({'held':case['held'],'checks':gates,'risk_policy':policy})
+    model_warnings={}
+    for name,res in c['results'].items():
+        if res.get('warnings'):model_warnings[name]=list(res['warnings'])
+    warnings=['Not a trade; scenario values are conditional.','Source numerical matches do not prove semantic validity; independent local review required.','Year-end convention only; vendor snapshots are not certified point-in-time history.']
+    for name,items in model_warnings.items():
+        for msg in items:warnings.append(f'{name}: {msg}')
+    out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'nwc_sensitivity':nwc_sensitivity(base,v),'nwc_classification_sensitivity':nwc_classification_sensitivity(base,v),'model_warnings':model_warnings,'warnings':warnings}
     if save:out['run_id']=store.save_run(b['symbol'],b['cutoff'],case,out)
     return out

@@ -27,7 +27,10 @@ def run(case):
         require(0<=gap<=31,'year-end approximation outside one month; use exact-date model')
     known_ids={r['id'] for r in case['evidence']}
     provenance=case['baseline_provenance']
-    for key in (*base['base'],*('bridge.'+k for k in base['bridge']),'price'):
+    prov_keys=list(base['base'])+['bridge.'+k for k in base['bridge']]+['price']
+    for policy_key in ('cash_policy','nwc_policy'):
+        if base.get(policy_key) is not None:prov_keys.append(policy_key)
+    for key in prov_keys:
         p=provenance[key]
         require(p['kind'] in ('actual','estimate','judgment') and bool(p['rationale']) and bool(p['evidence_ids']) and set(p['evidence_ids'])<=known_ids,f'missing opening provenance: {key}')
     for name in models:
@@ -35,6 +38,8 @@ def run(case):
     for m in models.values():
         for k in ('base','bridge','base_year','valuation_date','price','unit','share_unit','required_return','margin','minimum_cash'):
             require(m[k]==base[k],f'inconsistent scenario starting point: {k}')
+        for k in ('cash_policy','nwc_policy'):
+            require((k in m)==(k in base) and m.get(k)==base.get(k),f'inconsistent scenario starting point: {k}')
     results={k:forecast(m) for k,m in models.items()}; b=results['base']; price=base['price']
     arithmetic={k:audit_model(models[k],v) for k,v in results.items()}
     require(results['stress']['valuation']['per_share']<=results['base']['valuation']['per_share'],'stress valuation exceeds base')
