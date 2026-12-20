@@ -1,0 +1,39 @@
+{
+  "provenance": "Archived V2.1 synthetic regression output captured before P2 (offline only; not live data).",
+  "version": "2.1.0",
+  "decision": "DEFER",
+  "scenarios": {
+    "bear": {
+      "per_share": 72.79448408436429,
+      "equity_value": 145.58896816872857,
+      "enterprise_value": 130.58896816872857,
+      "investor_irr": 0.1448750909140678,
+      "buy_ceiling": 28.932849133143783,
+      "exit_price": 75.18637373597167
+    },
+    "base": {
+      "per_share": 116.09785345595128,
+      "equity_value": 232.19570691190256,
+      "enterprise_value": 217.19570691190256,
+      "investor_irr": 0.2222499975100708,
+      "buy_ceiling": 49.21588672962173,
+      "exit_price": 135.96058823839502
+    },
+    "bull": {
+      "per_share": 172.35664259996213,
+      "equity_value": 344.71328519992426,
+      "enterprise_value": 329.71328519992426,
+      "investor_irr": 0.28970972134666007,
+      "buy_ceiling": 76.13883013188672,
+      "exit_price": 219.4106203303081
+    },
+    "stress": {
+      "per_share": 44.086298136934786,
+      "equity_value": 88.17259627386957,
+      "enterprise_value": 73.17259627386957,
+      "investor_irr": 0.05548279337879769,
+      "buy_ceiling": 14.728568603943913,
+      "exit_price": 36.88005528335678
+    }
+  }
+}
