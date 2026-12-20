@@ -1,4 +1,5 @@
 """V3 production pipeline. Never trust booleans embedded in an LLM-generated case."""
+import copy
 import math
 import re
 from datetime import date
@@ -51,6 +52,106 @@ def _token_scan(scan,tokens):
             else:positive=True
             start=idx+1
     return positive,negated
+
+
+RESEARCH_MODES=('ordinary_research','deep_research','formal_action_review')
+RESEARCH_MODE_ALIASES={'ordinary':'ordinary_research','ordinary_research':'ordinary_research',
+                       'deep':'deep_research','deep_research':'deep_research',
+                       'formal':'formal_action_review','formal_action_review':'formal_action_review'}
+
+
+def _evaluation_binding_sha(out,base_gates,base_decision,research_mode):
+    return sha(canonical({'case_sha256':out.get('case_sha256'),'bundle_sha256':out.get('bundle_sha256'),
+                          'research_mode':research_mode,'source_status':out.get('source_status'),
+                          'economic_status':out.get('economic_status'),'review_state':out.get('review_state'),
+                          'review_sha256':out.get('review_sha256'),
+                          'alternative_run_ids':out.get('alternative_run_ids') or [],
+                          'alternatives':out.get('alternatives') or [],
+                          'gates':base_gates,'base_decision':base_decision}))
+
+
+def adversarial_review_gate(summary):
+    """Validity and unresolved major/critical findings gate for positive action certification.
+
+    Missing review -> UNKNOWN; stale/invalid review or unresolved CRITICAL/MAJOR -> FAIL;
+    current review with no unresolved major/critical -> PASS (open minor/info disclosed).
+    Reviewer identity is always disclosed as unauthenticated: this is not a human review.
+    """
+    disclosure = []
+    if not isinstance(summary, dict) or not summary.get('present'):
+        return {'status': 'UNKNOWN',
+                'basis': {'review_state': 'ABSENT', 'stale': False, 'identity_authenticated': False,
+                          'latest_status': None, 'rounds': 0, 'latest_review_id': None,
+                          'unresolved_critical': [], 'unresolved_major': [],
+                          'open_minor_or_info_count': 0, 'positive_action_eligible': False},
+                'disclosure': ['Adversarial review missing: positive action certification requires a current independent adversarial review with no unresolved CRITICAL/MAJOR findings.',
+                               'Adversarial reviewer identity_authenticated=false: identity is not authenticated locally; not a human review.'],
+                'identity_authenticated': False}
+    disclosure.append('Adversarial reviewer identity_authenticated=false (declared independent AI review only; not a human review).')
+    stale = bool(summary.get('stale'))
+    latest_status = summary.get('latest_status')
+    open_findings = [f for f in (summary.get('open_findings') or []) if isinstance(f, dict)]
+    unresolved = [f for f in open_findings if f.get('severity') in ('CRITICAL', 'MAJOR')]
+    unresolved_critical = [f.get('finding_id') for f in unresolved if f.get('severity') == 'CRITICAL']
+    unresolved_major = [f.get('finding_id') for f in unresolved if f.get('severity') == 'MAJOR']
+    minor = [f for f in open_findings if f.get('severity') in ('MINOR', 'INFO')]
+    basis = {'review_state': 'STALE' if stale else 'CURRENT', 'stale': stale,
+             'latest_status': latest_status, 'identity_authenticated': False,
+             'rounds': summary.get('rounds'), 'latest_review_id': summary.get('latest_review_id'),
+             'unresolved_critical': unresolved_critical, 'unresolved_major': unresolved_major,
+             'open_minor_or_info_count': len(minor), 'positive_action_eligible': False,
+             'stale_disclosure': stale, 'identity_authenticated_disclosure': True}
+    if stale or latest_status != 'CURRENT_UNVERIFIED_INDEPENDENCE':
+        disclosure.append('Adversarial review is stale or invalid for the current case/bundle/result/evaluation/decision; independent re-review is required and positive action certification is blocked.')
+        return {'status': 'FAIL', 'basis': basis, 'disclosure': disclosure, 'identity_authenticated': False}
+    if unresolved:
+        disclosure.append('Unresolved major/critical adversarial findings: ' +
+                          ', '.join(str(x) for x in unresolved_critical + unresolved_major) +
+                          '; positive action certification is blocked until independent re-review resolves them.')
+        return {'status': 'FAIL', 'basis': basis, 'disclosure': disclosure, 'identity_authenticated': False}
+    basis['positive_action_eligible'] = True
+    if minor:
+        disclosure.append('Open minor/info adversarial findings remain (disclosed; not blocking positive action certification): ' +
+                          ', '.join(str(f.get('finding_id')) for f in minor))
+    disclosure.append('Adversarial review validity gate passed with no unresolved CRITICAL/MAJOR findings; reviewer identity remains unauthenticated and this is not a human review.')
+    return {'status': 'PASS', 'basis': basis, 'disclosure': disclosure, 'identity_authenticated': False}
+
+
+def positive_action_certification_gate(research_mode, gates, adversarial_gate):
+    """Explicit positive action certification gate: formal mode + all gates + valid adversarial review."""
+    if research_mode != 'formal_action_review':
+        mode = research_mode or 'unspecified'
+        return {'status': 'UNKNOWN',
+                'basis': {'research_mode': mode, 'required_research_mode': 'formal_action_review',
+                          'reason': 'positive action certification is only available in explicit formal_action_review mode',
+                          'adversarial_review_status': adversarial_gate.get('status'),
+                          'adversarial_identity_authenticated': False, 'blocking_gates': {}},
+                'disclosure': ['Positive action certification is unavailable outside explicit formal_action_review mode; this research output is conditional and is not an action approval.'],
+                'identity_authenticated': False}
+    blockers = {}
+    for name, gate in gates.items():
+        if name == 'positive_action_certification':
+            continue
+        if not isinstance(gate, dict) or gate.get('status') != 'PASS':
+            blockers[name] = gate.get('status') if isinstance(gate, dict) else 'UNKNOWN'
+    if adversarial_gate.get('status') != 'PASS':
+        blockers['adversarial_review'] = adversarial_gate.get('status')
+    if any(v == 'FAIL' for v in blockers.values()):
+        status = 'FAIL'
+    elif blockers:
+        status = 'UNKNOWN'
+    else:
+        status = 'PASS'
+    disclosure = []
+    if status != 'PASS':
+        disclosure.append('Positive action certification gate not passed; blocking gates: ' +
+                          ', '.join(f'{k}={v}' for k, v in sorted(blockers.items())))
+    disclosure.append('Adversarial reviewer identity is not authenticated locally; positive action certification still requires separate human source/economic review and user-confirmed risk policy.')
+    return {'status': status,
+            'basis': {'research_mode': research_mode, 'adversarial_review_status': adversarial_gate.get('status'),
+                      'adversarial_identity_authenticated': False, 'blocking_gates': blockers,
+                      'identity_authenticated': False, 'requires_human_review': True},
+            'disclosure': disclosure, 'identity_authenticated': False}
 
 
 def _structured_declaration(value,applicable,excluded,label):
@@ -569,8 +670,9 @@ def run_snapshot(store,run_id):
     if sid is None and bound is not None:sid=bound
     return stored,sid
 
-def evaluate(store,case,alternative_run_ids=(),save=True,snapshot_id=None):
+def evaluate(store,case,alternative_run_ids=(),save=True,snapshot_id=None,adversarial_review=None,research_mode=None):
     from ..validate import opportunities
+    need(research_mode is None or research_mode in RESEARCH_MODES,'invalid research_mode')
     c=compute(store,case,snapshot_id=snapshot_id);b=c['bundle'];base=case['scenarios']['base'];v=c['results']['base'];rv=c['review'];gates={k:{'status':'UNKNOWN','basis':None} for k in ('quality','fatal_risk_absent')}
     if rv:
         for k in ('quality','fatal_risk_absent'):gates[k]={'status':rv['judgments'][k]['status'],'basis':{'rationale':rv['judgments'][k].get('rationale'),'evidence_ids':rv['judgments'][k].get('evidence_ids')}}
@@ -587,7 +689,22 @@ def evaluate(store,case,alternative_run_ids=(),save=True,snapshot_id=None):
         old,sid=run_snapshot(store,rid);cc=compute(store,old['case'],snapshot_id=sid);x=cc['comparison'];need(x['name'] not in seen,'duplicate or self alternative');seen.add(x['name']);x['basis']={'run_id':rid,'recomputed':True,'snapshot_id':sid};candidates.append(x)
     gates['opportunity']=opportunities(c['comparison'],candidates)
     # Only separate user-controlled review policy is accepted; ignore LLM case booleans.
-    policy=rv.get('risk_policy',{}) if rv else {};decision=decide({'held':case['held'],'checks':gates,'risk_policy':policy})
+    policy=rv.get('risk_policy',{}) if rv else {}
+    decision_input={'held':case['held'],'risk_policy':policy}
+    base_gates={k:v for k,v in gates.items() if k not in ('adversarial_review','positive_action_certification')}
+    base_decision=decide({'held':case['held'],'checks':base_gates,'risk_policy':policy})
+    review_sha256=sha(canonical(rv)) if rv is not None else None
+    binding_out={'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],
+                 'source_status':c['source_status'],'economic_status':c['economic_status'],
+                 'review_state':c['review_state'],'review_sha256':review_sha256,
+                 'alternative_run_ids':list(alternative_run_ids),'alternatives':candidates}
+    evaluation_binding_sha256=_evaluation_binding_sha(binding_out,base_gates,base_decision,research_mode)
+    decision_binding_sha256=sha(canonical({'evaluation_binding_sha256':evaluation_binding_sha256,
+                                           'decision':base_decision}))
+    adv_gate=adversarial_review_gate(adversarial_review)
+    gates['adversarial_review']=adv_gate
+    gates['positive_action_certification']=positive_action_certification_gate(research_mode,gates,adv_gate)
+    decision=decide({'held':case['held'],'checks':gates,'risk_policy':policy})
     model_warnings={}
     for name,res in c['results'].items():
         if res.get('warnings'):model_warnings[name]=list(res['warnings'])
@@ -600,6 +717,8 @@ def evaluate(store,case,alternative_run_ids=(),save=True,snapshot_id=None):
         warnings.append('Forecast assumption provenance missing or invalid: '+', '.join(c['missing_forecast_provenance'][:12]))
     if c.get('provenance_issues'):
         warnings.append('Baseline provenance issues: '+', '.join(sorted(c['provenance_issues'])))
+    for msg in adv_gate.get('disclosure') or []: warnings.append(msg)
+    for msg in gates['positive_action_certification'].get('disclosure') or []: warnings.append(msg)
     if c.get('review_state')=='LEGACY_UNBOUND':
         warnings.append('Legacy review lacks P2-04 model/audit/context binding and is treated as invalid; re-register review.')
     elif c.get('review_state') in ('STALE_BUNDLE','STALE_CONTEXT'):
@@ -638,6 +757,47 @@ def evaluate(store,case,alternative_run_ids=(),save=True,snapshot_id=None):
                                              'arithmetic_reconciliation':c['arithmetic_audit']},
                        'certification_note':'NOT_CERTIFIED_BY_CODE; requires separate human review'}
     base_valued=v.get('status')=='VALUED'
-    out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'provenance_issues':c['provenance_issues'],'missing_forecast_provenance':c['missing_forecast_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'arithmetic_audit':c['arithmetic_audit'],'stress_diagnostics':c['stress_diagnostics'],'combined_stress':c['combined_stress'],'survival_scenarios':c['survival_scenarios'],'model_applicability':c['model_applicability'],'source_status':c['source_status'],'economic_status':c['economic_status'],'review_state':c['review_state'],'falsification_conditions':c['falsification_conditions'],'value_range':value_range,'downside':downside,'economic_review_contract':economic_contract,'review_context':c['review_context'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':(sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]) if base_valued else []),'nwc_sensitivity':(nwc_sensitivity(base,v) if base_valued else []),'nwc_classification_sensitivity':(nwc_classification_sensitivity(base,v) if base_valued else []),'model_warnings':model_warnings,'warnings':warnings}
+    out={'version':API_VERSION,'research_mode':research_mode,'adversarial_review_summary':adversarial_review,
+         'decision_input':decision_input,'review_sha256':review_sha256,
+         'alternative_run_ids':list(alternative_run_ids),
+         'evaluation_binding_sha256':evaluation_binding_sha256,
+         'decision_binding_sha256':decision_binding_sha256,
+         'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'provenance_issues':c['provenance_issues'],'missing_forecast_provenance':c['missing_forecast_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'arithmetic_audit':c['arithmetic_audit'],'stress_diagnostics':c['stress_diagnostics'],'combined_stress':c['combined_stress'],'survival_scenarios':c['survival_scenarios'],'model_applicability':c['model_applicability'],'source_status':c['source_status'],'economic_status':c['economic_status'],'review_state':c['review_state'],'falsification_conditions':c['falsification_conditions'],'value_range':value_range,'downside':downside,'economic_review_contract':economic_contract,'review_context':c['review_context'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':(sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]) if base_valued else []),'nwc_sensitivity':(nwc_sensitivity(base,v) if base_valued else []),'nwc_classification_sensitivity':(nwc_classification_sensitivity(base,v) if base_valued else []),'model_warnings':model_warnings,'warnings':warnings}
     if save:out['run_id']=store.save_run(b['symbol'],b['cutoff'],case,out)
+    return out
+
+
+def finalize_evaluation(result,adversarial_review=None,research_mode=None):
+    """Apply adversarial positive-action gates to a frozen base evaluation without changing its base binding hash.
+
+    The evaluation/decision binding hashes exclude adversarial-review gate fields so a
+    newly submitted adversarial review does not make itself stale, while human review,
+    alternative, risk-policy, data or case changes still invalidate prior reviews.
+    """
+    need(isinstance(result,dict),'evaluation result required')
+    need(research_mode is None or research_mode in RESEARCH_MODES,'invalid research_mode')
+    out=copy.deepcopy(result)
+    gates=dict(out.get('gates') or {})
+    base_gates={k:v for k,v in gates.items() if k not in ('adversarial_review','positive_action_certification')}
+    di=out.get('decision_input') if isinstance(out.get('decision_input'),dict) else {}
+    held=di.get('held',False);policy=di.get('risk_policy') or {}
+    base_decision=decide({'held':held,'checks':base_gates,'risk_policy':policy})
+    eval_bind=_evaluation_binding_sha(out,base_gates,base_decision,research_mode)
+    dec_bind=sha(canonical({'evaluation_binding_sha256':eval_bind,'decision':base_decision}))
+    adv_gate=adversarial_review_gate(adversarial_review)
+    gates['adversarial_review']=adv_gate
+    gates['positive_action_certification']=positive_action_certification_gate(research_mode,gates,adv_gate)
+    out['gates']=gates
+    out['research_mode']=research_mode
+    out['adversarial_review_summary']=adversarial_review
+    out['evaluation_binding_sha256']=eval_bind
+    out['decision_binding_sha256']=dec_bind
+    out['decision']=decide({'held':held,'checks':gates,'risk_policy':policy})
+    old_warnings=[w for w in (out.get('warnings') or []) if not (
+        w.startswith('Adversarial reviewer identity') or w.startswith('Adversarial review missing') or
+        w.startswith('Adversarial review is stale') or w.startswith('Unresolved major/critical') or
+        w.startswith('Open minor/info') or w.startswith('Adversarial review validity gate passed') or
+        w.startswith('Positive action certification'))]
+    out['warnings']=old_warnings+list(adv_gate.get('disclosure') or [])+list(
+        gates['positive_action_certification'].get('disclosure') or [])
     return out

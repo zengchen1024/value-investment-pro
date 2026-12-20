@@ -76,15 +76,27 @@ def current_result_artifact(db, workflow_id):
     if dec_row and dec_row['status'] == 'PASSED' and dec_row['output_artifacts']:
         dec_id = dec_row['output_artifacts'][0]
         dec_obj = workflow.load_artifact_json(db, dec_id, verify=True)
+    evaluation_binding = None
+    decision_binding = None
+    if eval_obj is not None:
+        evaluation_binding = eval_obj.get('evaluation_binding_sha256')
+        decision_binding = eval_obj.get('decision_binding_sha256')
+    if dec_obj is not None:
+        evaluation_binding = dec_obj.get('evaluation_binding_sha256') or evaluation_binding
+        decision_binding = dec_obj.get('decision_binding_sha256') or decision_binding
+    if evaluation_binding is None and eval_obj is not None:
+        evaluation_binding = sha(canonical(eval_obj))
+    if decision_binding is None and dec_obj is not None:
+        decision_binding = sha(canonical(dec_obj))
     return {'case_artifact_id': case_id, 'case_sha256': sha(canonical(case_obj)),
             'bundle_sha256': forecast_obj.get('bundle_digest'),
             'result_sha256': sha(canonical({'case_sha256': sha(canonical(case_obj)),
                                             'results': forecast_obj.get('results')})),
             'forecast_artifact_id': forecast_id,
             'evaluation_artifact_id': eval_id,
-            'evaluation_sha256': sha(canonical(eval_obj)) if eval_obj is not None else None,
+            'evaluation_sha256': evaluation_binding,
             'decision_artifact_id': dec_id,
-            'decision_sha256': sha(canonical(dec_obj)) if dec_obj is not None else None,
+            'decision_sha256': decision_binding,
             'forecast': forecast_obj, 'case': case_obj, 'evaluation': eval_obj, 'decision': dec_obj}
 
 
@@ -105,9 +117,11 @@ def _workflow_current(db, workflow_id):
         if not frow or frow.get('status') != 'PASSED':
             return False
         for stage, row in latest.items():
-            if stage in ('report', 'archive'):
-                # Report/archive are downstream presentation/archive stages; they may be
-                # running while rendering this review summary or stale awaiting resume.
+            if stage in ('decision', 'report', 'archive'):
+                # Decision/report/archive depend on the adversarial summary itself; they may
+                # be stale awaiting resume after this review was submitted while rendering.
+                if row.get('status') == 'FAILED':
+                    return False
                 continue
             if row.get('status') in ('FAILED', 'RUNNING', 'INVALIDATED'):
                 return False

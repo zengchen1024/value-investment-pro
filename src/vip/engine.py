@@ -538,9 +538,13 @@ def risk(policy):
     limit=min(1,b/d); return {'status':'FAIL' if w>limit+1e-12 else 'PASS','max_weight':limit,'direct_loss':w*d,'room':w<limit-1e-12}
 
 def decide(m):
-    states=('PASS','FAIL','UNKNOWN'); checks=m['checks']; required=('evidence','audit','quality','fatal_risk_absent','opportunity','return','margin')
+    states=('PASS','FAIL','UNKNOWN'); checks=dict(m['checks']); required=('evidence','audit','quality','fatal_risk_absent','opportunity','return','margin')
     if 'model_applicability' in checks: required=required+('model_applicability',)
     if 'solvency' in checks: required=required+('solvency',)
+    for gk in ('adversarial_review','positive_action_certification'):
+        if gk not in checks:
+            checks[gk]={'status':'UNKNOWN','basis':{'reason':gk+' gate missing; positive action cannot be certified'}}
+        required=required+(gk,)
     for k in required:
         c=checks[k]; require(c['status'] in states,'invalid three-state status')
         if c['status']!='UNKNOWN': require(bool(c.get('basis')),'non-unknown gate requires basis')
@@ -552,6 +556,12 @@ def decide(m):
     elif s['evidence']!='PASS' or s['audit']!='PASS': action,reason='DEFER','data or audit gate not passed'
     elif s['fatal_risk_absent']!='PASS' or r['status']=='UNKNOWN': action,reason='DEFER','critical risk unknown'
     elif held and s['quality']=='FAIL': action,reason='SELL_REVIEW','investment thesis failed; human review'
+    elif all(v=='PASS' for k,v in s.items() if k not in ('adversarial_review','positive_action_certification')) and r['status']=='PASS' and r.get('room') and m['risk_policy'].get('proposed_weight') is not None and m['risk_policy']['weight']<m['risk_policy']['proposed_weight']<=r['max_weight']:
+        if s.get('adversarial_review') not in (None,'PASS'):
+            action,reason='DEFER','adversarial review missing, stale/invalid, or unresolved major/critical findings; positive action certification blocked'
+        elif s.get('positive_action_certification') not in (None,'PASS'):
+            action,reason='DEFER','positive action certification gate not passed (requires formal_action_review mode and all gates)'
+        else: action,reason='BUY_REVIEW','all gates passed; proposed size within budget'
     elif all(v=='PASS' for v in s.values()) and r['status']=='PASS' and r.get('room') and m['risk_policy'].get('proposed_weight') is not None and m['risk_policy']['weight']<m['risk_policy']['proposed_weight']<=r['max_weight']: action,reason='BUY_REVIEW','all gates passed; proposed size within budget'
     elif 'UNKNOWN' in s.values(): action,reason='DEFER','unverified decision gate'
     else: action,reason=('HOLD' if held else 'WATCH'),'buy conditions not met'

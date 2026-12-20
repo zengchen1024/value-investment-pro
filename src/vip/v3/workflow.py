@@ -43,7 +43,7 @@ RESEARCH_WORKFLOW_VERSION = 'vip-workflow-1'
 ALLOWED_REQUEST_KEYS = frozenset({
     'idempotency_key', 'symbol', 'cutoff', 'actual_period', 'case', 'assumptions',
     'allow_unreviewed', 'alternative_run_ids', 'collect', 'narrative', 'model_identifier',
-    'fetch', 'refresh', 'offline', 'start', 'filing_pages',
+    'fetch', 'refresh', 'offline', 'start', 'filing_pages', 'research_mode',
 })
 STAGE_DEPENDENCIES = {stage: tuple(STAGES[:i]) for i, stage in enumerate(STAGES)}
 FORBIDDEN_AI_KEYS = frozenset({
@@ -244,6 +244,13 @@ def _normalize_request(request):
         need(isinstance(req['model_identifier'], str) and req['model_identifier'].strip()
              and len(req['model_identifier'].strip()) <= 200, 'model_identifier must be a non-empty string <=200')
         req['model_identifier'] = req['model_identifier'].strip()
+    if 'research_mode' in req:
+        need(isinstance(req['research_mode'], str) and req['research_mode'].strip(), 'research_mode must be a string')
+        mode = pipeline.RESEARCH_MODE_ALIASES.get(req['research_mode'].strip())
+        need(mode is not None, 'research_mode must be ordinary_research/deep_research/formal_action_review')
+        req['research_mode'] = mode
+        if mode == 'formal_action_review' and req.get('allow_unreviewed') is True:
+            raise ValueError('formal_action_review cannot use allow_unreviewed; separate human review is required')
     return req
 
 
@@ -472,11 +479,18 @@ def _stage_request_slice(stage, wf):
                 'actual_period': req.get('actual_period'), 'handoff_artifact_id': wf.get('handoff_artifact_id')}
     elif stage == 'NEEDS_REVIEW':
         core = {'allow_unreviewed': bool(req.get('allow_unreviewed', False)),
+                'research_mode': _research_mode(req),
                 'symbol': req.get('symbol'), 'cutoff': req.get('cutoff')}
-    elif stage in ('opportunity_risk', 'decision'):
+    elif stage == 'opportunity_risk':
         core = {'alternative_run_ids': req.get('alternative_run_ids', []),
                 'allow_unreviewed': bool(req.get('allow_unreviewed', False)),
                 'symbol': req.get('symbol'), 'cutoff': req.get('cutoff')}
+    elif stage == 'decision':
+        core = {'alternative_run_ids': req.get('alternative_run_ids', []),
+                'allow_unreviewed': bool(req.get('allow_unreviewed', False)),
+                'symbol': req.get('symbol'), 'cutoff': req.get('cutoff'),
+                'adversarial_digest': sha(canonical({'reviews': wf.get('adversarial_reviews') or [],
+                                                     'responses': wf.get('adversarial_responses') or []}))}
     elif stage == 'report':
         core = {'alternative_run_ids': req.get('alternative_run_ids', []),
                 'allow_unreviewed': bool(req.get('allow_unreviewed', False)),
@@ -1029,7 +1043,9 @@ def _stage_opportunity_risk(ctx):
     need(fids, 'forecast artifact missing')
     fc = load_artifact_json(db, fids[0])
     alternatives = list(ctx['request'].get('alternative_run_ids') or [])
-    ev = pipeline.evaluate(db, case, alternative_run_ids=alternatives, save=True, snapshot_id=snapshot_id)
+    mode = _research_mode(ctx['request'])
+    ev = pipeline.evaluate(db, case, alternative_run_ids=alternatives, save=True, snapshot_id=snapshot_id,
+                           research_mode=None if mode == 'legacy' else mode)
     need(ev.get('case_sha256') == fc.get('case_sha256'), 'evaluation case hash mismatch')
     need(ev.get('bundle_sha256') == fc.get('bundle_digest'), 'evaluation bundle hash differs from frozen forecast bundle')
     if canonical(ev.get('scenarios')) != canonical(fc.get('results')):
@@ -1041,27 +1057,40 @@ def _stage_opportunity_risk(ctx):
 
 
 def _stage_decision(ctx):
+    from . import adversarial as adversarial_module
     db = ctx['db']
-    ids = ctx['latest_outputs'].get('opportunity_risk') or []
-    need(ids, 'evaluation artifact missing')
-    ev = load_artifact_json(db, ids[0])
-    decision = ev.get('decision')
+    eids = ctx['latest_outputs'].get('opportunity_risk') or []
+    need(eids, 'base evaluation artifact missing')
+    base_ev = load_artifact_json(db, eids[0])
+    adv_summary = adversarial_module.summary_of_reviews(db, ctx['workflow_id'])
+    research_mode = _research_mode(ctx['request'])
+    final_result = pipeline.finalize_evaluation(
+        base_ev, adversarial_review=adv_summary,
+        research_mode=None if research_mode == 'legacy' else research_mode)
+    decision = final_result.get('decision')
     need(isinstance(decision, dict), 'evaluation decision missing')
     need(decision.get('action') in ('BUY_REVIEW', 'HOLD', 'WATCH', 'SELL_REVIEW', 'REDUCE_REVIEW', 'DEFER'),
          'invalid decision action')
     need(decision.get('automatic_trade') is False, 'decision must not authorize automatic trading')
-    payload = {'stage': 'decision', 'workflow_id': ctx['workflow_id'], 'symbol': ctx['symbol'],
-               'cutoff': ctx['cutoff'], 'action': decision['action'], 'reason': decision.get('reason'),
-               'automatic_trade': False, 'risk': decision.get('risk'),
-               'gates': ev.get('gates'), 'comparison': ev.get('comparison'),
-               'source_status': ev.get('source_status'), 'economic_status': ev.get('economic_status'),
-               'review_state': ev.get('review_state'), 'run_id': ev.get('run_id'),
-               'case_sha256': ev.get('case_sha256'), 'bundle_sha256': ev.get('bundle_sha256'),
-               'evaluation_sha256': sha(canonical(ev)), 'evaluation_artifact_id': ids[0],
-               'warning': 'Research review action only; no automatic execution. DEFER is not a trade or hold recommendation.'}
+    payload = dict(final_result)
+    payload.update({
+        'stage': 'decision', 'workflow_id': ctx['workflow_id'], 'symbol': ctx['symbol'],
+        'cutoff': ctx['cutoff'], 'action': decision['action'], 'reason': decision.get('reason'),
+        'automatic_trade': False, 'run_id': final_result.get('run_id'),
+        'evaluation_sha256': sha(canonical(base_ev)), 'evaluation_artifact_id': eids[0],
+        'source_evaluation_artifact_id': eids[0],
+        'warning': 'Research review action only; no automatic execution. DEFER is not a trade or hold recommendation.',
+    })
     return {'status': 'PASSED', 'artifacts': [json_artifact(payload)],
-            'log': [f"decision={payload['action']}: {payload.get('reason')}"],
-            'metadata': {'run_id': ev.get('run_id'), 'evaluation_artifact_id': ids[0]}}
+            'log': [f"finalized decision={decision['action']}: {decision.get('reason')}; "
+                    f"adversarial_gate={final_result['gates']['adversarial_review']['status']}; "
+                    f"positive_action_gate={final_result['gates']['positive_action_certification']['status']}"],
+            'metadata': {'run_id': final_result.get('run_id'), 'evaluation_artifact_id': eids[0]}}
+
+
+def _research_mode(request):
+    mode = request.get('research_mode') if isinstance(request, dict) else None
+    return mode or 'legacy'
 
 
 def _report_narrative_for(request, metadata):
@@ -1086,11 +1115,9 @@ def _stage_report(ctx):
     from . import adversarial as adversarial_module
     db = ctx['db']
     dids = ctx['latest_outputs'].get('decision') or []
-    eids = ctx['latest_outputs'].get('opportunity_risk') or []
-    need(dids and eids, 'decision/evaluation artifacts missing')
-    dec = load_artifact_json(db, dids[0])
-    ev = load_artifact_json(db, eids[0])
-    need(sha(canonical(ev)) == dec.get('evaluation_sha256'), 'decision does not bind evaluation artifact')
+    need(dids, 'decision/final evaluation artifact missing')
+    ev = load_artifact_json(db, dids[0])
+    result_artifact_id = dids[0]
     case_ids = ctx['latest_outputs'].get('NEEDS_AI') or []
     need(case_ids, 'case artifact missing for report')
     case_obj = load_artifact_json(db, case_ids[0])
@@ -1112,14 +1139,14 @@ def _stage_report(ctx):
             human_review_payload = None
     extra_questions = metadata.get('research_questions')
     draft = report_module.generate(ev, narrative, workflow_id=ctx['workflow_id'],
-                                   source_result_artifact_id=eids[0], case=case_obj,
+                                   source_result_artifact_id=result_artifact_id, case=case_obj,
                                    adversarial_review=adv_summary,
                                    extra_research_questions=extra_questions,
                                    human_review=human_review_payload)
     data_id = artifact_id('application/json', draft['data_bytes'])
     md_id = artifact_id(report_module.REPORT_MARKDOWN_MEDIA, draft['markdown_bytes'])
     final = report_module.generate(ev, narrative, workflow_id=ctx['workflow_id'],
-                                   source_result_artifact_id=eids[0], case=case_obj,
+                                   source_result_artifact_id=result_artifact_id, case=case_obj,
                                    adversarial_review=adv_summary,
                                    extra_research_questions=extra_questions,
                                    human_review=human_review_payload,
@@ -1522,8 +1549,26 @@ def _status_obj(db, wf, verify=True, stop_after=None, idempotent_replay=None):
     if not integrity['ok'] and effective_status not in ('FAILED',):
         # Recorded COMPLETED/PAUSED with integrity problems is not trustworthy.
         effective_status = 'CORRUPT'
+    from . import adversarial as adversarial_module
+    try:
+        adv_summary = adversarial_module.summary_of_reviews(db, workflow_id)
+        adv_gate = pipeline.adversarial_review_gate(adv_summary)
+    except Exception as exc:
+        adv_summary = {'present': False, 'stale': True, 'warning': 'adversarial summary unavailable: ' + str(exc)}
+        adv_gate = pipeline.adversarial_review_gate(None)
+    final_gates = None; final_action = None; final_reason = None
+    dec_row = latest.get('decision')
+    if dec_row and dec_row['status'] == 'PASSED' and dec_row['output_artifacts']:
+        try:
+            dec_result = load_artifact_json(db, dec_row['output_artifacts'][0], verify=True)
+            final_gates = dec_result.get('gates')
+            final_action = (dec_result.get('decision') or {}).get('action')
+            final_reason = (dec_result.get('decision') or {}).get('reason')
+        except Exception:
+            pass
     out = {
         'workflow_id': workflow_id, 'idempotency_key': wf['idempotency_key'],
+        'research_mode': _research_mode(wf['request']),
         'symbol': wf['symbol'], 'cutoff': wf['cutoff'], 'status': effective_status,
         'recorded_status': wf['status'], 'request_digest': wf['request_digest'],
         'snapshot_id': wf.get('snapshot_id'), 'run_id': wf.get('run_id'),
@@ -1542,12 +1587,19 @@ def _status_obj(db, wf, verify=True, stop_after=None, idempotent_replay=None):
         'artifact_verification': verification,
         'integrity_ok': bool(integrity['ok']),
         'integrity_problems': integrity['problems'],
+        'adversarial_review': adv_summary,
+        'adversarial_review_gate': adv_gate,
+        'decision_action': final_action, 'decision_reason': final_reason,
+        'positive_action_certification': (final_gates or {}).get('positive_action_certification'),
+        'positive_action_certified': bool(((final_gates or {}).get('positive_action_certification') or {}).get('status') == 'PASS'),
         'attempt_history': [{'stage': r['stage'], 'attempt': r['attempt'], 'status': r['status'],
                              'input_digest': r['input_digest'], 'input_artifacts': r['input_artifacts'],
                              'output_artifacts': r['output_artifacts'], 'log': r['log'],
                              'error': r['error'], 'started': r['started'], 'finished': r['finished']}
                             for r in all_rows],
-        'warnings': ['Workflow outputs are conditional research artifacts, not automatic trades or guarantees.'],
+        'warnings': (['Workflow outputs are conditional research artifacts, not automatic trades or guarantees.'] +
+                     list(adv_gate.get('disclosure') or []) +
+                     list((((final_gates or {}).get('positive_action_certification') or {}).get('disclosure')) or [])),
     }
     if stop_after is not None:
         out['stopped_after'] = stop_after

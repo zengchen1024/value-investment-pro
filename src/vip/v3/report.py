@@ -125,6 +125,30 @@ def extract_fields(result):
     _add_field(fields, 'meta.economic_status', result.get('economic_status'), '', 'text', 'economic_status')
     _add_field(fields, 'meta.review_state', result.get('review_state'), '', 'text', 'review_state')
     _add_field(fields, 'meta.formula_version', model_engine.MODEL_FORMULA_VERSION, '', 'text', 'constant')
+    _add_field(fields, 'meta.research_mode', result.get('research_mode') or 'legacy/unspecified', '', 'text', 'research_mode')
+    gates = result.get('gates') or {}
+    adv_gate = gates.get('adversarial_review') if isinstance(gates.get('adversarial_review'), dict) else {}
+    adv_basis = adv_gate.get('basis') if isinstance(adv_gate.get('basis'), dict) else {}
+    _add_field(fields, 'adversarial_review.gate_status', adv_gate.get('status'), '', 'text', 'gates.adversarial_review.status')
+    _add_field(fields, 'adversarial_review.review_state', adv_basis.get('review_state') or 'ABSENT', '', 'text',
+               'gates.adversarial_review.basis.review_state')
+    _add_field(fields, 'adversarial_review.stale', bool(adv_basis.get('stale', False)), '', 'text',
+               'gates.adversarial_review.basis.stale')
+    _add_field(fields, 'adversarial_review.identity_authenticated', bool(adv_basis.get('identity_authenticated', False)),
+               '', 'text', 'gates.adversarial_review.basis.identity_authenticated')
+    _add_field(fields, 'adversarial_review.unresolved_major_count',
+               len(adv_basis.get('unresolved_major') or []) + len(adv_basis.get('unresolved_critical') or []),
+               '', 'number', 'gates.adversarial_review.basis.unresolved')
+    _add_field(fields, 'adversarial_review.unresolved_finding_ids',
+               ', '.join(map(str, (adv_basis.get('unresolved_critical') or []) + (adv_basis.get('unresolved_major') or []))) or None,
+               '', 'text', 'gates.adversarial_review.basis.unresolved')
+    pos_gate = gates.get('positive_action_certification') if isinstance(gates.get('positive_action_certification'), dict) else {}
+    _add_field(fields, 'positive_action_certification.gate_status', pos_gate.get('status'), '', 'text',
+               'gates.positive_action_certification.status')
+    pos_blockers = (pos_gate.get('basis') or {}).get('blocking_gates') if isinstance(pos_gate.get('basis'), dict) else {}
+    _add_field(fields, 'positive_action_certification.blocking_gates',
+               ', '.join(f'{k}={v}' for k, v in sorted((pos_blockers or {}).items())) or None,
+               '', 'text', 'gates.positive_action_certification.basis.blocking_gates')
     decision = result.get('decision') or {}
     _add_field(fields, 'decision.action', decision.get('action'), '', 'text', 'decision.action')
     _add_field(fields, 'decision.reason', decision.get('reason'), '', 'text', 'decision.reason')
@@ -477,6 +501,8 @@ def render_markdown(report_data):
     lines.append('## 1. 结论与置信边界')
     lines.append('')
     lines.append(f"- Decision action: {fields['decision.action']['display']} — {fields['decision.reason']['display']}")
+    lines.append(f"- Research mode: {fields['meta.research_mode']['display']}; Positive action certification gate: {fields['positive_action_certification.gate_status']['display']}")
+    lines.append(f"- Adversarial review gate: {fields['adversarial_review.gate_status']['display']}; review state: {fields['adversarial_review.review_state']['display']}; stale: {fields['adversarial_review.stale']['display']}; identity_authenticated: {fields['adversarial_review.identity_authenticated']['display']}; unresolved major/critical: {fields['adversarial_review.unresolved_major_count']['display']}")
     lines.append(f"- Source status: {fields['meta.source_status']['display']}; Economic status: {fields['meta.economic_status']['display']}; Review state: {fields['meta.review_state']['display']}")
     lines.append(f"- Model applicability: {fields['meta.model_applicability']['display']} — {fields['meta.applicability_basis']['display']}")
     lines.append(f"- Market price: {fields['market.price']['display']}")
@@ -568,8 +594,10 @@ def render_markdown(report_data):
     lines.append('## 10. 独立反方审查状态')
     lines.append('')
     adv = d.get('adversarial_review') or {}
+    lines.append(f"- Adversarial review validity gate: {fields['gate.adversarial_review.status']['display']}; positive action certification gate: {fields['gate.positive_action_certification.status']['display']}")
+    lines.append(f"- Reviewer identity_authenticated: {fields['adversarial_review.identity_authenticated']['display']} (not authenticated locally; adversarial AI review is not a human review)")
     if not adv.get('present'):
-        lines.append('- No adversarial review submitted; not treated as approval.')
+        lines.append('- Adversarial review missing: not treated as approval; positive action certification is blocked until a current independent adversarial review has no unresolved CRITICAL/MAJOR findings.')
     else:
         lines.append(f"- Rounds: {adv.get('rounds')}; latest status: {adv.get('latest_status')}; stale: {adv.get('stale')}; identity_authenticated: {adv.get('identity_authenticated')}")
         reviews_list = adv.get('reviews') or []
@@ -801,6 +829,8 @@ def verify_report(result, manifest, data=None, markdown=None, data_bytes=None, m
             if expected_adversarial_review is not _UNSET:
                 if canonical(data.get('adversarial_review')) != canonical(expected_adversarial_review):
                     errors.append('report data adversarial review differs from current workflow review summary')
+                if 'adversarial_review_summary' in result and canonical(result.get('adversarial_review_summary')) != canonical(expected_adversarial_review):
+                    errors.append('frozen evaluation adversarial summary differs from current workflow review summary')
             if canonical(data.get('adversarial_review')) != canonical(manifest.get('adversarial_review')):
                 errors.append('report data adversarial review differs from manifest')
             try:

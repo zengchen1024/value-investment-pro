@@ -11,7 +11,7 @@ def model():
     return dict(unit='CNY_bn',share_unit='shares_bn',base_year=2026,valuation_date='2026-12-31',base=dict(revenue=100,nwc=-10,cash=40,debt=20,shares=2,ppe=40,equity=60,minority_equity=5,investments=10),bridge=dict(BRIDGE),years=[dict(year=y,volume_growth=.05,price_growth=.01,ebit_margin=.15,tax_rate=.2,da=4,capex=5,nwc_ratio=-.1,interest_rate=.03,investment_income=.2,minority_profit=.5,minority_dividend=.2,payout=.4,buyback=.5,buyback_price=30,debt_change=0) for y in range(2027,2037)],terminal=dict(growth=.02,incremental_roic=.15),wacc=.09,exit_pe=12,price=30,required_return=.15,margin=.25,minimum_cash=8)
 
 def decision():
-    return dict(held=True,checks={k:dict(status='PASS',basis='synthetic test evidence') for k in ('evidence','audit','quality','fatal_risk_absent','opportunity','return','margin')},risk_policy=dict(weight=.1,loss_budget=.15,stress_decline=.7,user_confirmed=True,proposed_weight=.15))
+    return dict(held=True,checks={k:dict(status='PASS',basis='synthetic test evidence') for k in ('evidence','audit','quality','fatal_risk_absent','opportunity','return','margin','adversarial_review','positive_action_certification')},risk_policy=dict(weight=.1,loss_budget=.15,stress_decline=.7,user_confirmed=True,proposed_weight=.15))
 
 def ev():return dict(id='1',metric='revenue',scope='consolidated',value=423.7,unit='CNY_bn',published_at='2026-03-10',period_end='2025-12-31',source='https://example.com/report',locator='p. 1',grade='A')
 def fact():return dict(evidence_id='1',metric='revenue',scope='consolidated',raw_value=4237,raw_unit='CNY_100m',value=423.7,unit='CNY_bn',period_end='2025-12-31')
