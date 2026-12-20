@@ -27,3 +27,12 @@
 - Added versioned SQLite schema lifecycle (`src/vip/schema.py`, `src/vip/database.py`): classifies blank/legacy v0/current v1/unknown/future schemas, initializes new databases to v1, keeps legacy v0 readable/writable, refuses unknown/future schemas, and provides transactional ordered migrations with rollback and automatic verified pre-migration backups.
 - Added human-operator `vip db status|check|backup|migrate [--dry-run]|restore` commands (not exposed through MCP). Backup uses the SQLite online backup API and a manifest with schema/package version, timestamp, size, SHA-256, integrity result and table counts; restore validates and only writes to a new path.
 - Updated `.gitignore`, added repeatable offline test entry `scripts/run_tests.py` and simple CI workflow (Python 3.10/3.14 offline + optional PDF job); documented migration/backup/restore in `docs/v4/DB-MIGRATION.md` and ADR-007.
+
+# 4.0.0.dev0 — P1 data quality and real-data acceptance
+
+- Price acquisition keeps Eastmoney primary with bounded retry and adds a disclosed free Tencent unadjusted kline fallback; detailed balance mapping now provides share count and minority equity; `doctor` and `collect_company` surface fallback as degraded/partial.
+- Incremental archive reuse covers financials, prices, filings, profile/universe and PDF downloads, with `refresh`, cache flags, updated observation time (A→B→A), `%PDF-` validation, and `ArchiveIntegrityError` propagation so tampering is not masked by fallback.
+- Snapshots dedupe logically identical observations across raw snapshots, use deterministic sorted conflict/provider handling, include revision history in `snapshot_id`, and record `superseded` versions; later-published revisions preserve old cutoffs and same-publication/backdated corrections surface as explicit conflicts.
+- Metrics add all-fact period coverage, canonical unit/scope checks, `evidence_meta`, strict balance/EPS tolerances, shares/minority-equity missing tracking, four numeric anomaly codes plus scope/unit anomalies, and formula/mapping version fields. Primary suggestions/verification bind expected values to archived vendor facts, include numeric index/provenance, add minority-equity scanning, and keep EPS auto-matching/UNKNOWN until column semantics are reviewed.
+- Added offline regressions (`test_p1_providers.py`, `test_p1_data.py`, `test_p1_metrics.py`, doctor fallback test) and live three-company acceptance/endpoint evidence under `docs/v4/status/P1-*`. No financial model/valuation/decision rules or real user databases were modified; P2 not started.
+

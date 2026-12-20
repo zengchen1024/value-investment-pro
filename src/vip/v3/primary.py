@@ -134,8 +134,30 @@ def verify_claim(store, claim, cutoff):
     col = claim['numeric_index']
     need(type(col) is int and 0 <= col < len(row['raw_numbers']), 'invalid numeric index')
     v = normalize_local(row['raw_numbers'][col].replace(',', ''), claim['raw_unit'])
-    need(close(v, claim['expected_value'], .0005), 'primary numeric mismatch')
-    return {'metric': claim['metric'], 'value': v, 'symbol': r['symbol'], 'published': f['published'],
-            'pdf_sha256': r['digest'], 'raw_id': r['id'], 'page': page, 'line': row['line'],
-            'numeric_index': col, 'row': row, 'status': 'NUMERIC_MATCH', 'semantic_status': 'UNKNOWN',
-            'warning': 'Column, reporting period, scope and footnote interpretation still require independent review.'}
+    expected = numeric(claim['expected_value'])
+    vendor_fact_id = claim.get('vendor_fact_id')
+    vendor_fact = None
+    if vendor_fact_id is not None:
+        need(isinstance(vendor_fact_id, str) and vendor_fact_id, 'invalid vendor_fact_id')
+        fr = store.db.execute('SELECT f.*, r.provider AS provider FROM facts f JOIN raw r ON r.id=f.raw_id WHERE f.id=?', (vendor_fact_id,)).fetchone()
+        need(fr is not None, 'vendor fact missing')
+        vendor_fact = dict(fr)
+        need(vendor_fact['symbol'] == r['symbol'] and vendor_fact['metric'] == claim['metric'], 'vendor fact binding mismatch')
+        if 'period' in claim:
+            need(vendor_fact['period'] == day(claim['period']), 'vendor fact period mismatch')
+        if 'scope' in claim:
+            need(claim['scope'] == vendor_fact['scope'], 'vendor fact scope mismatch')
+        need(vendor_fact['published'] <= cutoff, 'vendor fact future publication')
+        need(close(vendor_fact['value'], expected, 1e-9), 'expected_value not bound to vendor fact')
+        expected_source = 'archived_fact'
+    else:
+        expected_source = 'caller_supplied'
+    need(close(v, expected, .0005), 'primary numeric mismatch')
+    result = {'metric': claim['metric'], 'value': v, 'symbol': r['symbol'], 'published': f['published'],
+              'pdf_sha256': r['digest'], 'raw_id': r['id'], 'page': page, 'line': row['line'],
+              'numeric_index': col, 'expected_value': expected, 'expected_value_source': expected_source,
+              'vendor_fact_id': vendor_fact_id, 'row': row, 'status': 'NUMERIC_MATCH', 'semantic_status': 'UNKNOWN',
+              'warning': 'Column, reporting period, scope and footnote interpretation still require independent review.'}
+    if vendor_fact is not None:
+        result['vendor_fact'] = {k: vendor_fact[k] for k in ('id', 'metric', 'period', 'published', 'scope', 'unit', 'value', 'provider', 'raw_id')}
+    return result

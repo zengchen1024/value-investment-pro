@@ -130,11 +130,12 @@ The offline demo (`vip demo`) is synthetic and must return DEFER. `tests/ONLINE-
 
 ## 7. Implemented and tested locally
 
-- Fixed-host HTTP adapters: CNINFO index/PDF; Eastmoney three statement fields and raw daily prices; optional Tushare second-source and daily valuation history; explicit-unit local imports.
-- SQLite raw snapshots, raw value/units, dates, source locations and hashes; deterministic reparse, same-date and cross-provider discrepancy detection, disclosure-date filtering, quarterly/TTM, margin, FCF and balance checks.
+- Fixed-host HTTP adapters: CNINFO index/PDF; Eastmoney detailed three-statement fields (including share count and minority equity) and raw daily prices; Tencent unadjusted daily-close fallback with disclosed source when the Eastmoney quote host fails; optional Tushare second-source and daily valuation history; explicit-unit local imports.
+- SQLite raw snapshots, raw value/units, dates, source locations and hashes; deterministic reparse, same-date and cross-provider discrepancy detection, disclosure-date filtering, quarterly/TTM, margin, FCF and tight balance/scope/unit checks, missing-value and anomaly records with evidence metadata.
 - Original PDF candidate discovery and numeric match linked to official index and hash; semantic validity remains separately reviewed. No fabricated review flags.
 - Retained V2.1 unified annual forecast with 4 scenario flow, FCFF, investor returns, valuation, liquidity, equity bridge, terminal reinvestment and three-state risk; independent Decimal statement rebuild from assumptions.
 - Candidate run archive and actual recomputation for opportunity comparison; current universe, local accounting screen, historical valuation percentile (optional data), research-only walk-forward simulator and archive-derived simple score.
+- Incremental archive reuse for repeated requests with explicit `refresh` support and disclosed price-source fallback, deterministic snapshot IDs/revision history, formula-versioned metrics with missing-value/anomaly records. P1 live acceptance records three non-financial companies (300750.SZ, 600519.SH, 000333.SZ) in `docs/v4/status/P1-*-acceptance.json`/`P1-01-real-data-acceptance.json`; PDF numeric matches are vendor-fact bound and never semantic certification.
 - Local MCP/CLI with 29 registered tools, subprocess handshake/list/call test, offline demo, tests and live smoke check log. All financial decisions are review actions, never automated orders.
 
 ## 8. Scope and limitations

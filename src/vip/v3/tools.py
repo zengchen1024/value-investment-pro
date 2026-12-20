@@ -141,18 +141,28 @@ def t_claim_candidates(db,symbol,cutoff,period,filing_id,raw_id):
     from .store import day
     from ..engine import close
     day(period);need(period<=cutoff,'future period');r=db.raw(raw_id);need(r['symbol']==symbol and r['kind']=='pdf' and r['provider']=='cninfo','not matching archived report');snap=data.snapshot(db,symbol,cutoff);facts={f['metric']:f for f in snap['facts'] if f['period']==period};pages=providers.extract_pdf(db,raw_id)['pages'];contexts=primary.page_contexts(pages);out={};missing=[]
-    for metric in pipeline.ACTUAL:
-        f=facts.get(metric);hits=[];units=('CNY/share',) if metric=='eps' else ('shares','shares_10000','shares_100m') if metric in ('shares','eps_basis_shares') else ('CNY','CNY_thousand','CNY_10000','CNY_million','CNY_100m')
+    scan_metrics=tuple(dict.fromkeys((*pipeline.ACTUAL,'minority_equity')))
+    manual_column_review={'eps':'EPS rows may show single-quarter vs year-to-date values; automatic numeric matching withheld until column/period semantics are independently verified.'}
+    manual_review={m:manual_column_review[m] for m in scan_metrics if m in manual_column_review}
+    for metric in scan_metrics:
+        if metric in manual_column_review:
+            missing.append(metric);continue
+        f=facts.get(metric)
+        if f is None:
+            missing.append(metric);continue
+        hits=[];units=('CNY/share',) if metric=='eps' else ('shares','shares_10000','shares_100m') if metric in ('shares','eps_basis_shares') else ('CNY','CNY_thousand','CNY_10000','CNY_million','CNY_100m')
         for p,ctx in zip(pages,contexts):
             for u in units:
                 for row in primary.row_candidates(p['text'],metric,u,prior_unit=ctx):
                     for i,n in enumerate(row['raw_numbers']):
                         v=primary.normalize_local(n.replace(',',''),u)
-                        if f is not None and not close(v,f['value'],.0005):continue
-                        hits.append({'raw_id':raw_id,'filing_id':filing_id,'symbol':symbol,'period':period,'metric':metric,'scope':f['scope'] if f else 'UNCONFIRMED','page':p['page'],'line':row['line'],'raw_unit':u,'numeric_index':i,'expected_value':v,'row_text':row['text'],'vendor_fact_id':f['id'] if f else None})
+                        if not close(v,f['value'],.0005):continue
+                        hits.append({'raw_id':raw_id,'filing_id':filing_id,'symbol':symbol,'period':period,'metric':metric,'scope':f['scope'],'page':p['page'],'line':row['line'],'raw_unit':u,'numeric_index':i,'expected_value':f['value'],'extracted_value':v,'row_text':row['text'],'vendor_fact_id':f['id'],'expected_value_source':{'kind':'archived_snapshot_fact','fact_id':f['id'],'value':f['value'],'unit':f['unit'],'period':f['period'],'published':f['published'],'scope':f['scope'],'provider':f.get('provider'),'raw_id':f.get('raw_id')}})
         if hits:out[metric]={'count':len(hits),'candidates':hits[:12],'semantic_status':'UNKNOWN'}
         else:missing.append(metric)
-    return {'suggestions':out,'missing':missing,'warning':'Never auto-select first numeric match. Verify statement heading, period, column, scope and unit. Without a vendor fact, candidate values are unconfirmed.'}
+    result={'suggestions':out,'missing':missing,'warning':'Never auto-select first numeric match. Only candidates bound to an archived snapshot fact are emitted; metrics without a vendor fact are not matched from PDF values alone. Verify statement heading, period, column, scope and unit.'}
+    if manual_review:result['manual_review']=manual_review
+    return result
 
 @tool('calculate_roic','Calculate after-tax operating return on average invested capital from explicit capital bridge inputs; reject meaningless small/nonpositive denominator.',obj(core_ebit=N,tax_rate=N,opening_invested_capital=N,closing_invested_capital=N,revenue=N))
 def t_roic(db,core_ebit,tax_rate,opening_invested_capital,closing_invested_capital,revenue):

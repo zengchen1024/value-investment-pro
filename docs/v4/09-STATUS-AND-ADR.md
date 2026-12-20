@@ -3,11 +3,11 @@
 ## 当前状态
 - 计划版本：V4.0 工程设计基线。
 - 目标仓库：value-investment-pro / dev。
-- 当前 HEAD：`dev` 分支 P0-03 完成提交（P0-02 起始 HEAD `a25d281`，P0-02 补修提交 `67f0505`；具体哈希以 `git log -1` 为准）。
-- 当前任务：P0 补修（迁移提交前完整性验证、schema 外键/索引/异常对象强化、空库初始化原子性与故障注入测试）已完成；P1-01/P1-02/P1-03 实施中（用户已授权连续执行整个 P1）。P0-03 已完成开发并提交，待独立审查；P0-02 已通过独立审查并补修关闭。
-- 已有实现：V3.0.0 核心业务模块已迁入可安装包 `src/vip/`（提供 `vip` 与 `vip-mcp`）；`scripts/` 保留为兼容包装；Skill 已独立到 `skills/value-investing-pro/`；配置优先级、stderr 日志、doctor 临时库/退出码基线已完成；`vip build-case` 配置传递与 `--offline` 语义已补修；版本语义（包 4.0.0.dev0 / API 3.0.0 / 模型 2.1.0 / MCP 协议会话协商 / Schema 当前 1、legacy 0）已明确；P0-03 新增 `src/vip/schema.py`、`src/vip/database.py`、`vip db status|check|backup|migrate|restore`、事务化迁移与自动验证备份、未知/未来 schema 拒绝、只读检查、离线测试入口与 CI 工作流。实际盘点见 `docs/v4/BASELINE-ACTUAL.md`，P0-01 已通过独立审查。
-- 当前阻塞：P0-03 无阻塞。真实数据源方面 `eastmoney_price` 在 P0-02 实测仍失败（留给 P1-01）；Tushare 无 token 未验证；`10-BASELINE.md` 所述 V2.1 历史 ZIP 不在当前仓库；本地环境只有 Python 3.14.4，声明最低 3.10 未在本地执行（CI 已配置 3.10/3.14）；默认路径既有 SQLite 文件未触碰，去留待负责人决定。
-- 用户待批准：P1-01 及后续阶段、默认路径历史冒烟 SQLite 文件的保留/清理、重大方法论/数据破坏/风险政策变更。
+- 当前 HEAD：`dev` 分支 P1-03 完成提交（P0 加固 `106865c`，P1-01 `a7d0f3f`，P1-02 `532a414`，P1-03 提交后以 `git log -1` 为准）。
+- 当前任务：P0 补修与整个 P1（P1-01/P1-02/P1-03）均已完成开发、独立子代理审查、修复与提交；P1 统一阶段报告/测试日志/Git 摘要/源码 ZIP 待最终生成。未授权进入 P2，当前停止在 P1 末尾。
+- 已有实现：V3.0.0 核心业务模块已迁入可安装包 `src/vip/`（提供 `vip` 与 `vip-mcp`）；`scripts/` 保留为兼容包装；Skill 已独立到 `skills/value-investing-pro/`；配置优先级、stderr 日志、doctor 临时库/退出码基线已完成；`vip build-case` 配置传递与 `--offline` 语义已补修；版本语义（包 4.0.0.dev0 / API 3.0.0 / 模型 2.1.0 / MCP 协议会话协商 / Schema 当前 1、legacy 0）已明确；P0-03 新增 `src/vip/schema.py`、`src/vip/database.py`、`vip db status|check|backup|migrate|restore`、事务化迁移与自动验证备份、未知/未来 schema 拒绝、只读检查、离线测试入口与 CI 工作流；P0 加固将迁移/空库初始化验证移至提交前并强化 schema 外键/索引/异常对象与故障注入测试；P1-01 保留 Eastmoney 主源重试并增加披露的 Tencent 不复权 K 线回退、详细资产负债表股数/少数股东权益映射与三家真实数据验收；P1-02 完成归档复用/refresh、逻辑观测去重、确定性 snapshot_id/revision/superseded、raw 完整性错误传播与增量验收；P1-03 完成全期间指标、scope/unit/容差校验、evidence_meta、缺失与异常记录、vendor fact 绑定 PDF 数字匹配（EPS 保守 UNKNOWN）及真实验收。实际盘点见 `docs/v4/BASELINE-ACTUAL.md`，P0-01 已通过独立审查；P0-02/03 已由独立审查/测试覆盖，P1 各任务均经独立子代理审查并修复。
+- 当前阻塞：P1 无阻塞。`push2his.eastmoney.com` 在本环境仍间歇性 `RemoteDisconnected`，已通过主源重试 + 披露的 Tencent 回退处理，三家验收中行情来源/raw 摘要如实记录；Tushare 无 token 未验证；`10-BASELINE.md` 所述 V2.1 历史 ZIP 不在当前仓库；本地环境只有 Python 3.14.4，声明最低 3.10 未在本地执行（CI 已配置 3.10/3.14）；默认路径既有 SQLite 文件未触碰，去留待负责人决定；P1 仅覆盖三家非金融企业小样本与有限分页公告，不构成全市场/语义认证。
+- 用户待批准：P1 阶段审查/验收、P2 是否启动、默认路径历史冒烟 SQLite 文件的保留/清理、重大方法论/数据破坏/风险政策变更。
 
 ## 初始设计决策（建议随文档提交确认）
 | ADR | 决策 | 理由/代价 |
@@ -55,3 +55,8 @@ P0-01 额外附当前模块映射、现有修复证据、旧测试兼容情况�
 - 2026-12-20：P0-03（数据库版本管理、备份恢复、迁移机制及工程测试规范）完成开发，等待独立审查。交付：`src/vip/schema.py`、`src/vip/database.py`、`Store` schema 校验（拒绝未知/未来、legacy 兼容、不自动迁移）、`vip db status|check|backup|migrate [--dry-run]|restore`、SQLite 在线备份+manifest、恢复校验与新路径限制、事务迁移/失败回滚/自动迁移前备份、`.gitignore` 强化、`scripts/run_tests.py`、`.github/workflows/ci.yml`、`docs/v4/DB-MIGRATION.md`、`ADR-007`、`docs/v4/status/P0-03.md` 与迁移/备份恢复演练证据。未修改财务模型/估值/决策规则，未触碰真实用户数据库，未 push。
 
 - 2026-12-20：P0 补充加固（独立审查修复）完成：`database.py` 将结构/外键/完整性/记录哈希验证全部移至迁移事务 COMMIT 前（失败回滚）；`schema.py` 增加规范化 SQL DDL 对比（CHECK/UNIQUE/COLLATE/DEFERRABLE/ON CONFLICT）、`PRAGMA foreign_key_list` 外键校验、`PRAGMA index_xinfo` 索引字段/方向/排序规则校验、异常 schema 对象与 `sqliteX` 名称识别；`Store` 空库初始化显式事务并在提交前验证；新增故障注入回归测试（内容损坏、外键孤儿、结构异常、空库初始化/Store 初始化失败注入）。未改财务模型/决策规则，未触真实库，未 push。随后按用户授权连续进入 P1。
+- 2026-12-20：P0 补充加固提交完成（commit `106865c`）：迁移/空库初始化逻辑验证均在事务提交前完成并失败回滚，schema 校验强化 DDL/外键/索引/异常对象识别，新增故障注入/原子性回归；随后按用户授权连续执行 P1。
+- 2026-12-20：P1-01 完成并提交（commit `a7d0f3f`）：Eastmoney `push2his` 主源一次重试 + 固定 HTTPS 主机 Tencent 不复权 K 线披露回退；详细资产负债表映射 `shares`/`minority_equity`；doctor/collect_company 暴露回退降级；HTTP-200 解析失败不缓存、重试捕获断连、legacy 映射复验、可见缓存复用、跨源主源优先；独立子代理审查 10 项全部修复；三家非金融企业真实联网验收与接口调查证据记录于 `docs/v4/status/P1-01*`。
+- 2026-12-20：P1-02 完成并提交（commit `532a414`）：归档复用/refresh（financials/prices/filings/profile/universe/download_filing）、缓存最新观测时间、`ArchiveIntegrityError` 不被回退掩盖、快照跨 raw 逻辑观测去重、冲突/provider 排序确定性、`snapshot_id` 覆盖修订历史、`superseded` 标记、filings 缓存标志；同发布日回填修订显式冲突并如实文档化限制；独立子代理审查 10 项全部修复；`tests/test_p1_data.py` 15 项与真实增量验收 `docs/v4/status/P1-02*`。
+- 2026-12-20：P1-03 完成并提交（提交后哈希见 `git log -1`）：`data.metrics` 全期间并集、scope/unit 规范校验与异常、`evidence_meta`、严格 balance（1e-9 相对/1e-6 绝对）与 EPS（2% 相对、同 scope）容差、`CORE_METRICS` 增 shares/minority、四类业务异常测试；`suggest_primary_claims` 仅绑定归档 vendor fact、EPS 不自动匹配、扫描 minority_equity；`verify_claim` 校验 vendor_fact_id 绑定；独立子代理审查 9 项全部修复；`tests/test_p1_metrics.py` 12 项与三家真实验收/PDF vendor-backed 匹配 `docs/v4/status/P1-03*`（EPS/每股加权股数缺失保持 UNKNOWN；语义状态 UNKNOWN）。
+- 2026-12-20：P1 统一阶段报告、实际测试日志、Git 变更摘要与 dev 源码 ZIP 生成后暂停，不进入 P2（详见 `docs/v4/status/P1-STAGE-REPORT.md` 及最终交付说明）。

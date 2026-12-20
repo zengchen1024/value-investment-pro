@@ -1,0 +1,2316 @@
+{
+  "generated_at_utc": "2026-12-20T00:37:58Z",
+  "scope": {
+    "symbols": [
+      "300750.SZ",
+      "600519.SH",
+      "000333.SZ"
+    ],
+    "start": "2025-01-01",
+    "cutoff": "2026-12-18",
+    "period": "2026-09-30"
+  },
+  "live_requests": true,
+  "mock_data": false,
+  "companies": {
+    "300750.SZ": {
+      "filings_checked": 150,
+      "snapshot_id": "2cd5097365cd5847d2735f22d782a8e4a3e659b70fd5fa56b6c7c46c43ddf38f",
+      "snapshot_repeatable": true,
+      "metrics_repeatable": true,
+      "formula_version": "vip-metrics-1",
+      "mapping_version": "eastmoney-map-2",
+      "semantic_review": "NOT_CERTIFIED (numeric checks only)",
+      "conflicts": 0,
+      "total_anomalies": 0,
+      "anomaly_codes": [],
+      "metrics": {
+        "revenue": 442.137424,
+        "cost": 341.695013,
+        "net_income_parent": 64.530063,
+        "ocf": 61.62548700000001,
+        "capex": 42.167472000000004,
+        "assets": 1183.173567,
+        "liabilities": 759.9568,
+        "equity": 423.216766,
+        "shares": 4.62725,
+        "minority_equity": 36.335776,
+        "fcf": 19.458015000000003,
+        "gross_margin": 0.2271746419728541,
+        "net_margin": 0.1459502396702795,
+        "ttm_revenue": 582.7672709999999,
+        "quarter_revenue": 165.220844,
+        "ttm_net_income_parent": 87.697236,
+        "quarter_net_income_parent": 21.246060999999997,
+        "ttm_ocf": 114.18503900000003,
+        "quarter_ocf": 1.4086360000000013,
+        "ttm_capex": 54.42425000000001,
+        "quarter_capex": 17.094700000000003
+      },
+      "missing_fields": [
+        "eps",
+        "eps_basis_shares"
+      ],
+      "checks": {
+        "balance": "PASS",
+        "eps_consistency": "UNKNOWN"
+      },
+      "anomalies": [],
+      "missing_not_zero": true,
+      "evidence_ids": {
+        "revenue": [
+          "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624"
+        ],
+        "cost": [
+          "39a6b983b89ea6aef8f6866ddc78bbf8ffcd20bb5563892303fe459f9b9873a9"
+        ],
+        "net_income_parent": [
+          "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5"
+        ],
+        "ocf": [
+          "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00"
+        ],
+        "capex": [
+          "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521"
+        ],
+        "assets": [
+          "f60cfce8e2315b2226179fc531f7f3c4f22333839128a76b2a358e94fc7e052d"
+        ],
+        "liabilities": [
+          "68fe2a23ce97134538d7171b55e48f1f0af92a6573c6e31823b034118cd0bd14"
+        ],
+        "equity": [
+          "3112d700b734e79a0f8683f737314f828cbc773fbad6b052166a726a3ade35ae"
+        ],
+        "shares": [
+          "06adfa89aaf87c6b24313c3dba2f9d1c67269ab3ab15d648c729bb970cc69b92"
+        ],
+        "minority_equity": [
+          "27850ad1899d52ff17ec46b9011cee1bfcedaa73d8177dcb2e8ecd5907a5be96"
+        ],
+        "fcf": [
+          "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+          "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521"
+        ],
+        "gross_margin": [
+          "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+          "39a6b983b89ea6aef8f6866ddc78bbf8ffcd20bb5563892303fe459f9b9873a9"
+        ],
+        "net_margin": [
+          "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+          "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5"
+        ],
+        "ttm_revenue": [
+          "2a6937d98f665f68d20d1795f6f1d06cebf645bc5e9a20cd07d07a611368e869",
+          "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+          "6ed6bd5948b2598f7ec2667e19ea480d38b0d94c8c80e5de3d658f38d65af364"
+        ],
+        "quarter_revenue": [
+          "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+          "36a36c6ed2600ffb15030329b42e0566370db34bd30fd5b908ea41b9185e7501"
+        ],
+        "ttm_net_income_parent": [
+          "512476fb7c26f102f53fe39583d85072cf51cf14929f8f87cd10e9afc73eb0ec",
+          "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5",
+          "cadc3fa00eb8cbea10a0317b29ff82168923a977c89e8e674b4144f5d28f568d"
+        ],
+        "quarter_net_income_parent": [
+          "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5",
+          "9558d91be9d34384949b5f2012910efcdf67c275084928766d8dcf772a73a341"
+        ],
+        "ttm_ocf": [
+          "c23e85950a3bb805014033b9736ec71e1321dcd7cd8d9e5d000dfa898a9b52c9",
+          "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+          "1620bb404729c03f0db37da2b013595198abd43ffa5a06c6762dd05f9db5324e"
+        ],
+        "quarter_ocf": [
+          "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+          "bc7c853889cc1671baebd71e0972ecc1b2d73923fdfb7793c7f2dfd618e21587"
+        ],
+        "ttm_capex": [
+          "114da9b74d3b76fd479fb009c8193a9361d7083961c48b864d96435a8b6654b1",
+          "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521",
+          "828a5567694b914cc023a7eb8d03f38d4183d42ccafc80be5127d2481c34f92f"
+        ],
+        "quarter_capex": [
+          "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521",
+          "51e856eb4afbde01af412b3c6f679972356aead20b137a0cc41f512428b73220"
+        ]
+      },
+      "evidence_meta": {
+        "revenue": [
+          {
+            "id": "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "cost": [
+          {
+            "id": "39a6b983b89ea6aef8f6866ddc78bbf8ffcd20bb5563892303fe459f9b9873a9",
+            "metric": "cost",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "net_income_parent": [
+          {
+            "id": "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "ocf": [
+          {
+            "id": "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "capex": [
+          {
+            "id": "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "assets": [
+          {
+            "id": "f60cfce8e2315b2226179fc531f7f3c4f22333839128a76b2a358e94fc7e052d",
+            "metric": "assets",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "68fe2a23ce97134538d7171b55e48f1f0af92a6573c6e31823b034118cd0bd14",
+            "metric": "liabilities",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "equity": [
+          {
+            "id": "3112d700b734e79a0f8683f737314f828cbc773fbad6b052166a726a3ade35ae",
+            "metric": "equity",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "shares": [
+          {
+            "id": "06adfa89aaf87c6b24313c3dba2f9d1c67269ab3ab15d648c729bb970cc69b92",
+            "metric": "shares",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "shares_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "minority_equity": [
+          {
+            "id": "27850ad1899d52ff17ec46b9011cee1bfcedaa73d8177dcb2e8ecd5907a5be96",
+            "metric": "minority_equity",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "fcf": [
+          {
+            "id": "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "gross_margin": [
+          {
+            "id": "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "39a6b983b89ea6aef8f6866ddc78bbf8ffcd20bb5563892303fe459f9b9873a9",
+            "metric": "cost",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "net_margin": [
+          {
+            "id": "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_revenue": [
+          {
+            "id": "2a6937d98f665f68d20d1795f6f1d06cebf645bc5e9a20cd07d07a611368e869",
+            "metric": "revenue",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-03-10",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "6ed6bd5948b2598f7ec2667e19ea480d38b0d94c8c80e5de3d658f38d65af364",
+            "metric": "revenue",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_revenue": [
+          {
+            "id": "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "36a36c6ed2600ffb15030329b42e0566370db34bd30fd5b908ea41b9185e7501",
+            "metric": "revenue",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-07-25",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_net_income_parent": [
+          {
+            "id": "512476fb7c26f102f53fe39583d85072cf51cf14929f8f87cd10e9afc73eb0ec",
+            "metric": "net_income_parent",
+            "period": "2025-12-31",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-03-10",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "cadc3fa00eb8cbea10a0317b29ff82168923a977c89e8e674b4144f5d28f568d",
+            "metric": "net_income_parent",
+            "period": "2025-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_net_income_parent": [
+          {
+            "id": "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "9558d91be9d34384949b5f2012910efcdf67c275084928766d8dcf772a73a341",
+            "metric": "net_income_parent",
+            "period": "2026-06-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-07-25",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_ocf": [
+          {
+            "id": "c23e85950a3bb805014033b9736ec71e1321dcd7cd8d9e5d000dfa898a9b52c9",
+            "metric": "ocf",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-03-10",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "1620bb404729c03f0db37da2b013595198abd43ffa5a06c6762dd05f9db5324e",
+            "metric": "ocf",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_ocf": [
+          {
+            "id": "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "bc7c853889cc1671baebd71e0972ecc1b2d73923fdfb7793c7f2dfd618e21587",
+            "metric": "ocf",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-07-25",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_capex": [
+          {
+            "id": "114da9b74d3b76fd479fb009c8193a9361d7083961c48b864d96435a8b6654b1",
+            "metric": "capex",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-03-10",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "828a5567694b914cc023a7eb8d03f38d4183d42ccafc80be5127d2481c34f92f",
+            "metric": "capex",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_capex": [
+          {
+            "id": "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-21",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "51e856eb4afbde01af412b3c6f679972356aead20b137a0cc41f512428b73220",
+            "metric": "capex",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-07-25",
+            "provider": "eastmoney"
+          }
+        ]
+      },
+      "evidence_sample": {
+        "revenue": {
+          "fact_id": "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 442.137424,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "raw_id": "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a"
+        },
+        "net_income_parent": {
+          "fact_id": "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 64.530063,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "raw_id": "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a"
+        },
+        "assets": {
+          "fact_id": "f60cfce8e2315b2226179fc531f7f3c4f22333839128a76b2a358e94fc7e052d",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 1183.173567,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_ASSETS",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9"
+        },
+        "liabilities": {
+          "fact_id": "68fe2a23ce97134538d7171b55e48f1f0af92a6573c6e31823b034118cd0bd14",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 759.9568,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_LIABILITIES",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9"
+        },
+        "equity": {
+          "fact_id": "3112d700b734e79a0f8683f737314f828cbc773fbad6b052166a726a3ade35ae",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 423.216766,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_EQUITY",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9"
+        },
+        "ocf": {
+          "fact_id": "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 61.62548700000001,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "raw_id": "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b"
+        },
+        "capex": {
+          "fact_id": "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 42.167472000000004,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "raw_id": "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b"
+        },
+        "shares": {
+          "fact_id": "06adfa89aaf87c6b24313c3dba2f9d1c67269ab3ab15d648c729bb970cc69b92",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 4.62725,
+          "unit": "shares_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/SHARE_CAPITAL",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9"
+        },
+        "minority_equity": {
+          "fact_id": "27850ad1899d52ff17ec46b9011cee1bfcedaa73d8177dcb2e8ecd5907a5be96",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 36.335776,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/MINORITY_EQUITY",
+          "raw_id": "0ff02e9ceb5fc5f450aaca73cd1a7aed977000f3700299ec7a56ba5b048ca0b9"
+        },
+        "ttm_revenue": {
+          "fact_id": "2a6937d98f665f68d20d1795f6f1d06cebf645bc5e9a20cd07d07a611368e869",
+          "period": "2025-12-31",
+          "published": "2026-03-10",
+          "value": 423.701834,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/3/TOTAL_OPERATE_INCOME",
+          "raw_id": "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a"
+        },
+        "quarter_revenue": {
+          "fact_id": "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 442.137424,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "raw_id": "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a"
+        },
+        "quarter_net_income_parent": {
+          "fact_id": "aceaa949eea546cf202e15b933e26fce85a8574343822a0c5a4de5143b1176a5",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 64.530063,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "raw_id": "c8b1f89e544c77162751200a141fddd39b6fced6df0910b1310e9a0156cd215a"
+        },
+        "quarter_ocf": {
+          "fact_id": "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 61.62548700000001,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "raw_id": "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b"
+        },
+        "quarter_capex": {
+          "fact_id": "c2fb1201f1893db0b462d061180479e5e8b4635262e04e6ec1c60493d388a521",
+          "period": "2026-09-30",
+          "published": "2026-10-21",
+          "value": 42.167472000000004,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "raw_id": "e7a2d8035c10a500e6ceb7717f56cc5cbd0fd16940e58167b87cdd93bbd0cb8b"
+        }
+      },
+      "pdf_primary": {
+        "report_title": "2026年三季度报告",
+        "published": "2026-10-21",
+        "filing_id": "1225613175",
+        "raw_id": "03e8444b23c7f61cd76c2c428af5aef46d921a83626f7c9f61b0a7da2b612e3f",
+        "bytes": 588939,
+        "suggestion_missing": [
+          "capex",
+          "shares",
+          "net_income_parent",
+          "eps_basis_shares",
+          "eps"
+        ],
+        "suggestion_counts": {
+          "revenue": 2,
+          "cost": 1,
+          "ocf": 1,
+          "assets": 1,
+          "liabilities": 1,
+          "equity": 1,
+          "minority_equity": 1
+        },
+        "manual_review": {
+          "eps": "EPS rows may show single-quarter vs year-to-date values; automatic numeric matching withheld until column/period semantics are independently verified."
+        },
+        "numeric_matches": [
+          {
+            "metric": "assets",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 1183.173567,
+            "numeric_index": 0,
+            "expected_value": 1183.173567,
+            "vendor_fact_id": "f60cfce8e2315b2226179fc531f7f3c4f22333839128a76b2a358e94fc7e052d",
+            "expected_value_source": "archived_fact",
+            "page": 7,
+            "line": 14,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_balance",
+            "row_text": "资产总计             1,183,173,567                 974,827,544",
+            "pdf_sha256": "476611fe240b90088319c852de4e89d8ab1537b858d2ffbca573af5f8c5419b3"
+          },
+          {
+            "metric": "cost",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 341.69501299999996,
+            "numeric_index": 0,
+            "expected_value": 341.695013,
+            "vendor_fact_id": "39a6b983b89ea6aef8f6866ddc78bbf8ffcd20bb5563892303fe459f9b9873a9",
+            "expected_value_source": "archived_fact",
+            "page": 3,
+            "line": 7,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_ytd",
+            "row_text": "营业成本   341,695,013   211,427,147  61.61% 随收入增加相应增加成本",
+            "pdf_sha256": "476611fe240b90088319c852de4e89d8ab1537b858d2ffbca573af5f8c5419b3"
+          },
+          {
+            "metric": "equity",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 423.216766,
+            "numeric_index": 0,
+            "expected_value": 423.216766,
+            "vendor_fact_id": "3112d700b734e79a0f8683f737314f828cbc773fbad6b052166a726a3ade35ae",
+            "expected_value_source": "archived_fact",
+            "page": 8,
+            "line": 35,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_balance",
+            "row_text": "所有者权益合计                423,216,766                 371,026,324",
+            "pdf_sha256": "476611fe240b90088319c852de4e89d8ab1537b858d2ffbca573af5f8c5419b3"
+          },
+          {
+            "metric": "liabilities",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 759.9567999999999,
+            "numeric_index": 0,
+            "expected_value": 759.9568,
+            "vendor_fact_id": "68fe2a23ce97134538d7171b55e48f1f0af92a6573c6e31823b034118cd0bd14",
+            "expected_value_source": "archived_fact",
+            "page": 8,
+            "line": 20,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_balance",
+            "row_text": "负债合计                759,956,800                 603,801,220",
+            "pdf_sha256": "476611fe240b90088319c852de4e89d8ab1537b858d2ffbca573af5f8c5419b3"
+          },
+          {
+            "metric": "minority_equity",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 36.335775999999996,
+            "numeric_index": 0,
+            "expected_value": 36.335776,
+            "vendor_fact_id": "27850ad1899d52ff17ec46b9011cee1bfcedaa73d8177dcb2e8ecd5907a5be96",
+            "expected_value_source": "archived_fact",
+            "page": 8,
+            "line": 34,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_balance",
+            "row_text": "少数股东权益                  36,335,776                   33,918,577",
+            "pdf_sha256": "476611fe240b90088319c852de4e89d8ab1537b858d2ffbca573af5f8c5419b3"
+          },
+          {
+            "metric": "ocf",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 61.625487,
+            "numeric_index": 0,
+            "expected_value": 61.62548700000001,
+            "vendor_fact_id": "d7d1eaf2b14053095a297c220fa84f0ae9a85cf4c479051ff869336241df0a00",
+            "expected_value_source": "archived_fact",
+            "page": 11,
+            "line": 34,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_ytd",
+            "row_text": "经营活动产生的现金流量净额                  61,625,487                   80,660,430",
+            "pdf_sha256": "476611fe240b90088319c852de4e89d8ab1537b858d2ffbca573af5f8c5419b3"
+          },
+          {
+            "metric": "revenue",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 442.13742399999995,
+            "numeric_index": 0,
+            "expected_value": 442.137424,
+            "vendor_fact_id": "a956d4cf94b6fd1ebdcffa5f334cadbd5269a08973389074ed667cbe40329624",
+            "expected_value_source": "archived_fact",
+            "page": 3,
+            "line": 6,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_ytd",
+            "row_text": "营业收入   442,137,424   283,071,987  56.19% 业务规模增长带动收入增加",
+            "pdf_sha256": "476611fe240b90088319c852de4e89d8ab1537b858d2ffbca573af5f8c5419b3"
+          }
+        ],
+        "vendor_backed_numeric_match_count": 7,
+        "eps_status": "UNKNOWN: automatic EPS numeric matching withheld; YTD vs single-quarter column semantics unverified"
+      }
+    },
+    "600519.SH": {
+      "filings_checked": 150,
+      "snapshot_id": "a7acbde9f11f4eb266f3222853f18b8b3933e5239e531d8da89ef1359932dcf8",
+      "snapshot_repeatable": true,
+      "metrics_repeatable": true,
+      "formula_version": "vip-metrics-1",
+      "mapping_version": "eastmoney-map-2",
+      "semantic_review": "NOT_CERTIFIED (numeric checks only)",
+      "conflicts": 0,
+      "total_anomalies": 0,
+      "anomaly_codes": [],
+      "metrics": {
+        "revenue": 133.28365250895,
+        "cost": 13.645718932900001,
+        "net_income_parent": 64.46742598195,
+        "ocf": 84.05897983228999,
+        "capex": 1.44999841496,
+        "assets": 318.30489188271997,
+        "liabilities": 37.883274859870006,
+        "equity": 280.42161702285,
+        "shares": 1.250081601,
+        "minority_equity": 9.21687648122,
+        "fcf": 82.60898141732999,
+        "gross_margin": 0.8976189601948095,
+        "net_margin": 0.48368591922869913,
+        "ttm_revenue": 174.43393476498002,
+        "quarter_revenue": 41.00558042574001,
+        "ttm_net_income_parent": 82.16074637145,
+        "quarter_net_income_parent": 19.95054556009,
+        "ttm_ocf": 107.38438266636999,
+        "quarter_ocf": 13.368229713229994,
+        "ttm_capex": 2.2947310614800003,
+        "quarter_capex": 0.61785566268
+      },
+      "missing_fields": [
+        "eps",
+        "eps_basis_shares"
+      ],
+      "checks": {
+        "balance": "PASS",
+        "eps_consistency": "UNKNOWN"
+      },
+      "anomalies": [],
+      "missing_not_zero": true,
+      "evidence_ids": {
+        "revenue": [
+          "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e"
+        ],
+        "cost": [
+          "f8dbb220bcc2025b649c8d1ce877192ea08a1180fa585e2ced56631e1c021a6f"
+        ],
+        "net_income_parent": [
+          "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3"
+        ],
+        "ocf": [
+          "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c"
+        ],
+        "capex": [
+          "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d"
+        ],
+        "assets": [
+          "0d6f80ad3b6516c9faff3413472f68b0e64ee145ae93a85b11c51c3d76f424c1"
+        ],
+        "liabilities": [
+          "3f84668f95137f8ba8e088a402f6e1c7538ebba44bbb9c3e0f14c15955a77d2a"
+        ],
+        "equity": [
+          "11ea8f39408c985dbfa7f514ca73384547d2bccf4356a127a40295d7d0595732"
+        ],
+        "shares": [
+          "b3f5f734d4084e4d052b76950beef7a924c40d226ea2fae7fc7f0eb57a17ce10"
+        ],
+        "minority_equity": [
+          "3a3e22993b269c1edd41858d540131e05bf1a749e9ed8d1c2c066663cd410bcc"
+        ],
+        "fcf": [
+          "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+          "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d"
+        ],
+        "gross_margin": [
+          "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+          "f8dbb220bcc2025b649c8d1ce877192ea08a1180fa585e2ced56631e1c021a6f"
+        ],
+        "net_margin": [
+          "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+          "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3"
+        ],
+        "ttm_revenue": [
+          "a2d7563d631280f71ab1369c94a5c6b77fe02edc8618838d50146edf1e313ff9",
+          "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+          "89b99f552e109868d61110e378ab77014c6bb7b50111dffb09e8b8501ee36ae4"
+        ],
+        "quarter_revenue": [
+          "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+          "3d31b7d16ea6b2f40df3f8e7f80af1c8b8acfe997058dde5864ca23b0cc5fce2"
+        ],
+        "ttm_net_income_parent": [
+          "97751240c0d6d7a114a36f5c17e6d329226891945f9548071dd357517d128171",
+          "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3",
+          "b23cfa46d46359071829c7f2a1898a8cee0ab14e2ee1b6c84d9fabb02ad6eab1"
+        ],
+        "quarter_net_income_parent": [
+          "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3",
+          "6ecff4909a72f630cce769ae08f4e42c5ebd27245ef4de790c8839b99ba10d4d"
+        ],
+        "ttm_ocf": [
+          "2ad72c3412f38e37fb25a741d918349e90018f704666cc806f413d64f658a858",
+          "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+          "7be4d240288a54fdfc7f956c5b869a0f1431df4338c595df122564ea7a0f1b66"
+        ],
+        "quarter_ocf": [
+          "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+          "8eedbfb90150bcc3f4c98091f291c106b32cd6150f88f26b71dd539d195b5969"
+        ],
+        "ttm_capex": [
+          "5a48d381526131e5b126b7a08ab3a0a5d6582dbedb769bf383471c170a66172f",
+          "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d",
+          "fdafbf65fba5011a44252fbdef800b691ac3585f23d38b6d78bb9fa578c2f21e"
+        ],
+        "quarter_capex": [
+          "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d",
+          "22a86161fddc5d325dcd902100b2a8982a29e39a76dbbd5dc95e83886b109406"
+        ]
+      },
+      "evidence_meta": {
+        "revenue": [
+          {
+            "id": "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "cost": [
+          {
+            "id": "f8dbb220bcc2025b649c8d1ce877192ea08a1180fa585e2ced56631e1c021a6f",
+            "metric": "cost",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "net_income_parent": [
+          {
+            "id": "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "ocf": [
+          {
+            "id": "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "capex": [
+          {
+            "id": "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "assets": [
+          {
+            "id": "0d6f80ad3b6516c9faff3413472f68b0e64ee145ae93a85b11c51c3d76f424c1",
+            "metric": "assets",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "3f84668f95137f8ba8e088a402f6e1c7538ebba44bbb9c3e0f14c15955a77d2a",
+            "metric": "liabilities",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "equity": [
+          {
+            "id": "11ea8f39408c985dbfa7f514ca73384547d2bccf4356a127a40295d7d0595732",
+            "metric": "equity",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "shares": [
+          {
+            "id": "b3f5f734d4084e4d052b76950beef7a924c40d226ea2fae7fc7f0eb57a17ce10",
+            "metric": "shares",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "shares_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "minority_equity": [
+          {
+            "id": "3a3e22993b269c1edd41858d540131e05bf1a749e9ed8d1c2c066663cd410bcc",
+            "metric": "minority_equity",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "fcf": [
+          {
+            "id": "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "gross_margin": [
+          {
+            "id": "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "f8dbb220bcc2025b649c8d1ce877192ea08a1180fa585e2ced56631e1c021a6f",
+            "metric": "cost",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "net_margin": [
+          {
+            "id": "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_revenue": [
+          {
+            "id": "a2d7563d631280f71ab1369c94a5c6b77fe02edc8618838d50146edf1e313ff9",
+            "metric": "revenue",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-04-17",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "89b99f552e109868d61110e378ab77014c6bb7b50111dffb09e8b8501ee36ae4",
+            "metric": "revenue",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_revenue": [
+          {
+            "id": "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "3d31b7d16ea6b2f40df3f8e7f80af1c8b8acfe997058dde5864ca23b0cc5fce2",
+            "metric": "revenue",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-08-15",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_net_income_parent": [
+          {
+            "id": "97751240c0d6d7a114a36f5c17e6d329226891945f9548071dd357517d128171",
+            "metric": "net_income_parent",
+            "period": "2025-12-31",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-04-17",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "b23cfa46d46359071829c7f2a1898a8cee0ab14e2ee1b6c84d9fabb02ad6eab1",
+            "metric": "net_income_parent",
+            "period": "2025-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_net_income_parent": [
+          {
+            "id": "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "6ecff4909a72f630cce769ae08f4e42c5ebd27245ef4de790c8839b99ba10d4d",
+            "metric": "net_income_parent",
+            "period": "2026-06-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-08-15",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_ocf": [
+          {
+            "id": "2ad72c3412f38e37fb25a741d918349e90018f704666cc806f413d64f658a858",
+            "metric": "ocf",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-04-17",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "7be4d240288a54fdfc7f956c5b869a0f1431df4338c595df122564ea7a0f1b66",
+            "metric": "ocf",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_ocf": [
+          {
+            "id": "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "8eedbfb90150bcc3f4c98091f291c106b32cd6150f88f26b71dd539d195b5969",
+            "metric": "ocf",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-08-15",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_capex": [
+          {
+            "id": "5a48d381526131e5b126b7a08ab3a0a5d6582dbedb769bf383471c170a66172f",
+            "metric": "capex",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-04-17",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "fdafbf65fba5011a44252fbdef800b691ac3585f23d38b6d78bb9fa578c2f21e",
+            "metric": "capex",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_capex": [
+          {
+            "id": "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "22a86161fddc5d325dcd902100b2a8982a29e39a76dbbd5dc95e83886b109406",
+            "metric": "capex",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-08-15",
+            "provider": "eastmoney"
+          }
+        ]
+      },
+      "evidence_sample": {
+        "revenue": {
+          "fact_id": "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 133.28365250895,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "raw_id": "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03"
+        },
+        "net_income_parent": {
+          "fact_id": "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 64.46742598195,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "raw_id": "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03"
+        },
+        "assets": {
+          "fact_id": "0d6f80ad3b6516c9faff3413472f68b0e64ee145ae93a85b11c51c3d76f424c1",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 318.30489188271997,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_ASSETS",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450"
+        },
+        "liabilities": {
+          "fact_id": "3f84668f95137f8ba8e088a402f6e1c7538ebba44bbb9c3e0f14c15955a77d2a",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 37.883274859870006,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_LIABILITIES",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450"
+        },
+        "equity": {
+          "fact_id": "11ea8f39408c985dbfa7f514ca73384547d2bccf4356a127a40295d7d0595732",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 280.42161702285,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_EQUITY",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450"
+        },
+        "ocf": {
+          "fact_id": "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 84.05897983228999,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "raw_id": "625a2309a2664369046b7f21f35d7b1dc10904d4ad34e462151b3962cc1e23e8"
+        },
+        "capex": {
+          "fact_id": "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 1.44999841496,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "raw_id": "625a2309a2664369046b7f21f35d7b1dc10904d4ad34e462151b3962cc1e23e8"
+        },
+        "shares": {
+          "fact_id": "b3f5f734d4084e4d052b76950beef7a924c40d226ea2fae7fc7f0eb57a17ce10",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 1.250081601,
+          "unit": "shares_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/SHARE_CAPITAL",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450"
+        },
+        "minority_equity": {
+          "fact_id": "3a3e22993b269c1edd41858d540131e05bf1a749e9ed8d1c2c066663cd410bcc",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 9.21687648122,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/MINORITY_EQUITY",
+          "raw_id": "c0f735577c8df42d7e5eb084387d1e789d54a6ec2d0724fc06ce9e314244a450"
+        },
+        "ttm_revenue": {
+          "fact_id": "a2d7563d631280f71ab1369c94a5c6b77fe02edc8618838d50146edf1e313ff9",
+          "period": "2025-12-31",
+          "published": "2026-04-17",
+          "value": 172.05417189091003,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/3/TOTAL_OPERATE_INCOME",
+          "raw_id": "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03"
+        },
+        "quarter_revenue": {
+          "fact_id": "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 133.28365250895,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "raw_id": "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03"
+        },
+        "quarter_net_income_parent": {
+          "fact_id": "b42f77d629236e232897fd7053868831f6edd6288577f37db5307d264da975d3",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 64.46742598195,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "raw_id": "1c7276873d987a177f0e466e24b5bef8cdcd6e63f48d00836b665cecd2c37a03"
+        },
+        "quarter_ocf": {
+          "fact_id": "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 84.05897983228999,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "raw_id": "625a2309a2664369046b7f21f35d7b1dc10904d4ad34e462151b3962cc1e23e8"
+        },
+        "quarter_capex": {
+          "fact_id": "1bbd347941819cb88b44685a55de7b44dd9d0d505cf4ac0d264e24294fc99a4d",
+          "period": "2026-09-30",
+          "published": "2026-10-31",
+          "value": 1.44999841496,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "raw_id": "625a2309a2664369046b7f21f35d7b1dc10904d4ad34e462151b3962cc1e23e8"
+        }
+      },
+      "pdf_primary": {
+        "report_title": "贵州茅台2026年第三季度报告",
+        "published": "2026-10-31",
+        "filing_id": "1225649896",
+        "raw_id": "2d5339ca5d9042fe9662c2532810c449a026865c7238edcde50c75ab95c4c7df",
+        "bytes": 193430,
+        "suggestion_missing": [
+          "cost",
+          "capex",
+          "equity",
+          "shares",
+          "net_income_parent",
+          "eps_basis_shares",
+          "eps"
+        ],
+        "suggestion_counts": {
+          "revenue": 1,
+          "ocf": 1,
+          "assets": 1,
+          "liabilities": 1,
+          "minority_equity": 1
+        },
+        "manual_review": {
+          "eps": "EPS rows may show single-quarter vs year-to-date values; automatic numeric matching withheld until column/period semantics are independently verified."
+        },
+        "numeric_matches": [
+          {
+            "metric": "assets",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 318.30489188271997,
+            "numeric_index": 0,
+            "expected_value": 318.30489188271997,
+            "vendor_fact_id": "0d6f80ad3b6516c9faff3413472f68b0e64ee145ae93a85b11c51c3d76f424c1",
+            "expected_value_source": "archived_fact",
+            "page": 6,
+            "line": 39,
+            "raw_unit": "CNY",
+            "scope": "consolidated_balance",
+            "row_text": "资产总计 318,304,891,882.72 303,834,844,021.44",
+            "pdf_sha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b"
+          },
+          {
+            "metric": "liabilities",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 37.883274859870006,
+            "numeric_index": 0,
+            "expected_value": 37.883274859870006,
+            "vendor_fact_id": "3f84668f95137f8ba8e088a402f6e1c7538ebba44bbb9c3e0f14c15955a77d2a",
+            "expected_value_source": "archived_fact",
+            "page": 7,
+            "line": 37,
+            "raw_unit": "CNY",
+            "scope": "consolidated_balance",
+            "row_text": "负债合计 37,883,274,859.87 49,875,590,112.37",
+            "pdf_sha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b"
+          },
+          {
+            "metric": "minority_equity",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 9.21687648122,
+            "numeric_index": 0,
+            "expected_value": 9.21687648122,
+            "vendor_fact_id": "3a3e22993b269c1edd41858d540131e05bf1a749e9ed8d1c2c066663cd410bcc",
+            "expected_value_source": "archived_fact",
+            "page": 8,
+            "line": 10,
+            "raw_unit": "CNY",
+            "scope": "consolidated_balance",
+            "row_text": "少数股东权益 9,216,876,481.22 9,321,442,876.89",
+            "pdf_sha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b"
+          },
+          {
+            "metric": "ocf",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 84.05897983228999,
+            "numeric_index": 0,
+            "expected_value": 84.05897983228999,
+            "vendor_fact_id": "de9637dff16c8bdec6ea03e8f3a8bc3ab00031107c8149b270d1fa5757e14f8c",
+            "expected_value_source": "archived_fact",
+            "page": 11,
+            "line": 24,
+            "raw_unit": "CNY",
+            "scope": "consolidated_ytd",
+            "row_text": "经营活动产生的现金流量净额 84,058,979,832.29 38,196,802,155.27",
+            "pdf_sha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b"
+          },
+          {
+            "metric": "revenue",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 133.28365250895,
+            "numeric_index": 0,
+            "expected_value": 133.28365250895,
+            "vendor_fact_id": "28c2d803fa93b7f9ec2a0721c3162489962f56c6ed59d5affee08c10e3dbdf1e",
+            "expected_value_source": "archived_fact",
+            "page": 8,
+            "line": 19,
+            "raw_unit": "CNY",
+            "scope": "consolidated_ytd",
+            "row_text": "一、营业总收入 133,283,652,508.95 130,903,889,634.88",
+            "pdf_sha256": "96ba51ebf414f841bce79b3ba019927df2f795142392e12e96a9d559e96ebb9b"
+          }
+        ],
+        "vendor_backed_numeric_match_count": 5,
+        "eps_status": "UNKNOWN: automatic EPS numeric matching withheld; YTD vs single-quarter column semantics unverified"
+      }
+    },
+    "000333.SZ": {
+      "filings_checked": 150,
+      "snapshot_id": "39f4b650d18d8a6fac68bde68a2155d58b1ae00b2c41c744017e2f739710722d",
+      "snapshot_repeatable": true,
+      "metrics_repeatable": true,
+      "formula_version": "vip-metrics-1",
+      "mapping_version": "eastmoney-map-2",
+      "semantic_review": "NOT_CERTIFIED (numeric checks only)",
+      "conflicts": 0,
+      "total_anomalies": 0,
+      "anomaly_codes": [],
+      "metrics": {
+        "revenue": 369.08702900000003,
+        "cost": 273.816572,
+        "net_income_parent": 41.393371,
+        "ocf": 40.187380000000005,
+        "capex": 5.052583,
+        "assets": 629.110812,
+        "liabilities": 392.70630900000003,
+        "equity": 236.404503,
+        "shares": 7.629934,
+        "minority_equity": 12.885327,
+        "fcf": 35.134797000000006,
+        "gross_margin": 0.2581246413836993,
+        "net_margin": 0.11215070633110762,
+        "ttm_revenue": 462.87335999999993,
+        "quarter_revenue": 108.03465,
+        "ttm_net_income_parent": 47.45539900000001,
+        "quarter_net_income_parent": 14.947334000000001,
+        "ttm_ocf": 36.467225,
+        "quarter_ocf": 2.635290000000005,
+        "ttm_capex": 9.538976000000002,
+        "quarter_capex": 2.418373
+      },
+      "missing_fields": [
+        "eps",
+        "eps_basis_shares"
+      ],
+      "checks": {
+        "balance": "PASS",
+        "eps_consistency": "UNKNOWN"
+      },
+      "anomalies": [],
+      "missing_not_zero": true,
+      "evidence_ids": {
+        "revenue": [
+          "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a"
+        ],
+        "cost": [
+          "720d2c07a359d73ac4252fca18846cae821e20be8119083f1704fa08a4b609bd"
+        ],
+        "net_income_parent": [
+          "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc"
+        ],
+        "ocf": [
+          "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149"
+        ],
+        "capex": [
+          "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887"
+        ],
+        "assets": [
+          "362213c9b726674563ecec48e1a0f5c3c13d23261341d7d2a9e52430098b1b47"
+        ],
+        "liabilities": [
+          "15724ad5407ec4f2ebef7cf3293d3d89649a31fc3f087d58c10369dcce8c868e"
+        ],
+        "equity": [
+          "fd14ea490839892a2b98ba38f78ad113e591205b236284269b26502898bde67e"
+        ],
+        "shares": [
+          "a123c0830af23ab7acf697588b86975c061265f11a485456e1d49b980a2307cd"
+        ],
+        "minority_equity": [
+          "4e9f90d4d41378d7624d2efa798ba40fe1a34797b7034f5736d4a0fe9dc0ef83"
+        ],
+        "fcf": [
+          "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+          "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887"
+        ],
+        "gross_margin": [
+          "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+          "720d2c07a359d73ac4252fca18846cae821e20be8119083f1704fa08a4b609bd"
+        ],
+        "net_margin": [
+          "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+          "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc"
+        ],
+        "ttm_revenue": [
+          "c413b79e566588568ef25d89f0b4077975e92c121b63e456a8fa152275c06fc1",
+          "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+          "646328893ef3639e8a8ba827d836e304543d947c85cc036eec21c4f889f8b4fe"
+        ],
+        "quarter_revenue": [
+          "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+          "1aead308a1c46a605c27b04d1c588dc2df2a3b13c15c7f46d8346fa77029ff4d"
+        ],
+        "ttm_net_income_parent": [
+          "4d4a54ba2127352b1a6a5fac91a75c438efe8bc2d06f10cadbb8e3df7390387d",
+          "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+          "f78f99212c2df1450de479f9696b33cd029ea01729375304447905cf0ea607eb"
+        ],
+        "quarter_net_income_parent": [
+          "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+          "b24b0a7a28a9baa7ef0e9bdc0d8b7938275ff9ca0ecb55be89b8ce533fdb756b"
+        ],
+        "ttm_ocf": [
+          "c66f3cb80534492776e8246d11b773c2844574f73f468e465572d68a1253454c",
+          "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+          "377ae9e7c9d0b530dca7425da5353f3219736eca27f94e7c6dd6dae95c7eac45"
+        ],
+        "quarter_ocf": [
+          "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+          "2e1c0fd88f24eed6f026a3ed8a7a2c7761640dfd9697917ab001bb59d7d1cb28"
+        ],
+        "ttm_capex": [
+          "d893f4fc63f30e4e78ff984b01d0d1dee8faf8245b230c9b960675e56868e740",
+          "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887",
+          "3427647a539d49bcd7817b8e567dd439b35727425ba443134b214a885eb11547"
+        ],
+        "quarter_capex": [
+          "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887",
+          "bf73f5c17461c5c8b5890d4ffa5176a811e9cccf509a08b5cd80b39929ca4943"
+        ]
+      },
+      "evidence_meta": {
+        "revenue": [
+          {
+            "id": "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "cost": [
+          {
+            "id": "720d2c07a359d73ac4252fca18846cae821e20be8119083f1704fa08a4b609bd",
+            "metric": "cost",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "net_income_parent": [
+          {
+            "id": "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "ocf": [
+          {
+            "id": "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "capex": [
+          {
+            "id": "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "assets": [
+          {
+            "id": "362213c9b726674563ecec48e1a0f5c3c13d23261341d7d2a9e52430098b1b47",
+            "metric": "assets",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "15724ad5407ec4f2ebef7cf3293d3d89649a31fc3f087d58c10369dcce8c868e",
+            "metric": "liabilities",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "equity": [
+          {
+            "id": "fd14ea490839892a2b98ba38f78ad113e591205b236284269b26502898bde67e",
+            "metric": "equity",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "shares": [
+          {
+            "id": "a123c0830af23ab7acf697588b86975c061265f11a485456e1d49b980a2307cd",
+            "metric": "shares",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "shares_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "minority_equity": [
+          {
+            "id": "4e9f90d4d41378d7624d2efa798ba40fe1a34797b7034f5736d4a0fe9dc0ef83",
+            "metric": "minority_equity",
+            "period": "2026-09-30",
+            "scope": "consolidated_balance",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "fcf": [
+          {
+            "id": "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "gross_margin": [
+          {
+            "id": "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "720d2c07a359d73ac4252fca18846cae821e20be8119083f1704fa08a4b609bd",
+            "metric": "cost",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "net_margin": [
+          {
+            "id": "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_revenue": [
+          {
+            "id": "c413b79e566588568ef25d89f0b4077975e92c121b63e456a8fa152275c06fc1",
+            "metric": "revenue",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-03-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "646328893ef3639e8a8ba827d836e304543d947c85cc036eec21c4f889f8b4fe",
+            "metric": "revenue",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_revenue": [
+          {
+            "id": "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+            "metric": "revenue",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "1aead308a1c46a605c27b04d1c588dc2df2a3b13c15c7f46d8346fa77029ff4d",
+            "metric": "revenue",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-08-29",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_net_income_parent": [
+          {
+            "id": "4d4a54ba2127352b1a6a5fac91a75c438efe8bc2d06f10cadbb8e3df7390387d",
+            "metric": "net_income_parent",
+            "period": "2025-12-31",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-03-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "f78f99212c2df1450de479f9696b33cd029ea01729375304447905cf0ea607eb",
+            "metric": "net_income_parent",
+            "period": "2025-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_net_income_parent": [
+          {
+            "id": "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+            "metric": "net_income_parent",
+            "period": "2026-09-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "b24b0a7a28a9baa7ef0e9bdc0d8b7938275ff9ca0ecb55be89b8ce533fdb756b",
+            "metric": "net_income_parent",
+            "period": "2026-06-30",
+            "scope": "parent_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-08-29",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_ocf": [
+          {
+            "id": "c66f3cb80534492776e8246d11b773c2844574f73f468e465572d68a1253454c",
+            "metric": "ocf",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-03-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "377ae9e7c9d0b530dca7425da5353f3219736eca27f94e7c6dd6dae95c7eac45",
+            "metric": "ocf",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_ocf": [
+          {
+            "id": "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+            "metric": "ocf",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "2e1c0fd88f24eed6f026a3ed8a7a2c7761640dfd9697917ab001bb59d7d1cb28",
+            "metric": "ocf",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-08-29",
+            "provider": "eastmoney"
+          }
+        ],
+        "ttm_capex": [
+          {
+            "id": "d893f4fc63f30e4e78ff984b01d0d1dee8faf8245b230c9b960675e56868e740",
+            "metric": "capex",
+            "period": "2025-12-31",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-03-31",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "3427647a539d49bcd7817b8e567dd439b35727425ba443134b214a885eb11547",
+            "metric": "capex",
+            "period": "2025-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          }
+        ],
+        "quarter_capex": [
+          {
+            "id": "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887",
+            "metric": "capex",
+            "period": "2026-09-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-10-30",
+            "provider": "eastmoney"
+          },
+          {
+            "id": "bf73f5c17461c5c8b5890d4ffa5176a811e9cccf509a08b5cd80b39929ca4943",
+            "metric": "capex",
+            "period": "2026-06-30",
+            "scope": "consolidated_ytd",
+            "unit": "CNY_bn",
+            "published": "2026-08-29",
+            "provider": "eastmoney"
+          }
+        ]
+      },
+      "evidence_sample": {
+        "revenue": {
+          "fact_id": "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 369.08702900000003,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "raw_id": "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece"
+        },
+        "net_income_parent": {
+          "fact_id": "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 41.393371,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "raw_id": "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece"
+        },
+        "assets": {
+          "fact_id": "362213c9b726674563ecec48e1a0f5c3c13d23261341d7d2a9e52430098b1b47",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 629.110812,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_ASSETS",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a"
+        },
+        "liabilities": {
+          "fact_id": "15724ad5407ec4f2ebef7cf3293d3d89649a31fc3f087d58c10369dcce8c868e",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 392.70630900000003,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_LIABILITIES",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a"
+        },
+        "equity": {
+          "fact_id": "fd14ea490839892a2b98ba38f78ad113e591205b236284269b26502898bde67e",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 236.404503,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_EQUITY",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a"
+        },
+        "ocf": {
+          "fact_id": "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 40.187380000000005,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "raw_id": "d01724dafb474e31f7ef8845a12911dea2bee910d920d0b5c3a4fdac192169ce"
+        },
+        "capex": {
+          "fact_id": "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 5.052583,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "raw_id": "d01724dafb474e31f7ef8845a12911dea2bee910d920d0b5c3a4fdac192169ce"
+        },
+        "shares": {
+          "fact_id": "a123c0830af23ab7acf697588b86975c061265f11a485456e1d49b980a2307cd",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 7.629934,
+          "unit": "shares_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/SHARE_CAPITAL",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a"
+        },
+        "minority_equity": {
+          "fact_id": "4e9f90d4d41378d7624d2efa798ba40fe1a34797b7034f5736d4a0fe9dc0ef83",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 12.885327,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/MINORITY_EQUITY",
+          "raw_id": "ee19f579391ca165d3e41f08f3f1cdea494676a1b010032de2ff20fdb6bba53a"
+        },
+        "ttm_revenue": {
+          "fact_id": "c413b79e566588568ef25d89f0b4077975e92c121b63e456a8fa152275c06fc1",
+          "period": "2025-12-31",
+          "published": "2026-03-31",
+          "value": 458.502407,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/3/TOTAL_OPERATE_INCOME",
+          "raw_id": "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece"
+        },
+        "quarter_revenue": {
+          "fact_id": "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 369.08702900000003,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/TOTAL_OPERATE_INCOME",
+          "raw_id": "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece"
+        },
+        "quarter_net_income_parent": {
+          "fact_id": "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 41.393371,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/PARENT_NETPROFIT",
+          "raw_id": "383b8779dfa318fe9636a78bd56d5ab6378c84e10aa24e8046f6afc4dc364ece"
+        },
+        "quarter_ocf": {
+          "fact_id": "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 40.187380000000005,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/NETCASH_OPERATE",
+          "raw_id": "d01724dafb474e31f7ef8845a12911dea2bee910d920d0b5c3a4fdac192169ce"
+        },
+        "quarter_capex": {
+          "fact_id": "211f6f2f2a6e4ad283c9432a77757934b68478c1bf5e1c63bfa2e5a0db1f5887",
+          "period": "2026-09-30",
+          "published": "2026-10-30",
+          "value": 5.052583,
+          "unit": "CNY_bn",
+          "provider": "eastmoney",
+          "locator": "/result/data/0/CONSTRUCT_LONG_ASSET",
+          "raw_id": "d01724dafb474e31f7ef8845a12911dea2bee910d920d0b5c3a4fdac192169ce"
+        }
+      },
+      "pdf_primary": {
+        "report_title": "2026年三季度报告",
+        "published": "2026-10-30",
+        "filing_id": "1225645132",
+        "raw_id": "aee0e5282811049c29318686c889fee03e90f95cc0f84d155094d2ceccb07710",
+        "bytes": 541279,
+        "suggestion_missing": [
+          "cost",
+          "capex",
+          "shares",
+          "eps_basis_shares",
+          "eps"
+        ],
+        "suggestion_counts": {
+          "revenue": 1,
+          "ocf": 1,
+          "assets": 1,
+          "liabilities": 1,
+          "equity": 2,
+          "net_income_parent": 1,
+          "minority_equity": 1
+        },
+        "manual_review": {
+          "eps": "EPS rows may show single-quarter vs year-to-date values; automatic numeric matching withheld until column/period semantics are independently verified."
+        },
+        "numeric_matches": [
+          {
+            "metric": "assets",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 629.110812,
+            "numeric_index": 0,
+            "expected_value": 629.110812,
+            "vendor_fact_id": "362213c9b726674563ecec48e1a0f5c3c13d23261341d7d2a9e52430098b1b47",
+            "expected_value_source": "archived_fact",
+            "page": 6,
+            "line": 41,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_balance",
+            "row_text": "资产总计 629,110,812 608,791,766 300,891,445 295,444,621",
+            "pdf_sha256": "9c52a6175a6f41e4dec481127e278dfe3dc832901defd0e4ed053a47cc597805"
+          },
+          {
+            "metric": "equity",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 236.40450299999998,
+            "numeric_index": 0,
+            "expected_value": 236.404503,
+            "vendor_fact_id": "fd14ea490839892a2b98ba38f78ad113e591205b236284269b26502898bde67e",
+            "expected_value_source": "archived_fact",
+            "page": 7,
+            "line": 45,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_balance",
+            "row_text": "股东权益合计 236,404,503 236,424,223 67,680,116 98,052,670",
+            "pdf_sha256": "9c52a6175a6f41e4dec481127e278dfe3dc832901defd0e4ed053a47cc597805"
+          },
+          {
+            "metric": "liabilities",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 392.706309,
+            "numeric_index": 0,
+            "expected_value": 392.70630900000003,
+            "vendor_fact_id": "15724ad5407ec4f2ebef7cf3293d3d89649a31fc3f087d58c10369dcce8c868e",
+            "expected_value_source": "archived_fact",
+            "page": 7,
+            "line": 32,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_balance",
+            "row_text": "负债合计 392,706,309 372,367,543 233,211,329 197,391,951",
+            "pdf_sha256": "9c52a6175a6f41e4dec481127e278dfe3dc832901defd0e4ed053a47cc597805"
+          },
+          {
+            "metric": "minority_equity",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 12.885327,
+            "numeric_index": 0,
+            "expected_value": 12.885327,
+            "vendor_fact_id": "4e9f90d4d41378d7624d2efa798ba40fe1a34797b7034f5736d4a0fe9dc0ef83",
+            "expected_value_source": "archived_fact",
+            "page": 7,
+            "line": 44,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_balance",
+            "row_text": "少数股东权益 12,885,327 13,202,918 - -",
+            "pdf_sha256": "9c52a6175a6f41e4dec481127e278dfe3dc832901defd0e4ed053a47cc597805"
+          },
+          {
+            "metric": "net_income_parent",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 41.393370999999995,
+            "numeric_index": 0,
+            "expected_value": 41.393371,
+            "vendor_fact_id": "94f32a7a64ee6288294f6840486058e4490289baa14d659693f9357cd12483fc",
+            "expected_value_source": "archived_fact",
+            "page": 8,
+            "line": 41,
+            "raw_unit": "CNY_thousand",
+            "scope": "parent_ytd",
+            "row_text": "归属于母公司股东的净利润 41,393,371 37,883,383 7,162,809 1,340,583",
+            "pdf_sha256": "9c52a6175a6f41e4dec481127e278dfe3dc832901defd0e4ed053a47cc597805"
+          },
+          {
+            "metric": "ocf",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 40.18738,
+            "numeric_index": 0,
+            "expected_value": 40.187380000000005,
+            "vendor_fact_id": "d53c5ffbf2419b466cb6fc7d9da6f7fa1cd50a79d6dc4906d6d75f34c21af149",
+            "expected_value_source": "archived_fact",
+            "page": 10,
+            "line": 26,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_ytd",
+            "row_text": "经营活动产生的现金流量净额 40,187,380 57,066,085 36,511,624 19,574,703",
+            "pdf_sha256": "9c52a6175a6f41e4dec481127e278dfe3dc832901defd0e4ed053a47cc597805"
+          },
+          {
+            "metric": "revenue",
+            "status": "NUMERIC_MATCH",
+            "semantic_status": "UNKNOWN",
+            "value": 369.087029,
+            "numeric_index": 0,
+            "expected_value": 369.08702900000003,
+            "vendor_fact_id": "7288c8adebfaca39e7c966f2019df2ea0543aa14118379ce0b10747a5235181a",
+            "expected_value_source": "archived_fact",
+            "page": 8,
+            "line": 9,
+            "raw_unit": "CNY_thousand",
+            "scope": "consolidated_ytd",
+            "row_text": "一、营业总收入 369,087,029 364,716,076 722,856 722,388",
+            "pdf_sha256": "9c52a6175a6f41e4dec481127e278dfe3dc832901defd0e4ed053a47cc597805"
+          }
+        ],
+        "vendor_backed_numeric_match_count": 7,
+        "eps_status": "UNKNOWN: automatic EPS numeric matching withheld; YTD vs single-quarter column semantics unverified"
+      }
+    }
+  }
+}
