@@ -473,6 +473,31 @@ def _pending_migrations(start_version, migrations):
     return pending
 
 
+def _verify_transaction_state(conn):
+    """Validate schema, foreign keys, integrity and record hashes INSIDE a transaction.
+
+    Raises DatabaseLifecycleError on any problem so the caller can roll back
+    before COMMIT.
+    """
+    post = classify_connection(conn)
+    if post['state'] != 'current_v1':
+        raise DatabaseLifecycleError('post-migration schema validation failed: ' + str(post['problems']))
+    integrity, integrity_ok = _integrity_check(conn)
+    if not integrity_ok:
+        raise DatabaseLifecycleError('post-migration integrity_check failed: ' + integrity)
+    fk = [list(r) for r in conn.execute('PRAGMA foreign_key_check')]
+    if fk:
+        raise DatabaseLifecycleError(f'post-migration foreign key violations: {len(fk)}')
+    counts, hashes = _verify_content(conn, post['tables'])
+    if hashes['mismatch_count']:
+        sample = hashes['mismatches'][:5]
+        raise DatabaseLifecycleError(
+            f"post-migration record integrity failures: {hashes['mismatch_count']} mismatches; sample={sample}")
+    return {'status': 'PASS', 'schema_state': post['state'], 'schema_version': post['user_version'],
+            'integrity_check': integrity, 'foreign_key_violations': 0,
+            'table_counts': counts, 'hashes': hashes}
+
+
 def migrate(path, dry_run=False, backup_out=None, migrations=None):
     """Migrate a database to CURRENT_SCHEMA_VERSION.
 
@@ -505,9 +530,7 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
             conn.execute('PRAGMA busy_timeout=5000')
             conn.execute('BEGIN IMMEDIATE')
             create_current_schema(conn)
-            post = classify_connection(conn)
-            if post['state'] != 'current_v1':
-                raise DatabaseLifecycleError('post-initialization schema validation failed: ' + str(post['problems']))
+            verification = _verify_transaction_state(conn)
             conn.execute('COMMIT')
         except Exception as exc:
             try:
@@ -517,14 +540,10 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
             raise DatabaseLifecycleError('schema initialization failed and rolled back: ' + str(exc)) from None
         finally:
             conn.close()
-        check_result = check(p)
-        if not check_result['ok']:
-            raise DatabaseLifecycleError('post-initialization verification failed: ' + str(check_result['errors']))
         return {'status': 'OK', 'dry_run': False, 'changed': True, 'would_modify': False,
                 'state': 'current_v1', 'schema_version': CURRENT_SCHEMA_VERSION,
                 'current_schema_version': CURRENT_SCHEMA_VERSION, 'migrations': plan, 'backup': None,
-                'verification': {'status': check_result['status'], 'integrity_check': check_result.get('integrity_check'),
-                                 'hashes': check_result.get('hashes')}}
+                'verification': verification}
 
     pending = _pending_migrations(info['user_version'], migrations)
     plan = [{'from_version': m.from_version, 'to_version': m.to_version, 'name': m.name} for m in pending]
@@ -546,9 +565,9 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
             for migration in pending:
                 migration.apply(conn)
             conn.execute(f'PRAGMA user_version = {CURRENT_SCHEMA_VERSION}')
-            post = classify_connection(conn)
-            if post['state'] != 'current_v1':
-                raise DatabaseLifecycleError('post-migration schema validation failed: ' + str(post['problems']))
+            # Structure, FK and content verification happen before COMMIT; any
+            # failure rolls back the whole migration transaction.
+            verification = _verify_transaction_state(conn)
             conn.execute('COMMIT')
         except Exception as exc:
             try:
@@ -559,15 +578,7 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
                 f'migration failed and rolled back: {exc}; verified pre-migration backup: {backup_result["backup_file"]}') from None
     finally:
         conn.close()
-    check_result = check(p)
-    if not check_result['ok']:
-        raise DatabaseLifecycleError(
-            'post-migration verification failed: ' + str(check_result['errors']) +
-            f'; pre-migration backup: {backup_result["backup_file"]}')
     return {'status': 'OK', 'dry_run': False, 'changed': True, 'would_modify': False,
             'state': 'current_v1', 'schema_version': CURRENT_SCHEMA_VERSION,
             'current_schema_version': CURRENT_SCHEMA_VERSION, 'migrations': plan,
-            'backup': backup_result,
-            'verification': {'status': check_result['status'], 'integrity_check': check_result.get('integrity_check'),
-                             'table_counts': check_result.get('table_counts'),
-                             'hashes': check_result.get('hashes')}}
+            'backup': backup_result, 'verification': verification}

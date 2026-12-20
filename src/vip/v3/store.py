@@ -22,9 +22,21 @@ class Store:
             info=classify_connection(self.db)
             state=info['state']
             if state=='blank':
-                with self.db:create_current_schema(self.db)
-                info=classify_connection(self.db)
-                if info['state']!='current_v1':raise ValueError('failed to initialize database schema')
+                try:
+                    self.db.execute('BEGIN IMMEDIATE')
+                    create_current_schema(self.db)
+                    info=classify_connection(self.db)
+                    if info['state']!='current_v1':
+                        raise ValueError(f'failed to initialize database schema: {info["problems"]}')
+                    fk=list(self.db.execute('PRAGMA foreign_key_check'))
+                    if fk:raise ValueError('failed to initialize database schema: foreign key violations')
+                    integrity=[str(r[0]) for r in self.db.execute('PRAGMA integrity_check')]
+                    if integrity!=['ok']:raise ValueError('failed to initialize database schema: integrity_check '+str(integrity))
+                    self.db.execute('COMMIT')
+                except Exception:
+                    try:self.db.execute('ROLLBACK')
+                    except sqlite3.Error:pass
+                    raise
             elif state in ('legacy_v0','current_v1'):
                 # Known legacy v0 databases remain readable/writable without automatic
                 # migration; explicit migration is performed by `vip db migrate`.

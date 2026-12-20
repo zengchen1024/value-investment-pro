@@ -7,9 +7,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from _support import ROOT, subprocess_env
 from vip import database
+from vip import schema as vip_schema
 from vip import API_VERSION, MODEL_VERSION, PACKAGE_VERSION
 from vip.database import DatabaseLifecycleError, Migration, SchemaRefusedError
 from vip.schema import CURRENT_SCHEMA_VERSION
@@ -383,6 +385,231 @@ class BackupRestoreTests(unittest.TestCase):
             database.restore(fout, self.root / 'future-restored.sqlite')
         self.assertFalse((self.root / 'future-restored.sqlite').exists())
 
+
+class P0HardeningTests(unittest.TestCase):
+    """Regression tests for P0 hardening: schema validation, pre-commit verification, atomic init."""
+
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory()
+        self.root = Path(self.t.name)
+
+    def tearDown(self):
+        self.t.cleanup()
+
+    def _variant_db(self, name, transform=None, version=1, statements=None):
+        stmts = statements if statements is not None else [
+            vip_schema.RAW_DDL, vip_schema.FACTS_DDL, vip_schema.FACT_LOOKUP_DDL,
+            vip_schema.FILINGS_DDL, vip_schema.RUNS_DDL, vip_schema.REVIEWS_DDL,
+        ]
+        if transform is not None:
+            stmts = transform(list(stmts))
+        path = self.root / name
+        conn = sqlite3.connect(path)
+        try:
+            for stmt in stmts:
+                conn.execute(stmt)
+            conn.execute(f'PRAGMA user_version = {version}')
+            conn.commit()
+        finally:
+            conn.close()
+        return path
+
+    def test_schema_rejects_foreign_key_mismatch(self):
+        def bad_fk(stmts):
+            stmts[1] = stmts[1].replace('REFERENCES raw(id)', 'REFERENCES filings(id)')
+            return stmts
+        for version in (1, 0):
+            p = self._variant_db(f'bad_fk_{version}.sqlite', bad_fk, version=version)
+            st = database.status(p)
+            self.assertEqual(st['state'], 'unknown', st)
+            self.assertFalse(st['supported'])
+            self.assertTrue(any('foreign key' in x for x in st['problems']))
+            before = database.file_sha256(p)
+            with self.assertRaises(ValueError):
+                Store(p)
+            self.assertEqual(database.file_sha256(p), before)
+
+    def test_schema_rejects_wrong_index_order_extra_index_views_triggers_and_defaults(self):
+        def wrong_order(stmts):
+            stmts[2] = 'CREATE INDEX fact_lookup ON facts(published,period,metric,symbol)'
+            return stmts
+        def extra_index(stmts):
+            stmts.append('CREATE INDEX extra_idx ON facts(metric)')
+            return stmts
+        def with_view(stmts):
+            stmts.append('CREATE VIEW v_extra AS SELECT 1')
+            return stmts
+        def with_trigger(stmts):
+            stmts.append('CREATE TRIGGER t_extra AFTER INSERT ON raw BEGIN SELECT 1; END')
+            return stmts
+        def with_default(stmts):
+            stmts[1] = stmts[1].replace('locator TEXT NOT NULL', "locator TEXT NOT NULL DEFAULT ''")
+            return stmts
+        cases = {
+            'wrong_order': wrong_order, 'extra_index': extra_index, 'view': with_view,
+            'trigger': with_trigger, 'default': with_default,
+        }
+        for name, transform in cases.items():
+            for version in (1, 0):
+                p = self._variant_db(f'{name}_{version}.sqlite', transform, version=version)
+                st = database.status(p)
+                self.assertEqual(st['state'], 'unknown', (name, version, st['problems']))
+                self.assertFalse(st['supported'])
+
+    def test_schema_rejects_sql_constraints_attributes_deferrable_and_index_direction(self):
+        variants = {
+            'unique_column': lambda st: [x.replace('provider TEXT NOT NULL', 'provider TEXT NOT NULL UNIQUE') if x == vip_schema.RAW_DDL else x for x in st],
+            'check_constraint': lambda st: [x.replace('origin TEXT NOT NULL', "origin TEXT NOT NULL CHECK(origin IN ('network'))") if x == vip_schema.RAW_DDL else x for x in st],
+            'collate_column': lambda st: [x.replace('symbol TEXT NOT NULL', 'symbol TEXT NOT NULL COLLATE NOCASE') if x == vip_schema.RAW_DDL else x for x in st],
+            'deferrable_fk': lambda st: [x.replace('REFERENCES raw(id)', 'REFERENCES raw(id) DEFERRABLE INITIALLY DEFERRED') if x in (vip_schema.FACTS_DDL, vip_schema.FILINGS_DDL) else x for x in st],
+            'index_desc': lambda st: [x.replace('facts(symbol,metric,period,published)', 'facts(symbol DESC,metric,period,published)') if x == vip_schema.FACT_LOOKUP_DDL else x for x in st],
+            'index_collate': lambda st: [x.replace('facts(symbol,metric,period,published)', 'facts(symbol COLLATE NOCASE,metric,period,published)') if x == vip_schema.FACT_LOOKUP_DDL else x for x in st],
+        }
+        for name, transform in variants.items():
+            for version in (1, 0):
+                p = self._variant_db(f'attr_{name}_{version}.sqlite', transform, version=version)
+                st = database.status(p)
+                self.assertEqual(st['state'], 'unknown', (name, version, st['problems']))
+                self.assertFalse(st['supported'])
+                before = database.file_sha256(p)
+                with self.assertRaises(ValueError):
+                    Store(p)
+                self.assertEqual(database.file_sha256(p), before)
+
+    def test_schema_rejects_sqlitex_named_user_objects(self):
+        def with_sqlitex_table(stmts):
+            return stmts + ['CREATE TABLE sqliteX_tbl(x INTEGER)']
+        def with_sqlitex_view(stmts):
+            return stmts + ['CREATE VIEW sqliteX_view AS SELECT 1']
+        for name, transform in (('table', with_sqlitex_table), ('view', with_sqlitex_view)):
+            p = self._variant_db(f'sqlitex_{name}.sqlite', transform, version=1)
+            st = database.status(p)
+            self.assertEqual(st['state'], 'unknown', (name, st['problems']))
+        # A database containing only a user object whose name starts with sqliteX must not be treated as blank.
+        only = self._variant_db('sqlitex_only.sqlite', version=0, statements=['CREATE TABLE sqliteX_only(x INTEGER)'])
+        st = database.status(only)
+        self.assertEqual(st['state'], 'unknown')
+        with self.assertRaises(SchemaRefusedError):
+            database.migrate(only)
+
+    def test_legacy_without_index_is_valid_but_wrong_index_is_unknown(self):
+        legacy_ok = self._variant_db(
+            'legacy_ok.sqlite', version=0,
+            statements=[vip_schema.RAW_DDL, vip_schema.FACTS_DDL, vip_schema.FILINGS_DDL, vip_schema.RUNS_DDL])
+        self.assertEqual(database.status(legacy_ok)['state'], 'legacy_v0')
+        legacy_bad = self._variant_db(
+            'legacy_bad.sqlite', version=0,
+            statements=[vip_schema.RAW_DDL, vip_schema.FACTS_DDL,
+                        'CREATE INDEX fact_lookup ON facts(metric)', vip_schema.FILINGS_DDL, vip_schema.RUNS_DDL])
+        self.assertEqual(database.status(legacy_bad)['state'], 'unknown')
+
+    def test_migration_content_failure_detected_before_commit_and_rolled_back(self):
+        current = self.root / 'current.sqlite'; populate(current)
+        legacy = self.root / 'legacy.sqlite'; make_legacy(current, legacy, drop_reviews=True, drop_index=True)
+        before_rows = dump_rows(legacy)
+
+        def corrupt(conn):
+            vip_schema_mod = __import__('vip.database', fromlist=['MIGRATIONS'])
+            vip_schema_mod.MIGRATIONS[0].apply(conn)
+            conn.execute('UPDATE facts SET value = value + 1 WHERE rowid = (SELECT MIN(rowid) FROM facts)')
+
+        bad = Migration(0, 1, 'corrupt_fact_value', corrupt)
+        with self.assertRaises(DatabaseLifecycleError) as ctx:
+            database.migrate(legacy, backup_out=str(self.root / 'pre-bad.sqlite'), migrations=(bad,))
+        self.assertIn('record integrity', str(ctx.exception))
+        st = database.status(legacy)
+        self.assertEqual((st['state'], st['user_version']), ('legacy_v0', 0))
+        self.assertNotIn('reviews', st['tables']); self.assertNotIn('fact_lookup', st['indexes'])
+        self.assertEqual(dump_rows(legacy), before_rows)
+        self.assertEqual(database.check(legacy)['status'], 'PASS')
+        self.assertTrue((self.root / 'pre-bad.sqlite').is_file())
+
+    def test_migration_fk_failure_detected_before_commit_and_rolled_back(self):
+        current = self.root / 'current.sqlite'; populate(current)
+        legacy = self.root / 'legacy.sqlite'; make_legacy(current, legacy, drop_reviews=True, drop_index=True)
+        before_rows = dump_rows(legacy)
+
+        def orphan_fact(conn):
+            database.MIGRATIONS[0].apply(conn)
+            conn.execute('PRAGMA defer_foreign_keys = ON')
+            conn.execute('DELETE FROM raw WHERE id = (SELECT raw_id FROM facts ORDER BY raw_id LIMIT 1)')
+
+        bad = Migration(0, 1, 'orphan_fact_fk', orphan_fact)
+        with self.assertRaises(DatabaseLifecycleError) as ctx:
+            database.migrate(legacy, backup_out=str(self.root / 'pre-fk.sqlite'), migrations=(bad,))
+        self.assertIn('foreign key', str(ctx.exception))
+        st = database.status(legacy)
+        self.assertEqual((st['state'], st['user_version']), ('legacy_v0', 0))
+        self.assertNotIn('reviews', st['tables']); self.assertNotIn('fact_lookup', st['indexes'])
+        self.assertEqual(dump_rows(legacy), before_rows)
+
+    def test_migration_structural_anomaly_detected_before_commit_and_rolled_back(self):
+        current = self.root / 'current.sqlite'; populate(current)
+        legacy = self.root / 'legacy.sqlite'; make_legacy(current, legacy, drop_reviews=True, drop_index=True)
+
+        def unexpected_table(conn):
+            database.MIGRATIONS[0].apply(conn)
+            conn.execute('CREATE TABLE unexpected_schema_object(x INTEGER)')
+
+        bad = Migration(0, 1, 'unexpected_table', unexpected_table)
+        with self.assertRaises(DatabaseLifecycleError):
+            database.migrate(legacy, backup_out=str(self.root / 'pre-struct.sqlite'), migrations=(bad,))
+        st = database.status(legacy)
+        self.assertEqual((st['state'], st['user_version']), ('legacy_v0', 0))
+        self.assertNotIn('unexpected_schema_object', st['tables'])
+        self.assertNotIn('reviews', st['tables']); self.assertNotIn('fact_lookup', st['indexes'])
+
+    def test_blank_initialization_is_atomic_on_failure(self):
+        blank = self.root / 'blank.sqlite'; blank.touch()
+        real_create = database.create_current_schema
+
+        def partial_create(conn):
+            conn.execute(vip_schema.RAW_DDL)
+            conn.execute(vip_schema.FACTS_DDL)
+            raise RuntimeError('injected partial initialization failure')
+
+        with patch('vip.database.create_current_schema', side_effect=partial_create):
+            with self.assertRaises(DatabaseLifecycleError):
+                database.migrate(blank)
+        st = database.status(blank)
+        self.assertEqual(st['state'], 'blank')
+        self.assertEqual(st['tables'], [])
+        self.assertEqual(st['user_version'], 0)
+
+        with patch('vip.database._verify_transaction_state', side_effect=DatabaseLifecycleError('injected verify failure')):
+            with self.assertRaises(DatabaseLifecycleError):
+                database.migrate(blank)
+        st = database.status(blank)
+        self.assertEqual((st['state'], st['tables'], st['user_version']), ('blank', [], 0))
+
+        # Store blank initialization must also be atomic.
+        from vip.v3 import store as store_module
+        real_store_create = store_module.create_current_schema
+
+        def partial_store_create(conn):
+            conn.execute(vip_schema.RAW_DDL)
+            raise RuntimeError('injected store init failure')
+
+        with patch('vip.v3.store.create_current_schema', side_effect=partial_store_create):
+            with self.assertRaises(RuntimeError):
+                Store(blank)
+        st = database.status(blank)
+        self.assertEqual((st['state'], st['tables'], st['user_version']), ('blank', [], 0))
+
+        # Failure in the post-DDL pre-commit verification path must also roll back.
+        def create_then_anomaly(conn):
+            real_store_create(conn)
+            conn.execute('CREATE VIEW unexpected_view AS SELECT 1')
+        with patch('vip.v3.store.create_current_schema', side_effect=create_then_anomaly):
+            with self.assertRaises(ValueError):
+                Store(blank)
+        st = database.status(blank)
+        self.assertEqual((st['state'], st['tables'], st['user_version']), ('blank', [], 0))
+
+        # Normal initialization after the failed attempts succeeds atomically.
+        with Store(blank) as s:
+            self.assertEqual((s.schema_state, s.schema_version), ('current_v1', CURRENT_SCHEMA_VERSION))
+        self.assertEqual(database.status(blank)['state'], 'current_v1')
 
 class DatabaseCLITests(unittest.TestCase):
     def setUp(self):
