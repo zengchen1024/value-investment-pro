@@ -16,8 +16,10 @@ import sqlite3
 import tempfile
 
 from . import API_VERSION, MODEL_VERSION, PACKAGE_VERSION
-from .schema import (CURRENT_SCHEMA_VERSION, FACT_LOOKUP_DDL, REVIEWS_DDL, RAW_OBSERVATIONS_DDL,
+from .schema import (CURRENT_SCHEMA_VERSION, WORKFLOW_STAGE_NAMES, WORKFLOW_STAGE_STATUSES, workflow_stage_digest,
+                     FACT_LOOKUP_DDL, REVIEWS_DDL, RAW_OBSERVATIONS_DDL,
                      SNAPSHOTS_DDL, SNAPSHOT_FACTS_DDL, RUN_SNAPSHOTS_DDL,
+                     WORKFLOWS_DDL, WORKFLOW_STAGES_DDL, ARTIFACTS_DDL,
                      classify_connection, create_current_schema, read_schema_objects)
 
 
@@ -234,6 +236,84 @@ def _verify_content(conn, tables):
                 continue
             if expected_id != row['snapshot_id']:
                 bad('snapshots', row['snapshot_id'], 'snapshot content ID mismatch')
+    if 'workflows' in tables:
+        checked['workflows_checked'] = 0
+        for row in conn.execute('SELECT id, idempotency_key, symbol, cutoff, request_digest, status, body, digest FROM workflows'):
+            checked['workflows_checked'] += 1
+            body = _as_bytes(row['body'])
+            if hashlib.sha256(body).hexdigest() != row['digest']:
+                bad('workflows', row['id'], 'workflow body digest mismatch')
+            try:
+                parsed = json.loads(body.decode('utf-8'))
+            except Exception:
+                bad('workflows', row['id'], 'workflow body is not valid JSON')
+                continue
+            if not isinstance(parsed, dict) or parsed.get('workflow_id') != row['id']:
+                bad('workflows', row['id'], 'workflow identity mismatch')
+            elif (parsed.get('idempotency_key') != row['idempotency_key']
+                  or parsed.get('symbol') != row['symbol'] or parsed.get('cutoff') != row['cutoff']
+                  or parsed.get('request_digest') != row['request_digest']
+                  or parsed.get('status') != row['status']):
+                bad('workflows', row['id'], 'workflow header/body mismatch')
+    if 'artifacts' in tables:
+        checked['artifacts_checked'] = 0
+        for row in conn.execute('SELECT id, media_type, sha256, body FROM artifacts'):
+            checked['artifacts_checked'] += 1
+            body = _as_bytes(row['body'])
+            digest = hashlib.sha256(body).hexdigest()
+            if digest != row['sha256']:
+                bad('artifacts', row['id'], 'artifact body digest mismatch')
+            expected_id = hashlib.sha256(json.dumps(
+                {'media_type': row['media_type'], 'sha256': digest},
+                sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(',', ':')).encode()).hexdigest()
+            if expected_id != row['id']:
+                bad('artifacts', row['id'], 'artifact content ID mismatch')
+    if 'workflow_stages' in tables:
+        checked['workflow_stages_checked'] = 0
+        for row in conn.execute('SELECT workflow_id, stage, attempt, status, input_digest, input_artifacts, '
+                                'output_artifacts, log, error, started, finished, digest FROM workflow_stages'):
+            checked['workflow_stages_checked'] += 1
+            label = f"{row['workflow_id']}/{row['stage']}/{row['attempt']}"
+            try:
+                attempt = int(row['attempt'])
+            except Exception:
+                bad('workflow_stages', label, 'stage attempt is not an integer')
+                continue
+            if attempt < 1:
+                bad('workflow_stages', label, 'stage attempt must be >= 1')
+            if row['stage'] not in WORKFLOW_STAGE_NAMES:
+                bad('workflow_stages', label, 'unknown stage name')
+            if row['status'] not in WORKFLOW_STAGE_STATUSES:
+                bad('workflow_stages', label, 'invalid stage status')
+            if row['status'] == 'SKIPPED' and row['stage'] != 'NEEDS_REVIEW':
+                bad('workflow_stages', label, 'SKIPPED is only allowed for NEEDS_REVIEW')
+            parsed = {}
+            for field in ('input_artifacts', 'output_artifacts', 'log'):
+                try:
+                    value = json.loads(row[field])
+                except Exception:
+                    bad('workflow_stages', label, f'stage {field} is not valid JSON')
+                    continue
+                if not isinstance(value, list):
+                    bad('workflow_stages', label, f'stage {field} must be a list')
+                    continue
+                if field != 'log' and not all(isinstance(x, str) for x in value):
+                    bad('workflow_stages', label, f'stage {field} must be a string list')
+                    continue
+                if field == 'log' and not all(isinstance(x, str) for x in value):
+                    bad('workflow_stages', label, 'stage log must be strings')
+                    continue
+                parsed[field] = value
+            if len(parsed) == 3:
+                try:
+                    expected = workflow_stage_digest(row['workflow_id'], row['stage'], attempt, row['status'],
+                                                     row['input_digest'], parsed['input_artifacts'],
+                                                     parsed['output_artifacts'], parsed['log'], row['error'],
+                                                     row['started'], row['finished'])
+                except Exception:
+                    expected = None
+                if expected != row['digest']:
+                    bad('workflow_stages', label, 'stage row digest mismatch')
     if 'snapshot_facts' in tables:
         checked['snapshot_facts_checked'] = 0
         by_snapshot = {}
@@ -358,7 +438,9 @@ def check(path):
     if info['state'] == 'legacy_v0':
         warnings.append('legacy schema v0; run vip db migrate to upgrade to version ' + str(CURRENT_SCHEMA_VERSION))
     if info['state'] == 'legacy_v1':
-        warnings.append('schema v1 requires explicit migration to version ' + str(CURRENT_SCHEMA_VERSION) + ' for observation times and persisted snapshots')
+        warnings.append('schema v1 requires explicit migration to version ' + str(CURRENT_SCHEMA_VERSION) + ' for observation times, persisted snapshots and workflows')
+    if info['state'] == 'legacy_v2':
+        warnings.append('schema v2 requires explicit migration to version ' + str(CURRENT_SCHEMA_VERSION) + ' for persistent research workflows and artifacts')
     ok = not errors
     base.update({
         'status': 'PASS' if ok else 'FAIL',
@@ -484,7 +566,7 @@ def restore(backup_path, out_path, manifest_path=None):
     if manifest.get('integrity_check') != 'ok':
         raise DatabaseLifecycleError('backup manifest integrity_check is not ok')
     info = _inspect_path(bp)
-    if info['state'] not in ('legacy_v0', 'legacy_v1', 'current_v2') or not info['supported']:
+    if info['state'] not in ('legacy_v0', 'legacy_v1', 'legacy_v2', 'current_v3') or not info['supported']:
         raise DatabaseLifecycleError(f"backup schema state '{info['state']}' is not restorable by this software")
     if manifest['schema_version'] != info['user_version']:
         raise DatabaseLifecycleError('manifest schema_version does not match backup database')
@@ -563,9 +645,20 @@ def _migration_1_to_2(conn):
                  "SELECT id, retrieved, retrieved, 'inferred_from_last_retrieved' FROM raw")
 
 
+def _migration_2_to_3(conn):
+    tables, _, _ = read_schema_objects(conn)
+    for name, ddl in (('workflows', WORKFLOWS_DDL),
+                      ('workflow_stages', WORKFLOW_STAGES_DDL),
+                      ('artifacts', ARTIFACTS_DDL)):
+        if name in tables:
+            raise DatabaseLifecycleError(f'migration 2->3: unexpected pre-existing table {name}')
+        conn.execute(ddl)
+
+
 MIGRATIONS = (
     Migration(0, 1, 'v1_baseline_schema', _migration_0_to_1),
     Migration(1, 2, 'v2_observation_times_and_persisted_snapshots', _migration_1_to_2),
+    Migration(2, 3, 'v3_workflows_stages_and_artifacts', _migration_2_to_3),
 )
 
 
@@ -596,7 +689,7 @@ def _verify_transaction_state(conn):
     before COMMIT.
     """
     post = classify_connection(conn)
-    if post['state'] != 'current_v2':
+    if post['state'] != 'current_v3':
         raise DatabaseLifecycleError('post-migration schema validation failed: ' + str(post['problems']))
     integrity, integrity_ok = _integrity_check(conn)
     if not integrity_ok:
@@ -629,13 +722,13 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
         raise SchemaRefusedError(
             f"database schema state '{info['state']}' (user_version={info['user_version']}) is not supported; refusing to migrate",
             state=info['state'], user_version=info['user_version'])
-    if info['state'] == 'current_v2':
+    if info['state'] == 'current_v3':
         return {'status': 'OK', 'dry_run': bool(dry_run), 'changed': False, 'would_modify': False,
-                'state': 'current_v2', 'schema_version': CURRENT_SCHEMA_VERSION,
+                'state': 'current_v3', 'schema_version': CURRENT_SCHEMA_VERSION,
                 'current_schema_version': CURRENT_SCHEMA_VERSION, 'migrations': [], 'backup': None,
                 'message': 'already at current schema version'}
     if info['state'] == 'blank':
-        plan = [{'from_version': 0, 'to_version': CURRENT_SCHEMA_VERSION, 'name': 'initialize_schema_v2'}]
+        plan = [{'from_version': 0, 'to_version': CURRENT_SCHEMA_VERSION, 'name': 'initialize_schema_v3'}]
         if dry_run:
             return {'status': 'OK', 'dry_run': True, 'changed': False, 'would_modify': True,
                     'state': 'blank', 'schema_version': 0, 'current_schema_version': CURRENT_SCHEMA_VERSION,
@@ -657,7 +750,7 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
         finally:
             conn.close()
         return {'status': 'OK', 'dry_run': False, 'changed': True, 'would_modify': False,
-                'state': 'current_v2', 'schema_version': CURRENT_SCHEMA_VERSION,
+                'state': 'current_v3', 'schema_version': CURRENT_SCHEMA_VERSION,
                 'current_schema_version': CURRENT_SCHEMA_VERSION, 'migrations': plan, 'backup': None,
                 'verification': verification}
 
@@ -695,6 +788,6 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
     finally:
         conn.close()
     return {'status': 'OK', 'dry_run': False, 'changed': True, 'would_modify': False,
-            'state': 'current_v2', 'schema_version': CURRENT_SCHEMA_VERSION,
+            'state': 'current_v3', 'schema_version': CURRENT_SCHEMA_VERSION,
             'current_schema_version': CURRENT_SCHEMA_VERSION, 'migrations': plan,
             'backup': backup_result, 'verification': verification}

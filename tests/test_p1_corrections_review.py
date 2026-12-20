@@ -43,7 +43,7 @@ def drop_v2_tables(path, version):
     conn = sqlite3.connect(path)
     try:
         conn.execute('PRAGMA foreign_keys=OFF')
-        for table in ('run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
+        for table in ('workflow_stages', 'workflows', 'artifacts', 'run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
             conn.execute(f'DROP TABLE IF EXISTS {table}')
         conn.execute(f'PRAGMA user_version = {version}')
         conn.commit()

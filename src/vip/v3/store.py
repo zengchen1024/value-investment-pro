@@ -40,7 +40,7 @@ class Store:
                     self.db.execute('BEGIN IMMEDIATE')
                     create_current_schema(self.db)
                     info=classify_connection(self.db)
-                    if info['state']!='current_v2':
+                    if info['state']!='current_v3':
                         raise ValueError(f'failed to initialize database schema: {info["problems"]}')
                     fk=list(self.db.execute('PRAGMA foreign_key_check'))
                     if fk:raise ValueError('failed to initialize database schema: foreign key violations')
@@ -51,10 +51,10 @@ class Store:
                     try:self.db.execute('ROLLBACK')
                     except sqlite3.Error:pass
                     raise
-            elif state in ('legacy_v0','legacy_v1','current_v2'):
+            elif state in ('legacy_v0','legacy_v1','legacy_v2','current_v3'):
                 # Known older schemas remain readable without automatic migration;
                 # explicit migration is performed by `vip db migrate`. Persistence
-                # features that require v2 fail clearly on older schemas.
+                # features that require v2/v3 fail clearly on older schemas.
                 pass
             else:
                 raise ValueError(f"database schema state '{state}' (user_version={info['user_version']}) is not supported; refusing to modify: {self.path}: {info['problems']}")

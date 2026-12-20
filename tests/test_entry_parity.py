@@ -69,7 +69,7 @@ class EntryParityTests(unittest.TestCase):
             env = subprocess_env()
             r = _run(['-m', 'vip', 'tools'], tmp, env)
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual(len(json.loads(r.stdout)), 29)
+            self.assertEqual(len(json.loads(r.stdout)), 42)
             r = _run(['-m', 'vip', 'doctor'], tmp, env | {'HOME': tmp})
             self.assertEqual(r.returncode, 0, r.stderr)
 

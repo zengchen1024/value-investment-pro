@@ -433,11 +433,11 @@ def review_db(store):
 REVIEW_KEYS={'case_sha256','bundle_sha256','reviewer','source_findings','economic_findings',
              'source_status','economic_status','judgments','risk_policy'}
 
-def register_review(store,case,review):
+def register_review(store,case,review,snapshot_id=None):
     """Human CLI only; an attestation, not cryptographic proof of human identity."""
     need(isinstance(review,dict),'review must be an object');need('_review_context' not in review,'reserved review field: _review_context')
     need(set(review)<=REVIEW_KEYS,'unexpected review keys: '+str(sorted(set(review)-REVIEW_KEYS)))
-    cid=sha(canonical(case));b=materialize(store,case);need(review.get('case_sha256')==cid and review.get('bundle_sha256')==b['digest'],'review not bound to case/source snapshot');need(isinstance(review.get('reviewer'),str) and review['reviewer'].strip(),'named reviewer required');need(isinstance(review.get('source_findings'),str) and review['source_findings'].strip(),'source findings required');need(isinstance(review.get('economic_findings'),str) and review['economic_findings'].strip(),'economic findings required');need(review.get('source_status') in ('PASS','FAIL','UNKNOWN') and review.get('economic_status') in ('PASS','FAIL','UNKNOWN'),'invalid review status');
+    cid=sha(canonical(case));b=materialize(store,case,snapshot_id=snapshot_id);need(review.get('case_sha256')==cid and review.get('bundle_sha256')==b['digest'],'review not bound to case/source snapshot');need(isinstance(review.get('reviewer'),str) and review['reviewer'].strip(),'named reviewer required');need(isinstance(review.get('source_findings'),str) and review['source_findings'].strip(),'source findings required');need(isinstance(review.get('economic_findings'),str) and review['economic_findings'].strip(),'economic findings required');need(review.get('source_status') in ('PASS','FAIL','UNKNOWN') and review.get('economic_status') in ('PASS','FAIL','UNKNOWN'),'invalid review status');
     if review['source_status']=='PASS':need(not b['missing'] and not b['errors'] and set(b['proofs'])==set(ACTUAL) and b['price'] is not None and b['price']['origin']=='network','primary matches or network price missing; cannot approve source gate')
     judgments=review.get('judgments')
     need(isinstance(judgments,dict) and set(judgments)=={'quality','fatal_risk_absent'},'judgments must contain exactly quality and fatal_risk_absent')
@@ -569,9 +569,9 @@ def run_snapshot(store,run_id):
     if sid is None and bound is not None:sid=bound
     return stored,sid
 
-def evaluate(store,case,alternative_run_ids=(),save=True):
+def evaluate(store,case,alternative_run_ids=(),save=True,snapshot_id=None):
     from ..validate import opportunities
-    c=compute(store,case);b=c['bundle'];base=case['scenarios']['base'];v=c['results']['base'];rv=c['review'];gates={k:{'status':'UNKNOWN','basis':None} for k in ('quality','fatal_risk_absent')}
+    c=compute(store,case,snapshot_id=snapshot_id);b=c['bundle'];base=case['scenarios']['base'];v=c['results']['base'];rv=c['review'];gates={k:{'status':'UNKNOWN','basis':None} for k in ('quality','fatal_risk_absent')}
     if rv:
         for k in ('quality','fatal_risk_absent'):gates[k]={'status':rv['judgments'][k]['status'],'basis':{'rationale':rv['judgments'][k].get('rationale'),'evidence_ids':rv['judgments'][k].get('evidence_ids')}}
     gates['model_applicability']={'status':'PASS' if c['model_applicability']['status']=='APPLICABLE' else 'UNKNOWN','basis':c['model_applicability']}

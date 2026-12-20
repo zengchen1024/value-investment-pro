@@ -15,6 +15,10 @@ EXPECTED_TOOLS = {
     'run_portfolio_stress', 'run_wealth_scenario', 'collect_company', 'collect_optional_tushare',
     'get_valuation_history', 'find_primary_rows', 'download_recent_reports', 'suggest_primary_claims',
     'calculate_roic', 'get_market_universe', 'backtest_from_archive',
+    'workflow_start', 'workflow_status', 'workflow_resume', 'workflow_list',
+    'workflow_submit_assumptions', 'workflow_verify', 'workflow_get_artifact',
+    'get_adversarial_bindings', 'submit_adversarial_review', 'submit_review_response',
+    'list_adversarial_reviews', 'get_workflow_report', 'verify_workflow_report',
 }
 
 

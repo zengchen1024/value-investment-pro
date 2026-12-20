@@ -70,7 +70,8 @@ def make_legacy(src, dst, drop_reviews=False, drop_index=False):
             conn.execute('DROP TABLE IF EXISTS reviews')
         if drop_index:
             conn.execute('DROP INDEX IF EXISTS fact_lookup')
-        for table in ('run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
+        for table in ('workflow_stages', 'workflows', 'artifacts',
+                      'run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
             conn.execute(f'DROP TABLE IF EXISTS {table}')
         conn.commit()
     finally:
@@ -87,7 +88,8 @@ def make_v1(src, dst, drop_reviews=False, drop_index=False):
             conn.execute('DROP TABLE IF EXISTS reviews')
         if drop_index:
             conn.execute('DROP INDEX IF EXISTS fact_lookup')
-        for table in ('run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
+        for table in ('workflow_stages', 'workflows', 'artifacts',
+                      'run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
             conn.execute(f'DROP TABLE IF EXISTS {table}')
         conn.commit()
     finally:
@@ -114,7 +116,7 @@ class SchemaClassificationTests(unittest.TestCase):
 
         current = self.root / 'current.sqlite'; populate(current)
         st = database.status(current)
-        self.assertEqual((st['status'], st['state'], st['user_version']), ('OK', 'current_v2', CURRENT_SCHEMA_VERSION))
+        self.assertEqual((st['status'], st['state'], st['user_version']), ('OK', 'current_v3', CURRENT_SCHEMA_VERSION))
         self.assertIn('fact_lookup', st['indexes'])
 
         legacy = self.root / 'legacy.sqlite'; make_legacy(current, legacy, drop_reviews=True)
@@ -149,7 +151,7 @@ class SchemaClassificationTests(unittest.TestCase):
     def test_store_schema_rules(self):
         current = self.root / 'current.sqlite'; populate(current)
         with Store(current) as db:
-            self.assertEqual((db.schema_state, db.schema_version), ('current_v2', CURRENT_SCHEMA_VERSION))
+            self.assertEqual((db.schema_state, db.schema_version), ('current_v3', CURRENT_SCHEMA_VERSION))
             self.assertEqual(db.db.execute('PRAGMA user_version').fetchone()[0], CURRENT_SCHEMA_VERSION)
 
         legacy = self.root / 'legacy.sqlite'; make_legacy(current, legacy, drop_reviews=True)
@@ -216,7 +218,7 @@ class MigrationTests(unittest.TestCase):
 
         dry = database.migrate(legacy, dry_run=True)
         self.assertTrue(dry['dry_run']); self.assertTrue(dry['would_modify'])
-        self.assertEqual([(m['from_version'], m['to_version']) for m in dry['migrations']], [(0, 1), (1, 2)])
+        self.assertEqual([(m['from_version'], m['to_version']) for m in dry['migrations']], [(0, 1), (1, 2), (2, 3)])
         self.assertEqual(database.file_sha256(legacy), before_hash)
         self.assertEqual(database.status(legacy)['state'], 'legacy_v0')
 
@@ -228,7 +230,7 @@ class MigrationTests(unittest.TestCase):
         self.assertTrue(Path(str(backup_out) + '.manifest.json').is_file())
         self.assertEqual(result['backup']['manifest']['schema_version'], 0)
         self.assertEqual(result['backup']['manifest']['schema_state'], 'legacy_v0')
-        self.assertEqual(database.status(legacy)['state'], 'current_v2')
+        self.assertEqual(database.status(legacy)['state'], 'current_v3')
         self.assertEqual(database.check(legacy)['status'], 'PASS')
         after_old = {k: v for k, v in dump_rows(legacy).items() if k in before_rows}
         self.assertEqual(after_old, before_rows)
@@ -240,7 +242,7 @@ class MigrationTests(unittest.TestCase):
         finally:
             conn.close()
         with Store(legacy) as db:
-            self.assertEqual(db.schema_state, 'current_v2')
+            self.assertEqual(db.schema_state, 'current_v3')
             loaded = db.load_run(run_id)
             self.assertEqual(loaded['result']['decision']['action'], 'DEFER')
 
@@ -272,7 +274,7 @@ class MigrationTests(unittest.TestCase):
         bad = Migration(0, 1, 'failing_test_migration', failing)
         backup_out = self.root / 'pre.sqlite'
         with self.assertRaises(DatabaseLifecycleError) as ctx:
-            database.migrate(legacy, backup_out=str(backup_out), migrations=(bad, database.MIGRATIONS[1]))
+            database.migrate(legacy, backup_out=str(backup_out), migrations=(bad, database.MIGRATIONS[1], database.MIGRATIONS[2]))
         self.assertIn('rolled back', str(ctx.exception))
         self.assertTrue(backup_out.is_file())
         st = database.status(legacy)
@@ -290,7 +292,7 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(blank.stat().st_size, 0)
         result = database.migrate(blank)
         self.assertTrue(result['changed'])
-        self.assertEqual(database.status(blank)['state'], 'current_v2')
+        self.assertEqual(database.status(blank)['state'], 'current_v3')
         self.assertEqual(database.check(blank)['status'], 'PASS')
 
     def test_migrate_refuses_unknown_and_future_without_modifying(self):
@@ -543,7 +545,7 @@ class P0HardeningTests(unittest.TestCase):
 
         bad = Migration(0, 1, 'corrupt_fact_value', corrupt)
         with self.assertRaises(DatabaseLifecycleError) as ctx:
-            database.migrate(legacy, backup_out=str(self.root / 'pre-bad.sqlite'), migrations=(bad, database.MIGRATIONS[1]))
+            database.migrate(legacy, backup_out=str(self.root / 'pre-bad.sqlite'), migrations=(bad, database.MIGRATIONS[1], database.MIGRATIONS[2]))
         self.assertIn('record integrity', str(ctx.exception))
         st = database.status(legacy)
         self.assertEqual((st['state'], st['user_version']), ('legacy_v0', 0))
@@ -564,7 +566,7 @@ class P0HardeningTests(unittest.TestCase):
 
         bad = Migration(0, 1, 'orphan_fact_fk', orphan_fact)
         with self.assertRaises(DatabaseLifecycleError) as ctx:
-            database.migrate(legacy, backup_out=str(self.root / 'pre-fk.sqlite'), migrations=(bad, database.MIGRATIONS[1]))
+            database.migrate(legacy, backup_out=str(self.root / 'pre-fk.sqlite'), migrations=(bad, database.MIGRATIONS[1], database.MIGRATIONS[2]))
         self.assertIn('foreign key', str(ctx.exception))
         st = database.status(legacy)
         self.assertEqual((st['state'], st['user_version']), ('legacy_v0', 0))
@@ -581,7 +583,7 @@ class P0HardeningTests(unittest.TestCase):
 
         bad = Migration(0, 1, 'unexpected_table', unexpected_table)
         with self.assertRaises(DatabaseLifecycleError):
-            database.migrate(legacy, backup_out=str(self.root / 'pre-struct.sqlite'), migrations=(bad, database.MIGRATIONS[1]))
+            database.migrate(legacy, backup_out=str(self.root / 'pre-struct.sqlite'), migrations=(bad, database.MIGRATIONS[1], database.MIGRATIONS[2]))
         st = database.status(legacy)
         self.assertEqual((st['state'], st['user_version']), ('legacy_v0', 0))
         self.assertNotIn('unexpected_schema_object', st['tables'])
@@ -636,8 +638,8 @@ class P0HardeningTests(unittest.TestCase):
 
         # Normal initialization after the failed attempts succeeds atomically.
         with Store(blank) as s:
-            self.assertEqual((s.schema_state, s.schema_version), ('current_v2', CURRENT_SCHEMA_VERSION))
-        self.assertEqual(database.status(blank)['state'], 'current_v2')
+            self.assertEqual((s.schema_state, s.schema_version), ('current_v3', CURRENT_SCHEMA_VERSION))
+        self.assertEqual(database.status(blank)['state'], 'current_v3')
 
 class DatabaseCLITests(unittest.TestCase):
     def setUp(self):
@@ -713,7 +715,7 @@ class DatabaseCLITests(unittest.TestCase):
         env = subprocess_env(); env.pop('VIP_DB', None); env.pop('VIP_CONFIG', None)
         r = self._run(['db', 'status', '--config', str(cfg)], env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(json.loads(r.stdout)['state'], 'current_v2')
+        self.assertEqual(json.loads(r.stdout)['state'], 'current_v3')
         missing = self.root / 'env.sqlite'
         r = self._run(['db', 'status', '--config', str(cfg)], env | {'VIP_DB': str(missing)})
         self.assertEqual(r.returncode, 1)
@@ -721,7 +723,7 @@ class DatabaseCLITests(unittest.TestCase):
 
     def test_db_commands_not_exposed_to_mcp(self):
         from vip.v3.tools import TOOLS
-        self.assertEqual(len(TOOLS), 29)
+        self.assertGreaterEqual(len(TOOLS), 42)
         self.assertFalse(any(name.startswith('db_') or name == 'db' for name in TOOLS))
 
 

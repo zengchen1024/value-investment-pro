@@ -149,7 +149,7 @@ class SchemaV2AndTimeTests(unittest.TestCase):
         conn = sqlite3.connect(v1)
         try:
             conn.execute('PRAGMA foreign_keys=OFF')
-            for table in ('run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
+            for table in ('workflow_stages', 'workflows', 'artifacts', 'run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
                 conn.execute(f'DROP TABLE IF EXISTS {table}')
             conn.execute('PRAGMA user_version = 1'); conn.commit()
             old_raw = conn.execute('SELECT id, retrieved FROM raw ORDER BY id').fetchall()
@@ -163,13 +163,13 @@ class SchemaV2AndTimeTests(unittest.TestCase):
         self.assertEqual(chk['status'], 'PASS')
         self.assertTrue(any('schema v1 requires explicit migration' in w for w in chk['warnings']))
         dry = database.migrate(v1, dry_run=True)
-        self.assertEqual([(m['from_version'], m['to_version']) for m in dry['migrations']], [(1, 2)])
+        self.assertEqual([(m['from_version'], m['to_version']) for m in dry['migrations']], [(1, 2), (2, 3)])
         before_hash = database.file_sha256(v1)
         backup = self.root / 'pre-v2.sqlite'
         result = database.migrate(v1, backup_out=str(backup))
-        self.assertEqual((result['status'], result['schema_version']), ('OK', 2))
+        self.assertEqual((result['status'], result['schema_version']), ('OK', CURRENT_SCHEMA_VERSION))
         self.assertEqual(result['backup']['manifest']['schema_state'], 'legacy_v1')
-        self.assertEqual(database.status(v1)['state'], 'current_v2')
+        self.assertEqual(database.status(v1)['state'], 'current_v3')
         self.assertEqual(database.check(v1)['status'], 'PASS')
         conn = sqlite3.connect(v1)
         try:
@@ -181,7 +181,7 @@ class SchemaV2AndTimeTests(unittest.TestCase):
             conn.close()
         migrated_hash = database.file_sha256(v1)
         with Store(v1) as db:
-            self.assertEqual(db.schema_state, 'current_v2')
+            self.assertEqual(db.schema_state, 'current_v3')
             self.assertGreater(len(db.facts(S, C)), 0)
         self.assertFalse(database.migrate(v1)['changed'])
         self.assertEqual(database.file_sha256(v1), migrated_hash)
@@ -191,7 +191,7 @@ class SchemaV2AndTimeTests(unittest.TestCase):
         conn = sqlite3.connect(v1_fail)
         try:
             conn.execute('PRAGMA foreign_keys=OFF')
-            for table in ('run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
+            for table in ('workflow_stages', 'workflows', 'artifacts', 'run_snapshots', 'snapshot_facts', 'snapshots', 'raw_observations'):
                 conn.execute(f'DROP TABLE IF EXISTS {table}')
             conn.execute('PRAGMA user_version = 1'); conn.commit()
         finally:
@@ -202,7 +202,7 @@ class SchemaV2AndTimeTests(unittest.TestCase):
             raise RuntimeError('injected v2 migration failure')
         bad = Migration(1, 2, 'failing_v2', failing)
         with self.assertRaises(DatabaseLifecycleError):
-            database.migrate(v1_fail, backup_out=str(self.root / 'pre-fail.sqlite'), migrations=(bad,))
+            database.migrate(v1_fail, backup_out=str(self.root / 'pre-fail.sqlite'), migrations=(bad, database.MIGRATIONS[2]))
         self.assertEqual(database.file_sha256(v1_fail), before_fail_hash)
         st = database.status(v1_fail)
         self.assertEqual((st['state'], st['user_version']), ('legacy_v1', 1))

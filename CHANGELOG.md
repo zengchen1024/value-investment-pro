@@ -1,3 +1,9 @@
+# P3-01 persistent workflow state machine, schema v3 and resumable artifacts
+
+- Schema v3 via existing migration mechanism: `workflows` (unique idempotency key, request digest, digest-protected body), append-only `workflow_stages` attempts with per-row digest (input digest, input/output artifact IDs, log, error, attempts), and content-addressed `artifacts`; legacy v0/v1/v2 readable/writable and upgraded only by explicit `vip db migrate` (chains `0->1->2->3`, `1->2->3`, `2->3`).
+- `src/vip/v3/workflow.py`: 13-stage persistent research state machine (`collect→normalize→snapshot→historical_metrics→NEEDS_AI→forecast→valuation→mathematical_audit→NEEDS_REVIEW→opportunity_risk→decision→report→archive`), frozen persisted snapshots bound through forecast/valuation/audit/review, content-addressed artifacts, explicit full dependency invalidation, idempotent replay, pause/resume for NEEDS_AI and NEEDS_REVIEW, crash pointer reconciliation, integrity verification (`integrity_ok`/`CORRUPT`), runtime/version/model-id recording, strict structured assumptions validation and forbidden AI gate/human-review fields.
+- `pipeline.register_review(..., snapshot_id=...)` / CLI `register-review --snapshot-id` / `prepare_evidence` snapshot pinning; `vip workflow ...` and `vip research ...` CLI with shared MCP workflow tools (`workflow_start/status/resume/list/submit_assumptions/verify/get_artifact`). Independent review 12 findings fixed; 377 tests pass.
+
 # P2 corrections (vip-model-2-p2-1)
 
 - Structured model applicability now requires recognized `company_type` (`non_financial_operating` / Chinese equivalents) and `operating_status` (`going_concern` / equivalents); arbitrary strings, negations, placeholders, missing fields and industry-only declarations return UNKNOWN; embedded financial/distress descriptions and contradictory industries return NOT_APPLICABLE.

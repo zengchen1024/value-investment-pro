@@ -15,7 +15,7 @@ class LoggingTests(unittest.TestCase):
         r = subprocess.run([sys.executable, '-m', 'vip', '--log-level', 'DEBUG', 'tools'],
                            cwd=str(ROOT), text=True, capture_output=True, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(len(json.loads(r.stdout)), 29)
+        self.assertEqual(len(json.loads(r.stdout)), 42)
         self.assertIn('command=tools', r.stderr)
         self.assertNotIn('command=tools', r.stdout)
 
@@ -35,7 +35,7 @@ class LoggingTests(unittest.TestCase):
             self.assertEqual(len(lines), 2)
             parsed = [json.loads(x) for x in lines]
             self.assertEqual(parsed[0]['id'], 1)
-            self.assertEqual(len(parsed[1]['result']['tools']), 29)
+            self.assertEqual(len(parsed[1]['result']['tools']), 42)
             self.assertIn('starting MCP stdio server', r.stderr)
 
     def test_mcp_explicit_db_argument(self):

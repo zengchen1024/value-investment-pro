@@ -336,7 +336,7 @@ def _forecast_provenance(spec, bundle, warnings):
     return out
 
 
-def build(spec, db=None):
+def build(spec, db=None, snapshot_id=None):
     need(isinstance(spec, dict), 'spec must be a JSON object')
     symbol = symbol_ok(spec['symbol'])
     as_of = day(spec['as_of'])
@@ -375,7 +375,8 @@ def build(spec, db=None):
         warnings.append('falsification_conditions unresolved')
     if db is not None:
         bundle = pipeline.materialize(db, {'symbol': symbol, 'as_of': as_of, 'actual_period': period,
-                                           'primary_claims': spec.get('primary_claims', [])})
+                                           'primary_claims': spec.get('primary_claims', [])},
+                                      snapshot_id=snapshot_id)
         if bundle['missing']:
             warnings.append('missing actuals: ' + ','.join(bundle['missing']))
         if bundle['errors']:

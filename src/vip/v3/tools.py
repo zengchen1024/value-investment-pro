@@ -1,7 +1,7 @@
 """One tool registry powers CLI and MCP; no arbitrary URLs, paths, shell or order tools."""
 import copy,json,os
 from .store import Store,need
-from . import providers,data,pipeline,backtest,primary
+from . import providers,data,pipeline,backtest,primary,workflow
 from ..analytics import reverse_dcf,multibagger,portfolio_stress,wealth
 from ..engine import forecast
 from ..audit import audit_model
@@ -33,8 +33,8 @@ def t_snap(db,symbol,cutoff,persist,snapshot_id):return data.snapshot(db,symbol,
 def t_metrics(db,symbol,cutoff):return data.metrics(data.snapshot(db,symbol,cutoff))
 @tool('verify_primary_claim','Re-extract an indexed official PDF row and check numeric value. Not semantic certification.',obj(claim=O,cutoff=S))
 def t_claim(db,claim,cutoff):return primary.verify_claim(db,claim,cutoff)
-@tool('prepare_evidence','Build a source-bound data bundle and list missing actuals before valuation.',obj(case=O))
-def t_evidence(db,case):return pipeline.materialize(db,case)
+@tool('prepare_evidence','Build a source-bound data bundle and list missing actuals before valuation. Optional snapshot_id binds a persisted frozen snapshot.',obj(case=O,snapshot_id={'type':'string','default':''}))
+def t_evidence(db,case,snapshot_id):return pipeline.materialize(db,case,snapshot_id=snapshot_id or None)
 @tool('run_financial_model','Run unified ten-year forecast with independent Decimal reconstruction and second-path statement/valuation audit. Diagnostic, no decision.',obj(model=O))
 def t_model(db,model):
     r=forecast(model)
@@ -66,6 +66,43 @@ def t_multi(db,**a):return multibagger(**a)
 def t_stress(db,**a):return portfolio_stress(**a)
 @tool('run_wealth_scenario','Hypothetical compound wealth path, with end-year contributions.',obj(initial=N,years=I,annual_return=N,contribution={'type':'number','default':0}))
 def t_wealth(db,**a):return wealth(**a)
+
+@tool('workflow_start','Start or idempotently replay a persistent research workflow (collect→normalize→snapshot→metrics→NEEDS_AI→forecast→valuation→audit→NEEDS_REVIEW→risk→decision→report→archive).',obj(request=O,stop_after={'type':'string','default':''}))
+def t_wf_start(db,request,stop_after):return workflow.start(db,request,stop_after=stop_after or None)
+@tool('workflow_status','Get persistent workflow state, stage statuses, attempt history and artifact verification.',obj(workflow_id=S,verify={'type':'boolean','default':True}))
+def t_wf_status(db,workflow_id,verify):return workflow.status(db,workflow_id,verify=verify)
+@tool('workflow_resume','Resume a paused/failed workflow, optionally applying a request update; unchanged valid stages are reused and stale downstream stages recompute.',{'type':'object','properties':{'workflow_id':S,'request':{'type':'object','default':{}},'stop_after':{'type':'string','default':''}},'required':['workflow_id'],'additionalProperties':False})
+def t_wf_resume(db,workflow_id,request,stop_after):
+    return workflow.resume(db,workflow_id,request or None,stop_after=stop_after or None)
+@tool('workflow_list','List persistent research workflows (summaries only).',{'type':'object','properties':{},'required':[],'additionalProperties':False})
+def t_wf_list(db):return {'workflows':workflow.list_workflows(db)}
+@tool('workflow_submit_assumptions','Submit structured AI assumptions (or a case) to a workflow handoff; cannot set human review/gates; creates a new content-addressed handoff artifact and resumes.',{'type':'object','properties':{'workflow_id':S,'assumptions':O,'case':O,'narrative':O},'required':['workflow_id'],'additionalProperties':False})
+def t_wf_submit(db,workflow_id,assumptions=None,case=None,narrative=None):
+    return workflow.submit_assumptions(db,workflow_id,assumptions=assumptions,case=case,narrative=narrative)
+@tool('workflow_verify','Verify workflow body digests, content-addressed artifact hashes and stage artifact references.',obj(workflow_id=S))
+def t_wf_verify(db,workflow_id):return workflow.verify_workflow(db,workflow_id)
+@tool('workflow_get_artifact','Read one content-addressed workflow artifact by ID after hash verification.',obj(artifact_id=S))
+def t_wf_artifact(db,artifact_id):
+    art=workflow.load_artifact(db,artifact_id,verify=True)
+    out={'artifact_id':art['id'],'media_type':art['media_type'],'sha256':art['sha256'],'created':art['created']}
+    if art['media_type']=='application/json':
+        try:out['data']=json.loads(art['body'].decode('utf-8'))
+        except Exception:out['body_text']=art['body'].decode('utf-8',errors='replace')
+    else:out['body_text']=art['body'].decode('utf-8',errors='replace')
+    return out
+
+@tool('get_adversarial_bindings','Return current workflow case/bundle/result hashes for an independent adversarial review binding.',obj(workflow_id=S))
+def t_adv_bindings(db,workflow_id):return workflow.get_adversarial_bindings(db,workflow_id)
+@tool('submit_adversarial_review','Submit an independent adversarial AI review bound to workflow hashes; findings include finding_id/severity/evidence/suggested_fix. Cannot approve human/gate status or impersonate human review.',obj(workflow_id=S,review=O))
+def t_adv_submit(db,workflow_id,review):return workflow.submit_adversarial_review(db,workflow_id,review)
+@tool('submit_review_response','Record primary-researcher responses to adversarial findings; responses alone cannot close findings or approve gates.',obj(workflow_id=S,review_id=S,response=O))
+def t_adv_response(db,workflow_id,review_id,response):return workflow.submit_review_response(db,workflow_id,review_id,response)
+@tool('list_adversarial_reviews','List adversarial AI review rounds, stale status, open findings and responses; never treats AI reviews as human approval.',obj(workflow_id=S))
+def t_adv_list(db,workflow_id):return workflow.list_adversarial_reviews(db,workflow_id)
+@tool('get_workflow_report','Read verified program-generated report data, markdown, manifest and verification for a workflow.',obj(workflow_id=S))
+def t_get_report(db,workflow_id):return workflow.get_workflow_report(db,workflow_id)
+@tool('verify_workflow_report','Verify report fields/units/tables/markdown/manifest against the frozen evaluation result and artifact hashes.',obj(workflow_id=S))
+def t_verify_report(db,workflow_id):return workflow.verify_workflow_report(db,workflow_id)
 
 def validate_arg(v,s,path='arguments'):
     t=s['type'];valid={'object':isinstance(v,dict),'array':isinstance(v,list),'string':isinstance(v,str),'number':type(v) in (int,float),'integer':type(v) is int,'boolean':type(v) is bool}[t];need(valid,f'{path}: expected {t}')

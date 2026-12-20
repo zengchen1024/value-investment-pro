@@ -1,7 +1,7 @@
 """Unified CLI for Value Investing Pro.
 
 All entry points (new ``vip`` command and legacy scripts) dispatch to the same
-application functions and the same 29-tool registry. stdout carries JSON only;
+application functions and the same shared tool registry. stdout carries JSON only;
 diagnostic logging goes to stderr.
 """
 import argparse
@@ -14,13 +14,14 @@ from .config import default_db, resolve_config
 from .doctor import run_doctor
 from .logging_setup import configure_logging, get_logger
 from .v3.pipeline import evaluate, register_review
+from .v3 import workflow as workflow_module
 from .v3.providers import ingest
 from .v3.store import Store
 from .v3.tools import TOOLS, invoke
 
 log = get_logger('cli')
 COMMANDS = ('tools', 'call', 'import-vendor', 'import-local-facts', 'register-review',
-            'export-raw', 'doctor', 'run', 'build-case', 'demo', 'db')
+            'export-raw', 'doctor', 'run', 'build-case', 'demo', 'db', 'workflow', 'research')
 
 
 def _read(path):
@@ -46,7 +47,7 @@ def build_parser():
     p.add_argument('--config', default=None, help='local JSON config file path (overrides VIP_CONFIG)')
     p.add_argument('--log-level', default=None, help='DEBUG/INFO/WARNING/ERROR/CRITICAL')
     sub = p.add_subparsers(dest='command', required=True)
-    sub.add_parser('tools', help='print the 29 tool schemas as JSON')
+    sub.add_parser('tools', help='print the registered tool schemas as JSON')
     q = sub.add_parser('call', help='call one registered tool with a JSON arguments file')
     q.add_argument('tool', choices=sorted(TOOLS)); q.add_argument('args_json')
     q.add_argument('--refresh', action='store_true', help='force a fresh provider request for provider tools')
@@ -57,6 +58,7 @@ def build_parser():
     q.add_argument('symbol'); q.add_argument('file')
     q = sub.add_parser('register-review', help='register a separately completed human review')
     q.add_argument('case'); q.add_argument('review')
+    q.add_argument('--snapshot-id', default=None, help='pin a frozen persisted snapshot (e.g. workflow snapshot_id)')
     q = sub.add_parser('export-raw', help='export archived raw bytes to a new file')
     q.add_argument('raw_id'); q.add_argument('file')
     q = sub.add_parser('doctor', help='environment self-check (never touches the formal database)')
@@ -94,6 +96,32 @@ def build_parser():
     q.add_argument('backup_file'); q.add_argument('--out', required=True)
     q.add_argument('--manifest', default=None)
     q.add_argument('--log-level', dest='log_level_leaf', default=None)
+
+    def add_workflow_parser(name):
+        wp = sub.add_parser(name, help='persistent resumable research workflow' if name == 'workflow' else 'single-command research workflow aliases')
+        wsub = wp.add_subparsers(dest='workflow_command', required=True)
+        q = wsub.add_parser('start', help='start, replay or update a workflow from a JSON request')
+        q.add_argument('request'); q.add_argument('--stop-after', default=None, choices=workflow_module.STAGES)
+        q = wsub.add_parser('status', help='show workflow stages, attempts and artifact verification')
+        q.add_argument('workflow_id'); q.add_argument('--no-verify', action='store_true')
+        q = wsub.add_parser('resume', help='resume a paused/failed workflow, optionally with a request JSON')
+        q.add_argument('workflow_id'); q.add_argument('--request', default=None)
+        q.add_argument('--stop-after', default=None, choices=workflow_module.STAGES)
+        wsub.add_parser('list', help='list workflows')
+        q = wsub.add_parser('verify', help='verify workflow artifact hashes and references')
+        q.add_argument('workflow_id')
+        q = wsub.add_parser('submit-assumptions', help='submit structured AI assumptions/case and advance workflow')
+        q.add_argument('workflow_id'); q.add_argument('file')
+        q = wsub.add_parser('artifact', help='read a content-addressed artifact by ID')
+        q.add_argument('artifact_id'); q.add_argument('--out', default=None)
+        q = wsub.add_parser('report', help='read verified program report data/markdown/manifest')
+        q.add_argument('workflow_id')
+        q = wsub.add_parser('verify-report', help='verify report fields/units/tables/manifest against frozen result')
+        q.add_argument('workflow_id')
+        return wp
+
+    add_workflow_parser('workflow')
+    add_workflow_parser('research')
     return p
 
 
@@ -138,6 +166,92 @@ def _handle_db(args, cfg):
         return 1
 
 
+def _handle_workflow(cfg, args):
+    cmd = args.workflow_command
+    try:
+        if cmd == 'start':
+            req = _read(args.request)
+            with Store(cfg.db_path) as db:
+                out = workflow_module.start(db, req, stop_after=getattr(args, 'stop_after', None))
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
+        if cmd == 'list':
+            with Store(cfg.db_path) as db:
+                out = {'workflows': workflow_module.list_workflows(db)}
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
+        if cmd in ('status', 'resume', 'verify', 'submit-assumptions', 'report', 'verify-report'):
+            with Store(cfg.db_path) as db:
+                if cmd == 'status':
+                    out = workflow_module.status(db, args.workflow_id, verify=not args.no_verify)
+                elif cmd == 'resume':
+                    req = _read(args.request) if args.request else None
+                    out = workflow_module.resume(db, args.workflow_id, request=req,
+                                                 stop_after=getattr(args, 'stop_after', None))
+                elif cmd == 'verify':
+                    out = workflow_module.verify_workflow(db, args.workflow_id)
+                    print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+                    return 0 if out.get('ok') else 1
+                elif cmd == 'report':
+                    out = workflow_module.get_workflow_report(db, args.workflow_id)
+                elif cmd == 'verify-report':
+                    out = workflow_module.verify_workflow_report(db, args.workflow_id)
+                    print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+                    return 0 if out.get('ok') else 1
+                else:
+                    payload = _read(args.file)
+                    if not isinstance(payload, dict):
+                        raise ValueError('submit-assumptions file must contain a JSON object')
+                    if 'case' in payload and 'assumptions' not in payload and set(payload).issubset({'case', 'narrative'}):
+                        out = workflow_module.submit_assumptions(db, args.workflow_id,
+                                                                 case=payload.get('case'),
+                                                                 narrative=payload.get('narrative'))
+                    elif 'assumptions' in payload and 'model' not in payload and 'scenarios' not in payload and \
+                            set(payload).issubset({'assumptions', 'case', 'narrative', 'schema', 'role',
+                                                   'research_questions', 'unknowns', 'qualitative',
+                                                   'business_analysis', 'industry_analysis', 'capital_allocation',
+                                                   'counterarguments', 'monitoring', 'key_evidence'}):
+                        if 'assumptions' not in payload:
+                            out = workflow_module.submit_assumptions(db, args.workflow_id,
+                                                                     case=payload.get('case'),
+                                                                     narrative=payload.get('narrative'))
+                        else:
+                            out = workflow_module.submit_assumptions(db, args.workflow_id,
+                                                                     assumptions={k: v for k, v in payload.items()
+                                                                                  if k not in ('case', 'narrative')},
+                                                                     narrative=payload.get('narrative'))
+                    elif isinstance(payload.get('scenarios'), dict) and 'model' not in payload and 'symbol' in payload:
+                        out = workflow_module.submit_assumptions(db, args.workflow_id, case=payload)
+                    else:
+                        out = workflow_module.submit_assumptions(db, args.workflow_id, assumptions=payload)
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
+        if cmd == 'artifact':
+            with Store(cfg.db_path) as db:
+                art = workflow_module.load_artifact(db, args.artifact_id, verify=True)
+            if args.out:
+                p = Path(args.out); p.parent.mkdir(parents=True, exist_ok=True)
+                with p.open('xb') as f:
+                    f.write(art['body'])
+                out = {k: v for k, v in art.items() if k != 'body'}
+                out['out'] = args.out
+            else:
+                out = {k: v for k, v in art.items() if k != 'body'}
+                if art['media_type'] == 'application/json':
+                    try:
+                        out['data'] = json.loads(art['body'].decode('utf-8'))
+                    except Exception:
+                        out['body_text'] = art['body'].decode('utf-8', errors='replace')
+                else:
+                    out['body_text'] = art['body'].decode('utf-8', errors='replace')
+            print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+            return 0
+        raise ValueError('unknown workflow command: ' + str(cmd))
+    except Exception as exc:
+        print(json.dumps(_error_payload(exc), ensure_ascii=False))
+        return 2
+
+
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
@@ -158,6 +272,8 @@ def main(argv=None):
     if args.command == 'db':
         return _handle_db(args, cfg)
 
+    if args.command in ('workflow', 'research'):
+        return _handle_workflow(cfg, args)
     if args.command == 'doctor':
         payload, code = run_doctor(online=args.online)
         print(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False))
@@ -218,7 +334,7 @@ def main(argv=None):
                 rows = parse(db.raw(raw_id)); db.add(raw_id, rows)
                 out = {'raw_id': raw_id, 'facts': len(rows), 'origin': 'local', 'warning': 'Not independently authenticated'}
             elif args.command == 'register-review':
-                out = register_review(db, _read(args.case), _read(args.review))
+                out = register_review(db, _read(args.case), _read(args.review), snapshot_id=args.snapshot_id)
             elif args.command == 'export-raw':
                 r = db.raw(args.raw_id); p = Path(args.file); p.parent.mkdir(parents=True, exist_ok=True)
                 with p.open('xb') as f:

@@ -5,19 +5,25 @@ Schema versions use ``PRAGMA user_version``:
   runs required, reviews optional, exact column definitions.
 - 1: baseline schema reached by the 0 -> 1 migration (reviews and fact_lookup
   guaranteed). Kept readable and explicitly migratable.
-- 2 (current): adds raw observation times (first/last retrieved), persisted
-  formal snapshots with exact fact IDs, and run -> snapshot binding. Created for
-  new databases or reached by 0 -> 1 -> 2 / 1 -> 2 migrations.
+- 2: adds raw observation times (first/last retrieved), persisted formal
+  snapshots with exact fact IDs, and run -> snapshot binding. Kept readable and
+  explicitly migratable.
+- 3 (current): adds persistent research workflows, append-only stage attempts
+  and content-addressed artifacts for resumable research, invalidation and
+  report/audit hashing. Created for new databases or reached via 0->1->2->3 /
+  1->2->3 / 2->3 migrations.
 
 Callers must validate the schema before writing. Structural mismatch is never
 hidden behind CREATE TABLE IF NOT EXISTS.
 """
+import hashlib
+import json
 import re
 import sqlite3
 
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 3
 LEGACY_SCHEMA_VERSION = 0
-SUPPORTED_SCHEMA_VERSIONS = (0, 1, CURRENT_SCHEMA_VERSION)
+SUPPORTED_SCHEMA_VERSIONS = (0, 1, 2, CURRENT_SCHEMA_VERSION)
 
 RAW_DDL = (
     'CREATE TABLE raw(id TEXT PRIMARY KEY, provider TEXT NOT NULL, kind TEXT NOT NULL, '
@@ -58,6 +64,38 @@ RUN_SNAPSHOTS_DDL = (
     'snapshot_id TEXT NOT NULL REFERENCES snapshots(snapshot_id))'
 )
 V2_TABLE_DDLS = (RAW_OBSERVATIONS_DDL, SNAPSHOTS_DDL, SNAPSHOT_FACTS_DDL, RUN_SNAPSHOTS_DDL)
+WORKFLOWS_DDL = (
+    'CREATE TABLE workflows(id TEXT PRIMARY KEY, idempotency_key TEXT NOT NULL UNIQUE, '
+    'symbol TEXT NOT NULL, cutoff TEXT NOT NULL, request_digest TEXT NOT NULL, status TEXT NOT NULL, '
+    'body BLOB NOT NULL, digest TEXT NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL)'
+)
+WORKFLOW_STAGE_NAMES = ('collect', 'normalize', 'snapshot', 'historical_metrics', 'NEEDS_AI', 'forecast',
+                         'valuation', 'mathematical_audit', 'NEEDS_REVIEW', 'opportunity_risk', 'decision',
+                         'report', 'archive')
+WORKFLOW_STAGE_STATUSES = ('PENDING', 'RUNNING', 'PASSED', 'FAILED', 'NEEDS_AI', 'NEEDS_REVIEW', 'SKIPPED')
+
+
+def workflow_stage_digest(workflow_id, stage, attempt, status, input_digest, input_artifacts,
+                          output_artifacts, log, error, started, finished):
+    payload = {'workflow_id': workflow_id, 'stage': stage, 'attempt': int(attempt), 'status': status,
+               'input_digest': input_digest, 'input_artifacts': list(input_artifacts),
+               'output_artifacts': list(output_artifacts), 'log': list(log), 'error': error,
+               'started': started, 'finished': finished}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                                     separators=(',', ':')).encode()).hexdigest()
+
+
+WORKFLOW_STAGES_DDL = (
+    'CREATE TABLE workflow_stages(workflow_id TEXT NOT NULL REFERENCES workflows(id), '
+    'stage TEXT NOT NULL, attempt INTEGER NOT NULL, status TEXT NOT NULL, input_digest TEXT NOT NULL, '
+    'input_artifacts TEXT NOT NULL, output_artifacts TEXT NOT NULL, log TEXT NOT NULL, error TEXT, '
+    'started TEXT NOT NULL, finished TEXT, digest TEXT NOT NULL, PRIMARY KEY(workflow_id, stage, attempt))'
+)
+ARTIFACTS_DDL = (
+    'CREATE TABLE artifacts(id TEXT PRIMARY KEY, media_type TEXT NOT NULL, sha256 TEXT NOT NULL, '
+    'body BLOB NOT NULL, created TEXT NOT NULL)'
+)
+V3_TABLE_DDLS = (WORKFLOWS_DDL, WORKFLOW_STAGES_DDL, ARTIFACTS_DDL)
 
 # Exact column signatures: (name, declared_type, notnull, pk_position).
 TABLE_COLUMNS = {
@@ -98,15 +136,32 @@ TABLE_COLUMNS = {
     'run_snapshots': (
         ('run_id', 'TEXT', 0, 1), ('snapshot_id', 'TEXT', 1, 0),
     ),
+    'workflows': (
+        ('id', 'TEXT', 0, 1), ('idempotency_key', 'TEXT', 1, 0), ('symbol', 'TEXT', 1, 0),
+        ('cutoff', 'TEXT', 1, 0), ('request_digest', 'TEXT', 1, 0), ('status', 'TEXT', 1, 0),
+        ('body', 'BLOB', 1, 0), ('digest', 'TEXT', 1, 0), ('created', 'TEXT', 1, 0), ('updated', 'TEXT', 1, 0),
+    ),
+    'workflow_stages': (
+        ('workflow_id', 'TEXT', 1, 1), ('stage', 'TEXT', 1, 2), ('attempt', 'INTEGER', 1, 3),
+        ('status', 'TEXT', 1, 0), ('input_digest', 'TEXT', 1, 0), ('input_artifacts', 'TEXT', 1, 0),
+        ('output_artifacts', 'TEXT', 1, 0), ('log', 'TEXT', 1, 0), ('error', 'TEXT', 0, 0),
+        ('started', 'TEXT', 1, 0), ('finished', 'TEXT', 0, 0), ('digest', 'TEXT', 1, 0),
+    ),
+    'artifacts': (
+        ('id', 'TEXT', 0, 1), ('media_type', 'TEXT', 1, 0), ('sha256', 'TEXT', 1, 0),
+        ('body', 'BLOB', 1, 0), ('created', 'TEXT', 1, 0),
+    ),
 }
 REQUIRED_TABLES = ('raw', 'facts', 'filings', 'runs')
 LEGACY_ALLOWED_TABLES = frozenset(REQUIRED_TABLES) | {'reviews'}
 V1_TABLES = frozenset(REQUIRED_TABLES) | {'reviews'}
+V2_TABLES = V1_TABLES | {'raw_observations', 'snapshots', 'snapshot_facts', 'run_snapshots'}
 CURRENT_TABLES = frozenset(TABLE_COLUMNS)
 EXPECTED_TABLE_SQL = {
     'raw': RAW_DDL, 'facts': FACTS_DDL, 'filings': FILINGS_DDL, 'runs': RUNS_DDL, 'reviews': REVIEWS_DDL,
     'raw_observations': RAW_OBSERVATIONS_DDL, 'snapshots': SNAPSHOTS_DDL,
     'snapshot_facts': SNAPSHOT_FACTS_DDL, 'run_snapshots': RUN_SNAPSHOTS_DDL,
+    'workflows': WORKFLOWS_DDL, 'workflow_stages': WORKFLOW_STAGES_DDL, 'artifacts': ARTIFACTS_DDL,
 }
 # Expected foreign keys as returned by PRAGMA foreign_key_list:
 # (referenced_table, from_column, to_column, on_update, on_delete, match)
@@ -122,16 +177,21 @@ EXPECTED_FOREIGN_KEYS = {
                        ('snapshots', 'snapshot_id', 'snapshot_id', 'NO ACTION', 'NO ACTION', 'NONE')),
     'run_snapshots': (('snapshots', 'snapshot_id', 'snapshot_id', 'NO ACTION', 'NO ACTION', 'NONE'),
                       ('runs', 'run_id', 'id', 'NO ACTION', 'NO ACTION', 'NONE')),
+    'workflows': (),
+    'workflow_stages': (('workflows', 'workflow_id', 'id', 'NO ACTION', 'NO ACTION', 'NONE'),),
+    'artifacts': (),
 }
 EXPECTED_INDEX_NAME = 'fact_lookup'
 EXPECTED_INDEX_TABLE = 'facts'
 EXPECTED_INDEX_COLUMNS = ('symbol', 'metric', 'period', 'published')
+EXPECTED_UNIQUE_COLUMNS = {'workflows': (('idempotency_key',),)}
 
 
 def create_current_schema(conn):
     """Initialize a verified blank database to the current schema version."""
     for statement in (RAW_DDL, FACTS_DDL, FACT_LOOKUP_DDL, FILINGS_DDL, RUNS_DDL, REVIEWS_DDL,
-                      RAW_OBSERVATIONS_DDL, SNAPSHOTS_DDL, SNAPSHOT_FACTS_DDL, RUN_SNAPSHOTS_DDL):
+                      RAW_OBSERVATIONS_DDL, SNAPSHOTS_DDL, SNAPSHOT_FACTS_DDL, RUN_SNAPSHOTS_DDL,
+                      WORKFLOWS_DDL, WORKFLOW_STAGES_DDL, ARTIFACTS_DDL):
         conn.execute(statement)
     conn.execute(f'PRAGMA user_version = {CURRENT_SCHEMA_VERSION}')
 
@@ -258,7 +318,7 @@ def _index_problems(conn, tables, require_fact_lookup):
             if name == EXPECTED_INDEX_NAME and table == EXPECTED_INDEX_TABLE:
                 found_fact_lookup = True
                 if origin != 'c':
-                    problems.append(f'index {EXPECTED_INDEX_NAME} origin must be c, got {origin}')
+                    problems.append(f'index {EXPECTED_INDEX_NAME} origin must be {origin} expected c')
                 if unique != 0:
                     problems.append(f'index {EXPECTED_INDEX_NAME} must not be unique')
                 if partial != 0:
@@ -269,6 +329,12 @@ def _index_problems(conn, tables, require_fact_lookup):
                 if got != expected_xinfo:
                     problems.append(f'index {EXPECTED_INDEX_NAME} fields/direction/collation mismatch: got={got} expected={expected_xinfo}')
                 continue
+            if origin == 'u' and unique == 1 and partial == 0 and name.startswith('sqlite_autoindex_'):
+                allowed = EXPECTED_UNIQUE_COLUMNS.get(table, ())
+                xinfo = conn.execute(f'PRAGMA index_xinfo({_quote_name(name)})').fetchall()
+                cols = tuple(r[2] for r in sorted([x for x in xinfo if int(x[5]) == 1], key=lambda x: int(x[0])))
+                if cols in allowed:
+                    continue
             # Any other user index, unique-constraint autoindex (origin u), or index on wrong table.
             problems.append(f'unexpected index: {name} on {table} (origin={origin}, unique={unique})')
         if pk_autoindexes > 1:
@@ -306,8 +372,8 @@ def _validate_schema(conn, tables, columns, expected_tables, require_fact_lookup
 def classify_connection(conn):
     """Classify a SQLite connection without modifying it.
 
-    States: blank, legacy_v0, legacy_v1, current_v2, future, unknown.
-    version 1 databases are supported for reading but require explicit migration.
+    States: blank, legacy_v0, legacy_v1, legacy_v2, current_v3, future, unknown.
+    Older databases are supported for reading but require explicit migration.
     """
     version = int(conn.execute('PRAGMA user_version').fetchone()[0])
     tables, indexes, columns = read_schema_objects(conn)
@@ -316,7 +382,13 @@ def classify_connection(conn):
     if version == CURRENT_SCHEMA_VERSION:
         problems = _validate_schema(conn, tables, columns, CURRENT_TABLES, require_fact_lookup=True)
         if not problems:
-            state, supported, migration_required = 'current_v2', True, False
+            state, supported, migration_required = 'current_v3', True, False
+        else:
+            state, supported, migration_required = 'unknown', False, False
+    elif version == 2:
+        problems = _validate_schema(conn, tables, columns, V2_TABLES, require_fact_lookup=True)
+        if not problems:
+            state, supported, migration_required = 'legacy_v2', True, True
         else:
             state, supported, migration_required = 'unknown', False, False
     elif version == 1:
