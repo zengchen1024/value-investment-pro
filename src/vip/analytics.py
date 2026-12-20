@@ -33,13 +33,21 @@ def portfolio_stress(weight, declines):
     return [{'decline':d,'direct_portfolio_loss':weight*d} for d in declines]
 
 def sensitivity(model, result, waccs, growths):
+    """WACC x terminal-growth table. Dynamic cash reserves reduce terminal FCFF consistently."""
     rows=[]
     for w in waccs:
         for g in growths:
             if not 0<=g<min(w,model['terminal']['incremental_roic']):continue
-            tf=result['rows'][-1]['nopat']*(1+g)*(1-g/model['terminal']['incremental_roic'])
-            v=dcf(result['rows'],model['base_year'],w,g,model['bridge'],model['base']['shares'],tf)['per_share']
-            rows.append({'wacc':w,'growth':g,'per_share':v})
+            last=result['rows'][-1]
+            tf=last['nopat']*(1+g)*(1-g/model['terminal']['incremental_roic'])
+            if model.get('cash_policy') is not None:
+                tf-=g*(last['operating_cash']+last['restricted_cash'])
+            if tf<0:
+                rows.append({'wacc':w,'growth':g,'per_share':None,'status':'INVALID',
+                             'reason':'negative terminal FCFF'})
+                continue
+            d=dcf(result['rows'],model['base_year'],w,g,model['bridge'],model['base']['shares'],tf)
+            rows.append({'wacc':w,'growth':g,'per_share':d['per_share'],'terminal_share_ev':d['terminal_share_ev']})
     return rows
 
 def nwc_sensitivity(model,result,deltas=(-0.02,0.02)):

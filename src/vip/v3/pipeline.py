@@ -1,4 +1,5 @@
 """V3 production pipeline. Never trust booleans embedded in an LLM-generated case."""
+import math
 from datetime import date
 from .store import need,sha,canonical,day
 from .providers import symbol_ok
@@ -7,9 +8,124 @@ from .primary import verify_claim
 from .independent import reconstruct
 from .. import API_VERSION
 from ..engine import forecast,check_actual,close,decide
+from ..audit import audit_model
 from ..analytics import sensitivity,portfolio_stress,nwc_sensitivity,nwc_classification_sensitivity
 
 ACTUAL=('revenue','cost','ocf','capex','assets','liabilities','equity','shares','net_income_parent','eps_basis_shares','eps')
+SPLIT_NONOP_FIELDS=('cash_interest_income','dividend_received','equity_method_income',
+                    'fair_value_change','disposal_gain','disposal_proceeds')
+POLICY_KEYS=('cash_policy','nwc_policy','valuation_policy','buyback_policy','financing_policy')
+
+
+def _effective_debt_cap(policy):
+    if not isinstance(policy,dict):return None
+    allow=policy.get('allow_new_debt')
+    if allow is False:return 0.0
+    if allow is not True:return None
+    limit=policy.get('max_annual_debt_increase')
+    if limit is None:return math.inf
+    if type(limit) not in (int,float) or not math.isfinite(limit) or limit<0:return None
+    return float(limit)
+
+
+def validate_scenario_policies(models,base_model):
+    shared_keys=('base','bridge','base_year','valuation_date','price','unit','share_unit','required_return','margin','minimum_cash','terminal','wacc','exit_pe')
+    base_fp=base_model.get('financing_policy')
+    if base_fp is not None:need(isinstance(base_fp,dict),'financing_policy must be an object')
+    base_cap=_effective_debt_cap(base_fp) if base_fp is not None else math.inf
+    for name,model in models.items():
+        for key in shared_keys:
+            need(model.get(key)==base_model.get(key),'scenario starting point differs: '+key)
+        for key in ('cash_policy','nwc_policy','valuation_policy','buyback_policy'):
+            need((key in model)==(key in base_model) and model.get(key)==base_model.get(key),'scenario starting point differs: '+key)
+        if name!='base' and base_fp is not None:
+            sfp=model.get('financing_policy')
+            need(isinstance(sfp,dict),'scenario financing_policy must be at least as restrictive as base: '+name)
+            if base_cap is not None:
+                sc=_effective_debt_cap(sfp)
+                need(sc is not None and sc<=base_cap+1e-12,'scenario financing_policy must be at least as restrictive as base: '+name)
+
+
+def required_provenance_keys(base_model,models=None):
+    keys=list(base_model['base'])+['bridge.'+x for x in base_model['bridge']]+['price','wacc','terminal.growth','terminal.incremental_roic']
+    terminal=base_model.get('terminal') or {}
+    if 'convergence_check' in terminal:keys.append('terminal.convergence_check')
+    vp=base_model.get('valuation_policy')
+    mode=vp.get('mode') if isinstance(vp,dict) else 'parent_eps_pe'
+    if mode=='parent_eps_pe':keys.append('exit_pe')
+    for policy_key in POLICY_KEYS:
+        if base_model.get(policy_key) is not None:keys.append(policy_key)
+    if models is not None:
+        base_fp=base_model.get('financing_policy')
+        for name,model in models.items():
+            if name!='base' and model.get('financing_policy')!=base_fp:
+                keys.append('financing_policy.'+name)
+    return list(dict.fromkeys(keys))
+
+
+def _nonop_cash_and_pretax(year):
+    split=any(k in year for k in SPLIT_NONOP_FIELDS)
+    if not split:
+        ci=year.get('investment_income',0.0)
+        return ci,ci
+    ci=year.get('cash_interest_income',0.0);div=year.get('dividend_received',0.0)
+    eq=year.get('equity_method_income',0.0);fv=year.get('fair_value_change',0.0)
+    dg=year.get('disposal_gain',0.0);dp=year.get('disposal_proceeds',0.0)
+    if 'cash_interest_income' not in year and 'investment_income' in year:
+        ci=year.get('investment_income',0.0)-(eq+fv+dg)
+    return ci+eq+fv+dg,ci+div+dp
+
+
+def validate_stress(models,results):
+    base_model=models['base'];stress_model=models['stress']
+    base_years=base_model['years'];stress_years=stress_model['years']
+    base_comp=all('nwc_components' in y for y in base_years)
+    stress_comp=all('nwc_components' in y for y in stress_years)
+    need(base_comp==stress_comp,'stress scenario must use the same NWC projection method as base')
+    for b_y,s_y in zip(base_years,stress_years):
+        year=s_y['year']
+        msg=f'stress scenario must not be more optimistic than base in {year}'
+        for key in ('volume_growth','price_growth','ebit_margin','da','payout','buyback','debt_change'):
+            need(s_y.get(key,0.0)<=b_y.get(key,0.0)+1e-12,msg)
+        for key in ('tax_rate','interest_rate','capex'):
+            need(s_y.get(key,0.0)>=b_y.get(key,0.0)-1e-12,msg)
+        b_pre,b_cash=_nonop_cash_and_pretax(b_y);s_pre,s_cash=_nonop_cash_and_pretax(s_y)
+        need(s_pre<=b_pre+1e-12 and s_cash<=b_cash+1e-12,msg)
+        if base_comp:
+            classes=base_model['nwc_policy']['classification']
+            def op_nwc(comps):return sum(comps[k] for k in comps if classes[k]=='operating')
+            need(op_nwc(s_y['nwc_components'])>=op_nwc(b_y['nwc_components'])-1e-12,
+                 f'stress scenario working capital must not be more optimistic than base in {year}')
+        else:
+            need(s_y['nwc_ratio']>=b_y['nwc_ratio']-1e-12,
+                 f'stress scenario working capital must not be more optimistic than base in {year}')
+
+
+def stress_diagnostics(base_model,stress_model,base_result,stress_result):
+    stress_years=stress_model['years'];stress_rows=stress_result['rows']
+    minimum_cash=base_model['minimum_cash']
+    return {'min_revenue_growth':min((1+y['volume_growth'])*(1+y['price_growth'])-1 for y in stress_years),
+            'min_ebit_margin':min(y['ebit_margin'] for y in stress_years),
+            'max_nwc_intensity':max(r['nwc']/r['revenue'] for r in stress_rows),
+            'min_tax_rate':min(y['tax_rate'] for y in stress_years),
+            'max_interest_rate':max(y['interest_rate'] for y in stress_years),
+            'min_capex':min(y['capex'] for y in stress_years),
+            'max_da':max(y['da'] for y in stress_years),
+            'min_payout':min(y['payout'] for y in stress_years),
+            'max_buyback':max(y['buyback'] for y in stress_years),
+            'max_debt_change':max(y['debt_change'] for y in stress_years),
+            'wacc':stress_model.get('wacc'),'terminal_growth':stress_model['terminal']['growth'],
+            'exit_pe':stress_model.get('exit_pe'),
+            'financing_policy':stress_result.get('financing_policy'),
+            'base_financing_policy':base_result.get('financing_policy'),
+            'minimum_cash':minimum_cash,'min_cash':min(r['cash'] for r in stress_rows),
+            'min_excess_cash':min(r['excess_cash'] for r in stress_rows),
+            'liquidity_ok':all(r['cash']>=max(minimum_cash,r['operating_cash']+r['restricted_cash'])-1e-9 for r in stress_rows),
+            'stress_per_share':stress_result['valuation']['per_share'],
+            'downside_vs_base':(1-stress_result['valuation']['per_share']/base_result['valuation']['per_share'])
+                                if base_result['valuation']['per_share']>0 else None,
+            'stress_warnings':list(stress_result.get('warnings',[]))}
+
 
 def materialize(store,case,snapshot_id=None):
     symbol=symbol_ok(case['symbol']);cutoff=day(case['as_of']);period=day(case['actual_period']);need(period<=cutoff,'future actual period');persist=getattr(store,'schema_version',0)>=2;snap=snapshot(store,symbol,cutoff,snapshot_id=snapshot_id,persist=persist);fs=[r for r in snap['facts'] if r['period']==period];by_metric={};proofs={};errors=base_accounting_scope_errors(fs)
@@ -68,28 +184,24 @@ def compute(store,case,snapshot_id=None):
             if key in bundle['actual']:need(close(bundle['actual'][key],base_model['base'][key],.0005),'actual/model mismatch: '+key)
     if bundle['price'] is not None:need(close(base_model['price'],bundle['price']['value'],.0005),'model price not bound to data')
 
+    for name in models:
+        need(bool(case['scenario_rationales'][name]),'missing scenario rationale')
+    validate_scenario_policies(models,base_model)
     known_ids=set(bundle['source_ids']);provenance=case['baseline_provenance'];missing_provenance=[]
-    provenance_keys=list(base_model['base'])+['bridge.'+x for x in base_model['bridge']]+['price']
-    for policy_key in ('cash_policy','nwc_policy'):
-        if base_model.get(policy_key) is not None:provenance_keys.append(policy_key)
-    for key in provenance_keys:
+    for key in required_provenance_keys(base_model,models):
         entry=provenance.get(key,{})
         if (entry.get('kind') not in ('actual','estimate','judgment') or not entry.get('rationale')
                 or not entry.get('evidence_ids') or not set(entry['evidence_ids'])<=known_ids):
             missing_provenance.append(key)
-    shared_keys=('base','bridge','base_year','valuation_date','price','unit','share_unit','required_return','margin','minimum_cash')
-    for name,model in models.items():
-        need(bool(case['scenario_rationales'][name]),'missing scenario rationale')
-        for key in shared_keys:
-            need(model.get(key)==base_model.get(key),'scenario starting point differs: '+key)
-        for key in ('cash_policy','nwc_policy'):
-            need((key in model)==(key in base_model) and model.get(key)==base_model.get(key),'scenario starting point differs: '+key)
 
     results={name:forecast(model) for name,model in models.items()}
     audit={name:reconstruct(models[name],result) for name,result in results.items()}
+    arithmetic_audit={name:audit_model(models[name],result) for name,result in results.items()}
     base_result=results['base'];base_per_share=base_result['valuation']['per_share']
+    validate_stress(models,results)
     need(results['bear']['valuation']['per_share']<=base_per_share<=results['bull']['valuation']['per_share']
          and results['stress']['valuation']['per_share']<=base_per_share,'scenario ordering invalid')
+    diag=stress_diagnostics(base_model,models['stress'],base_result,results['stress'])
 
     review=get_review(store,case,bundle)
     source_ready=(not bundle['missing'] and not bundle['errors'] and set(bundle['proofs'])==set(ACTUAL)
@@ -104,7 +216,8 @@ def compute(store,case,snapshot_id=None):
                 'basis':'recomputed common forecast; stress intrinsic-value loss proxy'}
     return {'bundle':bundle,'review_present':review is not None,'missing_baseline_provenance':missing_provenance,
             'source_status':evidence_status,'economic_status':audit_status,'results':results,
-            'independent_audit':audit,'comparison':comparison,'review':review}
+            'independent_audit':audit,'arithmetic_audit':arithmetic_audit,
+            'stress_diagnostics':diag,'comparison':comparison,'review':review}
 
 
 def run_snapshot(store,run_id):
@@ -122,7 +235,7 @@ def evaluate(store,case,alternative_run_ids=(),save=True):
     c=compute(store,case);b=c['bundle'];base=case['scenarios']['base'];v=c['results']['base'];rv=c['review'];gates={k:{'status':'UNKNOWN','basis':None} for k in ('quality','fatal_risk_absent')}
     if rv:
         for k in gates:gates[k]={'status':rv['judgments'][k]['status'],'basis':{'rationale':rv['judgments'][k].get('rationale'),'evidence_ids':rv['judgments'][k].get('evidence_ids')}}
-    gates['evidence']={'status':c['source_status'],'basis':{'bundle_sha256':b['digest'],'missing':b['missing'],'errors':b['errors']}};gates['audit']={'status':c['economic_status'],'basis':{'arithmetic':c['independent_audit'],'missing_provenance':c['missing_baseline_provenance']}};gates['return']={'status':'PASS' if v['investor_irr']>=base['required_return'] else 'FAIL','basis':{'irr':v['investor_irr'],'hurdle':base['required_return']}};gates['margin']={'status':'PASS' if base['price']<=v['buy_ceiling'] else 'FAIL','basis':{'price':base['price'],'ceiling':v['buy_ceiling']}}
+    gates['evidence']={'status':c['source_status'],'basis':{'bundle_sha256':b['digest'],'missing':b['missing'],'errors':b['errors']}};gates['audit']={'status':c['economic_status'],'basis':{'arithmetic':c['independent_audit'],'arithmetic_reconciliation':c['arithmetic_audit'],'missing_provenance':c['missing_baseline_provenance']}};gates['return']={'status':'PASS' if v['investor_irr']>=base['required_return'] else 'FAIL','basis':{'irr':v['investor_irr'],'hurdle':base['required_return']}};gates['margin']={'status':'PASS' if base['price']<=v['buy_ceiling'] else 'FAIL','basis':{'price':base['price'],'ceiling':v['buy_ceiling']}}
     candidates=[];seen={b['symbol']};need(len(alternative_run_ids)<=30,'too many alternative cases')
     for rid in alternative_run_ids:
         old,sid=run_snapshot(store,rid);cc=compute(store,old['case'],snapshot_id=sid);x=cc['comparison'];need(x['name'] not in seen,'duplicate or self alternative');seen.add(x['name']);x['basis']={'run_id':rid,'recomputed':True,'snapshot_id':sid};candidates.append(x)
@@ -132,9 +245,9 @@ def evaluate(store,case,alternative_run_ids=(),save=True):
     model_warnings={}
     for name,res in c['results'].items():
         if res.get('warnings'):model_warnings[name]=list(res['warnings'])
-    warnings=['Not a trade; scenario values are conditional.','Source numerical matches do not prove semantic validity; independent local review required.','Year-end convention only; vendor snapshots are not certified point-in-time history.']
+    warnings=['Not a trade; scenario values are conditional.','Source numerical matches do not prove semantic validity; independent local review required.','Year-end convention only; vendor snapshots are not certified point-in-time history.','Stress scenario is a conditional test, not a maximum possible loss guarantee.']
     for name,items in model_warnings.items():
         for msg in items:warnings.append(f'{name}: {msg}')
-    out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'nwc_sensitivity':nwc_sensitivity(base,v),'nwc_classification_sensitivity':nwc_classification_sensitivity(base,v),'model_warnings':model_warnings,'warnings':warnings}
+    out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'arithmetic_audit':c['arithmetic_audit'],'stress_diagnostics':c['stress_diagnostics'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'nwc_sensitivity':nwc_sensitivity(base,v),'nwc_classification_sensitivity':nwc_classification_sensitivity(base,v),'model_warnings':model_warnings,'warnings':warnings}
     if save:out['run_id']=store.save_run(b['symbol'],b['cutoff'],case,out)
     return out

@@ -1,9 +1,11 @@
 """Value Investing Pro 2.1/P2 deterministic financial engine.
 All money CNY billion, share counts billion, ratios decimal. Year-end convention.
 
-P2-02 adds explicit non-operating income realization/investment book roll (F-01),
-dynamic operating/restricted cash policy (F-02) and versioned NWC classification/
-warnings (F-05). Legacy model inputs keep their original numeric results.
+P2 model: F-01 non-operating cash realization, F-02 dynamic cash policy, F-03
+mutually exclusive exit valuation modes, F-04 buyback/share policy, F-05 NWC
+classification, F-06 terminal diagnostics/convergence, F-07 financing constraint,
+F-08 timing/bridge attribution. Legacy model inputs keep their original numeric
+results unless new optional policy fields are supplied.
 """
 import json, math, sys
 from datetime import date
@@ -12,6 +14,11 @@ from pathlib import Path
 MODEL_FORMULA_VERSION='vip-model-2-p2'
 NWC_MAPPING_VERSION='nwc-map-1'
 CASH_POLICY_VERSION='cash-policy-1'
+BUYBACK_POLICY_VERSION='buyback-policy-1'
+VALUATION_POLICY_VERSION='valuation-policy-1'
+FINANCING_POLICY_VERSION='financing-policy-1'
+PARENT_EXIT_NOTE='Full parent EPS x comparable PE; no separate net cash/investments/debt bridge added.'
+OPERATING_EXIT_NOTE='Operating EV (terminal FCFF x EV/FCFF multiple) + terminal non-operating bridge less claims, once.'
 SPLIT_NONOP_FIELDS=('cash_interest_income','dividend_received','equity_method_income',
                     'fair_value_change','disposal_gain','disposal_proceeds')
 LEGACY_INPUT_KEYS=('volume_growth','price_growth','ebit_margin','tax_rate','da','capex','nwc_ratio',
@@ -19,7 +26,7 @@ LEGACY_INPUT_KEYS=('volume_growth','price_growth','ebit_margin','tax_rate','da',
                    'buyback','buyback_price','debt_change')
 REQUIRED_INPUT_KEYS=('volume_growth','price_growth','ebit_margin','tax_rate','da','capex',
                      'interest_rate','minority_profit','minority_dividend','payout',
-                     'buyback','buyback_price','debt_change')
+                     'buyback','debt_change')
 NWC_CLASSES=('operating','financing','non_operating')
 
 def require(ok, message):
@@ -147,6 +154,56 @@ def _validate_cash_policy(m, bridge):
             'restricted_cash_mode':mode,'restricted_cash_months':res_months,'base_operating_cash':base_op,
             'base_restricted_cash':base_res}
 
+def _validate_buyback_policy(m):
+    policy=m.get('buyback_policy')
+    if policy is None:return None
+    require(isinstance(policy,dict) and policy.get('version')==BUYBACK_POLICY_VERSION,'buyback_policy version must be '+BUYBACK_POLICY_VERSION)
+    max_fraction=number(policy.get('max_fraction_of_free_cash',1.0),'buyback_policy.max_fraction_of_free_cash')
+    require(0<=max_fraction<=1,'buyback max_fraction_of_free_cash out of range')
+    timing=number(policy.get('timing_fraction',1.0),'buyback_policy.timing_fraction')
+    require(0<=timing<=1,'buyback timing_fraction out of range')
+    cancellation=number(policy.get('cancellation_fraction',1.0),'buyback_policy.cancellation_fraction')
+    require(0<=cancellation<=1,'buyback cancellation_fraction out of range')
+    rule=policy.get('price_rule');require(isinstance(rule,dict),'buyback_policy.price_rule required')
+    method=rule.get('method')
+    if method=='fixed':
+        price=number(rule.get('price'),'buyback_policy.price_rule.price');require(price>0,'buyback fixed price must be positive')
+        out={'method':'fixed','price':price}
+    elif method=='prior_eps_pe':
+        multiple=number(rule.get('multiple'),'buyback_policy.price_rule.multiple');require(multiple>0,'buyback PE multiple must be positive')
+        base_eps=number(rule.get('base_eps'),'buyback_policy.price_rule.base_eps');require(base_eps>0,'buyback prior_eps_pe requires base_eps')
+        out={'method':'prior_eps_pe','multiple':multiple,'base_eps':base_eps}
+    else:raise ValueError('unsupported buyback price_rule method')
+    return {'version':BUYBACK_POLICY_VERSION,'max_fraction_of_free_cash':max_fraction,'timing_fraction':timing,
+            'cancellation_fraction':cancellation,'price_rule':out}
+
+def _validate_valuation_policy(m):
+    policy=m.get('valuation_policy')
+    if policy is None:return {'version':VALUATION_POLICY_VERSION,'mode':'parent_eps_pe','rationale':'legacy default parent EPS x PE (no bridge add)','legacy_default':True}
+    require(isinstance(policy,dict),'valuation_policy must be an object')
+    require(set(policy)<={'version','mode','rationale','exit_ev_fcff'},'valuation_policy unexpected keys')
+    require(policy.get('version')==VALUATION_POLICY_VERSION,'valuation_policy version must be '+VALUATION_POLICY_VERSION)
+    mode=policy.get('mode');require(mode in ('parent_eps_pe','operating_ev_bridge'),'valuation_policy.mode must be parent_eps_pe or operating_ev_bridge')
+    rationale=policy.get('rationale');require(isinstance(rationale,str) and rationale.strip(),'valuation_policy.rationale required')
+    out={'version':VALUATION_POLICY_VERSION,'mode':mode,'rationale':rationale.strip(),'legacy_default':False}
+    if mode=='parent_eps_pe':
+        require('exit_ev_fcff' not in policy,'valuation_policy.exit_ev_fcff is only allowed with operating_ev_bridge')
+    if mode=='operating_ev_bridge':
+        multiple=number(policy.get('exit_ev_fcff'),'valuation_policy.exit_ev_fcff')
+        require(multiple>0,'valuation_policy.exit_ev_fcff must be positive')
+        out['exit_ev_fcff']=multiple
+    return out
+
+def _validate_financing_policy(m):
+    policy=m.get('financing_policy')
+    if policy is None:return None
+    require(isinstance(policy,dict) and policy.get('version')==FINANCING_POLICY_VERSION,'financing_policy version must be '+FINANCING_POLICY_VERSION)
+    allow=policy.get('allow_new_debt');require(type(allow) is bool,'financing_policy.allow_new_debt must be boolean')
+    max_inc=policy.get('max_annual_debt_increase')
+    if max_inc is not None:
+        max_inc=number(max_inc,'financing_policy.max_annual_debt_increase');require(max_inc>=0,'max_annual_debt_increase must be nonnegative')
+    return {'version':FINANCING_POLICY_VERSION,'allow_new_debt':allow,'max_annual_debt_increase':max_inc}
+
 def forecast(m):
     require(m['unit'] == 'CNY_bn' and m['share_unit'] == 'shares_bn', 'canonical units required')
     require(m['valuation_date'] == f"{m['base_year']}-12-31",
@@ -168,9 +225,14 @@ def forecast(m):
     require(bridge['minority_value'] >= 0 and (opening['minority_equity'] == 0 or bridge['minority_value'] > 0),
             'minority claim omitted')
     require(bridge['restricted_cash']+bridge['operating_cash']<=bridge['cash'],'cash overlap or exceeds cash')
+    minimum_cash=number(m.get('minimum_cash'),'minimum_cash')
+    require(minimum_cash>=0,'minimum_cash must be nonnegative')
     nwc_policy=_validate_nwc_policy(m,opening)
     cash_policy=_validate_cash_policy(m,bridge)
-    warnings=[]
+    buyback_policy=_validate_buyback_policy(m)
+    valuation_policy=_validate_valuation_policy(m)
+    financing_policy=_validate_financing_policy(m)
+    nwc_warnings=[]
     component_method=any('nwc_components' in y for y in years)
     require(not component_method or nwc_policy is not None,'nwc_components requires nwc_policy')
     if nwc_policy is not None and component_method:
@@ -180,14 +242,29 @@ def forecast(m):
     previous = dict(opening)
     previous['operating_cash']=cash_policy['base_operating_cash'] if dynamic_cash else float(bridge['operating_cash'])
     previous['restricted_cash']=cash_policy['base_restricted_cash'] if dynamic_cash else float(bridge['restricted_cash'])
+    previous['treasury_shares']=0.0
+    previous['cancelled_shares']=0.0
     rows = []
     for assumptions in years:
         v = {key: number(assumptions[key], key) for key in REQUIRED_INPUT_KEYS}
+        if buyback_policy is None:
+            require('buyback_price' in assumptions,'buyback_price required')
+            v['buyback_price']=number(assumptions['buyback_price'],'buyback_price')
+            require(v['buyback_price']>0,'invalid spending')
+        else:
+            v['buyback_price']=number(assumptions['buyback_price'],'buyback_price') if 'buyback_price' in assumptions else 0.0
+            require(v['buyback_price']>=0,'invalid spending')
         require(v['volume_growth'] > -1 and v['price_growth'] > -1 and 0 <= v['tax_rate'] <= 1
                 and 0 <= v['payout'] <= 1 and v['interest_rate'] >= 0, 'invalid growth/tax/payout/rate')
-        require(min(v['da'], v['capex'], v['buyback'], v['minority_dividend']) >= 0 and v['buyback_price'] > 0,
+        require(min(v['da'], v['capex'], v['buyback'], v['minority_dividend']) >= 0,
                 'invalid spending')
         require(0 <= v['ebit_margin'] <= 1, 'ebit_margin must be within [0,1]')
+        if financing_policy is not None:
+            if not financing_policy['allow_new_debt']:
+                require(v['debt_change'] <= 1e-12, 'financing constraint: new debt not allowed in this scenario')
+            if financing_policy['max_annual_debt_increase'] is not None:
+                require(v['debt_change'] <= financing_policy['max_annual_debt_increase'] + 1e-12,
+                        'financing constraint: annual debt increase exceeds policy limit')
         revenue = previous['revenue'] * (1 + v['volume_growth']) * (1 + v['price_growth'])
         ebit = revenue * v['ebit_margin']
         nopat = ebit * (1 - v['tax_rate'])
@@ -203,12 +280,10 @@ def forecast(m):
             nwc = revenue * number(assumptions['nwc_ratio'],'nwc_ratio');nwc_method='ratio'
         delta_nwc = nwc - previous['nwc']
         if previous['nwc'] < 0 and delta_nwc > 0:
-            warnings.append(f'negative NWC unwinding causes cash outflow in {assumptions["year"]}: delta_nwc={delta_nwc:.6f}')
+            nwc_warnings.append(f'negative NWC unwinding causes cash outflow in {assumptions["year"]}: delta_nwc={delta_nwc:.6f}')
         nonop=_nonop_components(assumptions);tax=1-v['tax_rate']
         nonop_pretax=nonop['cash_interest_income']+nonop['equity_method_income']+nonop['fair_value_change']+nonop['disposal_gain']
         nonop_tax=nonop_pretax*v['tax_rate']
-        # Tax on all non-operating P&L is paid in cash; investment book changes are gross
-        # (equity method/FV accrue gross, dividends reduce book, disposals remove book value).
         nonop_cash=nonop['cash_interest_income']+nonop['dividend_received']+nonop['disposal_proceeds']-nonop_tax
         investments_delta=nonop['equity_method_income']+nonop['fair_value_change']-nonop['dividend_received']-(nonop['disposal_proceeds']-nonop['disposal_gain'])
         operating_cost=revenue-ebit
@@ -223,7 +298,6 @@ def forecast(m):
         net_income = (ebit - interest + nonop_pretax) * tax
         parent_profit = net_income - v['minority_profit']
         dividend = max(parent_profit, 0) * v['payout']
-        shares = previous['shares'] - v['buyback'] / v['buyback_price']
         debt = previous['debt'] + v['debt_change']
         ppe = previous['ppe'] + v['capex'] - v['da']
         investments = previous['investments'] + investments_delta
@@ -232,24 +306,69 @@ def forecast(m):
         after_tax_interest = interest * tax
         if dynamic_cash:
             prev_total=previous['cash'];prev_op=previous['operating_cash'];prev_res=previous['restricted_cash']
-            excess_before = prev_total - prev_op - prev_res + fcff + nonop_cash - after_tax_interest - dividend - v['minority_dividend'] - v['buyback'] + v['debt_change']
-            excess_cash = excess_before
-            cash = excess_cash + req_op + req_res
-            require(cash >= m['minimum_cash'] - 1e-9, 'liquidity shortfall; explicitly model financing or distress')
+            excess_before = prev_total - prev_op - prev_res + fcff + nonop_cash - after_tax_interest - dividend - v['minority_dividend'] + v['debt_change']
+            cash_before=excess_before+req_op+req_res
+            cash_floor=max(minimum_cash,req_op+req_res)
+            if buyback_policy is not None:
+                available=max(0.0,cash_before-cash_floor)
+                actual_buyback=min(v['buyback'],available*buyback_policy['max_fraction_of_free_cash'])
+            else:
+                actual_buyback=v['buyback']
+            cash=cash_before-actual_buyback
+            require(cash >= cash_floor - 1e-9, 'liquidity shortfall; explicitly model financing or distress')
+            excess_cash=cash-req_op-req_res
         else:
-            cash = (previous['cash'] + fcff - after_tax_interest + nonop_cash
-                    - dividend - v['minority_dividend'] - v['buyback'] + v['debt_change'])
-            require(cash >= m['minimum_cash'], 'liquidity shortfall; explicitly model financing or distress')
-            excess_cash = cash - req_op - req_res
-        equity = previous['equity'] + net_income - dividend - v['minority_dividend'] - v['buyback']
+            cash_before = previous['cash'] + fcff - after_tax_interest + nonop_cash - dividend - v['minority_dividend'] + v['debt_change']
+            cash_floor=max(minimum_cash,req_op+req_res)
+            if buyback_policy is not None:
+                available=max(0.0,cash_before-cash_floor)
+                actual_buyback=min(v['buyback'],available*buyback_policy['max_fraction_of_free_cash'])
+            else:
+                actual_buyback=v['buyback']
+            cash=cash_before-actual_buyback
+            require(cash >= cash_floor, 'liquidity shortfall; explicitly model financing or distress')
+            excess_cash=cash-req_op-req_res
+        if buyback_policy is not None:
+            rule=buyback_policy['price_rule']
+            if rule['method']=='fixed':
+                price_used=rule['price']
+            else:
+                prior_eps=rule['base_eps'] if not rows else rows[-1]['eps']
+                if prior_eps>0:
+                    price_used=rule['multiple']*prior_eps
+                elif actual_buyback<=0:
+                    price_used=0.0
+                else:
+                    raise ValueError('prior EPS must be positive for prior_eps_pe buyback price')
+            require(actual_buyback<=0 or price_used>0,'buyback cannot reduce shares to nonpositive')
+            repurchased=actual_buyback/price_used if actual_buyback>0 else 0.0
+            cancelled=previous['cancelled_shares']+repurchased*buyback_policy['cancellation_fraction']
+            treasury_shares=previous['treasury_shares']+repurchased*(1-buyback_policy['cancellation_fraction'])
+            shares=previous['shares']-repurchased
+            weighted_average=previous['shares']-repurchased*(1-buyback_policy['timing_fraction'])
+            require(shares>0 and weighted_average>0,'buyback cannot reduce shares to nonpositive')
+            eps=parent_profit/weighted_average
+            dividend_per_share=dividend/weighted_average
+        else:
+            price_used=v['buyback_price']
+            repurchased=actual_buyback/price_used
+            shares=previous['shares']-repurchased
+            weighted_average=shares
+            cancelled=previous['cancelled_shares']+repurchased;treasury_shares=0.0
+            require(shares>0,'invalid forecast balances')
+            eps=parent_profit/shares
+            dividend_per_share=dividend/shares
+        equity = previous['equity'] + net_income - dividend - v['minority_dividend'] - actual_buyback
         minority_equity = previous['minority_equity'] + v['minority_profit'] - v['minority_dividend']
-        require(shares > 0 and min(debt, ppe, minority_equity, investments) >= -1e-9, 'invalid forecast balances')
+        require(shares > 0 and weighted_average > 0 and min(debt, ppe, minority_equity, investments) >= -1e-9, 'invalid forecast balances')
         require(close(cash + investments + ppe + nwc, debt + equity), 'forecast balance sheet mismatch')
         row = dict(year=assumptions['year'], revenue=revenue, ebit=ebit, nopat=nopat, nwc=nwc, fcff=fcff,
-                   net_income=net_income, net_income_parent=parent_profit, shares=shares, eps=parent_profit / shares,
-                   dividend_per_share=dividend / shares, cash=cash, operating_cash=req_op,
-                   restricted_cash=req_res, excess_cash=excess_cash, debt=debt, ppe=ppe, equity=equity,
-                   minority_equity=minority_equity, investments=investments,
+                   net_income=net_income, net_income_parent=parent_profit, shares=shares,
+                   weighted_average_shares=weighted_average, eps=eps, dividend_per_share=dividend_per_share,
+                   cash=cash, operating_cash=req_op, restricted_cash=req_res, excess_cash=excess_cash,
+                   debt=debt, ppe=ppe, equity=equity, minority_equity=minority_equity, investments=investments,
+                   buyback_actual=actual_buyback, buyback_price_used=price_used,
+                   cancelled_shares=cancelled, treasury_shares=treasury_shares,
                    non_operating_income=nonop_pretax, non_operating_tax_paid=nonop_tax,
                    non_operating_cash_flow=nonop_cash,
                    cash_interest_income=nonop['cash_interest_income'],
@@ -265,22 +384,66 @@ def forecast(m):
     incremental_roic = number(terminal['incremental_roic'], 'terminal ROIC')
     require(incremental_roic > 0 and 0 <= growth < incremental_roic,
             'terminal growth requires feasible reinvestment')
+    if 'convergence_check' in terminal:
+        require(type(terminal['convergence_check']) is bool,'terminal.convergence_check must be boolean')
+    explicit_last_growth=rows[-1]['revenue']/rows[-2]['revenue']-1
+    last_nopat=rows[-1]['nopat']
+    explicit_last_reinvestment=(last_nopat-rows[-1]['fcff'])/last_nopat if last_nopat else None
+    terminal_reinvestment=growth/incremental_roic
+    if terminal.get('convergence_check') is True:
+        require(growth <= explicit_last_growth + 1e-12,
+                'terminal growth exceeds explicit-period revenue growth (no unsupported acceleration)')
+        prior_reinvest=max(explicit_last_reinvestment or 0.0,0.0)
+        require(terminal_reinvestment<=0.5+1e-12 and terminal_reinvestment<=prior_reinvest+0.25+1e-12,
+                'terminal reinvestment rate is inconsistent with explicit-period convergence')
     terminal_nopat = rows[-1]['nopat'] * (1 + growth)
     terminal_fcff = terminal_nopat * (1 - growth / incremental_roic)
     terminal_reserve_growth = 0.0
     if dynamic_cash:
-        # Growth in required operating/restricted cash is a perpetual cash retention,
-        # consistent with the explicit-period FCFF treatment of reserve changes.
         terminal_reserve_growth = growth * (rows[-1]['operating_cash'] + rows[-1]['restricted_cash'])
         terminal_fcff -= terminal_reserve_growth
     valuation = dcf(rows, base_year, m['wacc'], growth, bridge, opening['shares'], terminal_fcff)
+    terminal_share_ev=valuation['terminal_share_ev']
+    terminal_diagnostics={'explicit_last_revenue_growth':explicit_last_growth,'terminal_growth':growth,
+                          'converged_with_explicit':growth<=explicit_last_growth+1e-12,
+                          'terminal_reinvestment_rate':terminal_reinvestment,
+                          'explicit_last_reinvestment_rate':explicit_last_reinvestment,
+                          'terminal_share_ev':terminal_share_ev,
+                          'terminal_reserve_growth':terminal_reserve_growth}
+    warnings=list(nwc_warnings)
+    if terminal_share_ev is not None and terminal_share_ev>.6:
+        warnings.append('terminal value exceeds 60% of enterprise value; review assumptions')
+    if growth>explicit_last_growth+1e-12:
+        warnings.append('terminal growth exceeds explicit-period revenue growth; convergence not demonstrated')
 
-    # Exit PE applies to modeled parent EPS; investor IRR uses modeled distributions and sale price.
-    exit_pe = number(m['exit_pe'], 'exit PE')
     price = number(m['price'], 'price')
-    require(exit_pe > 0 and rows[-1]['eps'] >= 0, 'exit PE inappropriate for loss-making company')
+    if valuation_policy['mode']=='parent_eps_pe':
+        exit_pe=number(m.get('exit_pe'),'exit PE')
+        require(exit_pe>0 and rows[-1]['eps']>=0,'exit PE inappropriate for loss-making company')
+        exit_price=rows[-1]['eps']*exit_pe
+        exit_valuation={'mode':'parent_eps_pe','per_share':exit_price,'enterprise_value':None,
+                        'equity_value':None,'bridge_added':False,'bridge_items':{},
+                        'note':PARENT_EXIT_NOTE}
+    else:
+        multiple=valuation_policy['exit_ev_fcff']
+        exit_ev=terminal_fcff*multiple
+        last=rows[-1]
+        terminal_excess=last['cash']-last['operating_cash']-last['restricted_cash']
+        other_claims=float(bridge['other_claims'])
+        items={'excess_cash':terminal_excess,'investments':last['investments'],'debt':-last['debt'],
+               'minority_equity':-last['minority_equity'],'other_claims':-other_claims}
+        net_bridge=sum(items.values())
+        exit_equity=exit_ev+net_bridge
+        require(last['shares']>0,'terminal shares must be positive')
+        exit_price=exit_equity/last['shares']
+        require(exit_price>=0,'exit value per share cannot be negative')
+        exit_valuation={'mode':'operating_ev_bridge','per_share':exit_price,'enterprise_value':exit_ev,
+                        'equity_value':exit_equity,'bridge_added':True,'bridge_items':items,
+                        'exit_ev_fcff':multiple,'terminal_fcff':terminal_fcff,
+                        'note':OPERATING_EXIT_NOTE}
+    valuation['exit_mode']=valuation_policy['mode']
+    valuation['exit_bridge_components']=exit_valuation['bridge_items']
     dividends = [row['dividend_per_share'] for row in rows]
-    exit_price = rows[-1]['eps'] * exit_pe
     hurdle = number(m['required_return'], 'required return')
     margin = number(m['margin'], 'margin')
     require(0 < hurdle < 1 and 0 <= margin < 1, 'invalid policy thresholds')
@@ -292,11 +455,16 @@ def forecast(m):
         'terminal_fcff': terminal_fcff,
         'terminal_reserve_growth': terminal_reserve_growth,
         'exit_price': exit_price,
+        'exit_valuation': exit_valuation,
         'investor_irr': irr(price, dividends, exit_price),
         'buy_ceiling': min(valuation['per_share'] * (1 - margin), return_ceiling),
         'return_ceiling': return_ceiling,
+        'terminal_diagnostics': terminal_diagnostics,
         'nwc_policy':nwc_policy,
         'cash_policy':cash_policy,
+        'buyback_policy':buyback_policy,
+        'valuation_policy':valuation_policy,
+        'financing_policy':financing_policy,
         'warnings':warnings,
     }
 

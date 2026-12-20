@@ -3,10 +3,10 @@
 ## 当前状态
 - 计划版本：V4.0 工程设计基线。
 - 目标仓库：value-investment-pro / dev。
-- 当前 HEAD：`dev` 分支 P2 实施中（P0 加固 `106865c`，P1-01 `a7d0f3f`，P1-02 `532a414`，P1-03 `4f03a7e`，P1 统一报告 `2f33c31`；P1 补修与 P2 提交以 `git log -1` 为准）。
-- 当前任务：P1 阶段已通过 ChatGPT 独立审查（新增 40 项专项测试复测通过）；当前按用户授权连续实施 P1 补修（刷新/缓存/离线模式、首次/最近时间与持久化快照 Schema v2 迁移、毛利率/净利率/基年语义口径、P2 财务字段）及 P2-01..P2-04；不进入 P3。
-- 已有实现：V3.0.0 核心业务模块已迁入可安装包 `src/vip/`（提供 `vip` 与 `vip-mcp`）；`scripts/` 保留为兼容包装；Skill 已独立到 `skills/value-investing-pro/`；配置优先级、stderr 日志、doctor 临时库/退出码基线已完成；`vip build-case` 配置传递与 `--offline` 语义已补修；版本语义（包 4.0.0.dev0 / API 3.0.0 / 模型 2.1.0 / MCP 协议会话协商 / Schema 当前 1、legacy 0）已明确；P0-03 新增 `src/vip/schema.py`、`src/vip/database.py`、`vip db status|check|backup|migrate|restore`、事务化迁移与自动验证备份、未知/未来 schema 拒绝、只读检查、离线测试入口与 CI 工作流；P0 加固将迁移/空库初始化验证移至提交前并强化 schema 外键/索引/异常对象与故障注入测试；P1-01 保留 Eastmoney 主源重试并增加披露的 Tencent 不复权 K 线回退、详细资产负债表股数/少数股东权益映射与三家真实数据验收；P1-02 完成归档复用/refresh、逻辑观测去重、确定性 snapshot_id/revision/superseded、raw 完整性错误传播与增量验收；P1-03 完成全期间指标、scope/unit/容差校验、evidence_meta、缺失与异常记录、vendor fact 绑定 PDF 数字匹配（EPS 保守 UNKNOWN）及真实验收。实际盘点见 `docs/v4/BASELINE-ACTUAL.md`，P0-01 已通过独立审查；P0-02/03 已由独立审查/测试覆盖，P1 各任务均经独立子代理审查并修复。
-- 当前阻塞：P1 无阻塞。`push2his.eastmoney.com` 在本环境仍间歇性 `RemoteDisconnected`，已通过主源重试 + 披露的 Tencent 回退处理，三家验收中行情来源/raw 摘要如实记录；Tushare 无 token 未验证；`10-BASELINE.md` 所述 V2.1 历史 ZIP 不在当前仓库；本地环境只有 Python 3.14.4，声明最低 3.10 未在本地执行（CI 已配置 3.10/3.14）；默认路径既有 SQLite 文件未触碰，去留待负责人决定；P1 仅覆盖三家非金融企业小样本与有限分页公告，不构成全市场/语义认证。
+- 当前 HEAD：`dev` 分支 P2 实施中（P0 加固 `106865c`，P1-01 `a7d0f3f`，P1-02 `532a414`，P1-03 `4f03a7e`，P1 统一报告 `2f33c31`，P2-01 `b3f2b9c`，P2-02 `98064e0`，P2-03 见 `git log -1`）。
+- 当前任务：P1 阶段已通过 ChatGPT 独立审查；P1 补修、P2-01、P2-02、P2-03 已完成并提交；继续按用户授权实施 P2-04（统一模型独立重建与经济审查契约、模型适用性、三家企业验证）及 P2 统一交付；不进入 P3。
+- 已有实现：V3.0.0 核心业务模块已迁入可安装包 `src/vip/`（提供 `vip` 与 `vip-mcp`）；`scripts/` 保留为兼容包装；Skill 已独立到 `skills/value-investing-pro/`；配置优先级、stderr 日志、doctor 临时库/退出码基线已完成；`vip build-case` 配置传递与 `--offline` 语义已补修；版本语义（包 4.0.0.dev0 / API 3.0.0 / 模型 2.1.0 / MCP 协议会话协商 / Schema 当前 2、legacy 0/v1）已明确；P0-03 新增 `src/vip/schema.py`、`src/vip/database.py`、`vip db status|check|backup|migrate|restore`、事务化迁移与自动验证备份、未知/未来 schema 拒绝、只读检查、离线测试入口与 CI 工作流；P0 加固将迁移/空库初始化验证移至提交前并强化 schema 外键/索引/异常对象与故障注入测试；P1-01 保留 Eastmoney 主源重试并增加披露的 Tencent 不复权 K 线回退、详细资产负债表股数/少数股东权益映射与三家真实数据验收；P1-02 完成归档复用/refresh、逻辑观测去重、确定性 snapshot_id/revision/superseded、raw 完整性错误传播与增量验收；P1-03 完成全期间指标、scope/unit/容差校验、evidence_meta、缺失与异常记录、vendor fact 绑定 PDF 数字匹配（EPS 保守 UNKNOWN）及真实验收。实际盘点见 `docs/v4/BASELINE-ACTUAL.md`，P0-01 已通过独立审查；P0-02/03 已由独立审查/测试覆盖，P1 各任务均经独立子代理审查并修复。
+- 当前阻塞：P2 无阻塞。`push2his.eastmoney.com` 在本环境仍间歇性 `RemoteDisconnected`，已通过主源重试 + 披露的 Tencent 回退处理，三家验收中行情来源/raw 摘要如实记录；Tushare 无 token 未验证；`10-BASELINE.md` 所述 V2.1 历史 ZIP 不在当前仓库；本地环境只有 Python 3.14.4，声明最低 3.10 未在本地执行（CI 已配置 3.10/3.14）；默认路径既有 SQLite 文件未触碰，去留待负责人决定；P1 仅覆盖三家非金融企业小样本与有限分页公告，不构成全市场/语义认证。
 - 用户待批准：P1 阶段审查/验收、P2 是否启动、默认路径历史冒烟 SQLite 文件的保留/清理、重大方法论/数据破坏/风险政策变更。
 
 ## 初始设计决策（建议随文档提交确认）
@@ -18,7 +18,7 @@
 | ADR-004 | 预测区间与证伪优先 | 防虚假精确；不提供保证 |
 | ADR-005 | 数据、数学、经济审核及用户授权分离 | 关键不明时拒绝正式动作；可能更频繁 DEFER |
 | ADR-006 | 先数据可靠再扩模型、再回测 | 控制变量；阶段性延迟新功能 |
-| ADR-007 | SQLite Schema 版本化（当前 1、legacy 0）、显式事务化迁移、SQLite 在线备份+manifest、恢复不覆盖、`vip db` 不暴露 MCP | 数据安全与可回滚；legacy 需显式迁移；详见 `docs/v4/ADR-007-DATABASE-LIFECYCLE.md` |
+| ADR-007 | SQLite Schema 版本化（当前 2、legacy 0/v1）、显式事务化迁移、SQLite 在线备份+manifest、恢复不覆盖、`vip db` 不暴露 MCP | 数据安全与可回滚；legacy 需显式迁移；详见 `docs/v4/ADR-007-DATABASE-LIFECYCLE.md` |
 
 新 ADR 模板：编号 / 日期 / 状态（Proposed/Accepted/Rejected/Superseded）/ 背景 / 选项 / 决策 / 理由与代价 / 影响 / 迁移和回滚 / 批准者。重大偏离不能只写结论。
 
@@ -63,3 +63,5 @@ P0-01 额外附当前模块映射、现有修复证据、旧测试兼容情况�
 - 2026-12-20：P1 补修完成开发、独立子代理审查（16 项问题全部修复）与提交：CLI/MCP 显式 `refresh`/`offline` 模式及共享缓存/旧报告名兼容；Schema v2（迁移 `1->2`/`0->1->2`）区分首次/最近获取时间与质量标记、持久化正式快照/精确事实 ID/run 绑定并保证旧研究/review 不受同发布日修订影响，旧 v0/v1 研究兼容且不自动迁移；毛利率/净利率/基年语义会计口径与跨科目 flow basis 检查；详细东方财富报表映射补充 P2 字段（`eastmoney-map-3`/`vip-metrics-2`）并修复期末现金映射，缺失字段列入 `missing_p2` 保持 UNKNOWN。报告：`docs/v4/status/P1-CORRECTIONS.md`；真实小样本：`P1-corrections-live-check.json`；测试 237 项通过（系统 1 项可选 PDF skip）。随后进入 P2-01。
 - 2026-12-20：P2-01 完成并提交：固化 `tests/fixtures/v2_regression/`（CATL V2.0 DCF、V2.1 synthetic case/legacy 输出、P2 前 engine baseline）与 `tests/test_p2_01_regression.py`（旧数学复现 + F-01..F-08 共 9 项已知缺陷 expectedFailure）；历史资料不进入实时库。报告：`docs/v4/status/P2-01.md`；全量 249 项（1 skip、9 expected failures）通过。
 - 2026-12-20：P2-02 完成并提交：F-01 非经营收益拆分（现金利息/分红冲减投资账面/权益法/FV/处置收益与对价、显式现金税、投资账面毛额滚动）、F-02 动态经营现金与受限现金（FCFF 扣除 Δop/Δres、终值储备增长扣除、minimum_cash 总现金口径）、F-05 版本化 NWC 分类映射/组件投影/负 NWC 反转警示/组件与分类敏感性；独立重建与 audit 路径同步强化；独立审查 12 项全部修复；报告 `docs/v4/status/P2-02.md`；全量 273 项（5 expected failures 留待 P2-03）通过。
+
+- 2026-12-20：P2-03 完成并提交（`git log -1`）：F-03 互斥退出估值（`valuation-policy-1`：`parent_eps_pe` 不重复加桥 / `operating_ev_bridge` 期末桥接一次）；F-04 动态回购（`buyback-policy-1`：回购上限受可用现金及 `max(minimum_cash, op+res)` 现金下限约束、固定/上期EPS-PE 价格路径、加权/期末股数与累计注销/库存股）；F-06 终值收敛诊断与再投资护栏；F-07 `financing-policy-1` 约束、压力情景逐年不优于基准（增长率/毛利率/税率/利率/capex/DA/payout/buyback/debt_change/非经营/WC）、场景融资政策约束与 `stress_diagnostics`；F-08 时点/桥接归属；`minimum_cash` 非负校验；独立 Decimal 重建与 `audit_model` 键集合/容差/说明文本一致化；`build_case` 政策/情景融资/provenance/压力不变量；legacy 入口拒绝新政策。独立子代理审查 13 项全部修复；报告 `docs/v4/status/P2-03.md`；全量 313 项（1 项可选 PDF skip）通过。随后进入 P2-04。

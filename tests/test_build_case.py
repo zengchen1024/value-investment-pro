@@ -34,7 +34,8 @@ def spec():
     prov = {k: {'kind': 'estimate', 'rationale': 'synthetic test assumption', 'metrics': ['revenue']}
             for k in ('revenue', 'nwc', 'cash', 'debt', 'shares', 'ppe', 'equity', 'minority_equity', 'investments',
                       'bridge.cash', 'bridge.restricted_cash', 'bridge.operating_cash', 'bridge.investments',
-                      'bridge.debt', 'bridge.minority_value', 'bridge.other_claims')}
+                      'bridge.debt', 'bridge.minority_value', 'bridge.other_claims',
+                      'wacc', 'terminal.growth', 'terminal.incremental_roic', 'exit_pe')}
     prov['price'] = {'kind': 'actual', 'rationale': 'archived close', 'use_price': True}
     return {
         'symbol': S, 'as_of': C, 'actual_period': P, 'held': True, 'valuation_date_basis': 'year_end_approximation',

@@ -40,6 +40,10 @@ def run(case):
             require(m[k]==base[k],f'inconsistent scenario starting point: {k}')
         for k in ('cash_policy','nwc_policy'):
             require((k in m)==(k in base) and m.get(k)==base.get(k),f'inconsistent scenario starting point: {k}')
+        for k in ('valuation_policy','buyback_policy','financing_policy'):
+            require(k not in m,f'legacy V2.1 entry does not support P2-03 policy: {k}')
+        require(not (isinstance(m.get('terminal'),dict) and 'convergence_check' in m['terminal']),
+                'legacy V2.1 entry does not support P2-03 convergence_check')
     results={k:forecast(m) for k,m in models.items()}; b=results['base']; price=base['price']
     arithmetic={k:audit_model(models[k],v) for k,v in results.items()}
     require(results['stress']['valuation']['per_share']<=results['base']['valuation']['per_share'],'stress valuation exceeds base')

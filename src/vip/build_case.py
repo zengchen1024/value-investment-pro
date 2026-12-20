@@ -30,7 +30,9 @@ BRIDGE_FIELDS = ('restricted_cash', 'operating_cash', 'minority_value', 'other_c
 BRIDGE_KEYS = ('cash', 'restricted_cash', 'operating_cash', 'investments', 'debt', 'minority_value', 'other_claims')
 MODEL_KEYS = {'base_year', 'valuation_date', 'price', 'wacc', 'required_return', 'margin',
               'exit_pe', 'minimum_cash', 'terminal', 'base', 'bridge', 'provenance',
-              'cash_policy', 'nwc_policy'}
+              'cash_policy', 'nwc_policy', 'valuation_policy', 'buyback_policy', 'financing_policy'}
+OPTIONAL_MODEL_KEYS = {'provenance', 'bridge', 'price', 'cash_policy', 'nwc_policy',
+                       'valuation_policy', 'buyback_policy', 'financing_policy'}
 SCENARIOS = ('bear', 'base', 'bull', 'stress')
 
 
@@ -103,15 +105,29 @@ def _bridge(model_spec, base):
     return {k: b[k] for k in BRIDGE_KEYS}
 
 
-def _provenance(model_spec, price, bundle, warnings):
+def _provenance(model_spec, price, bundle, warnings, models=None):
     raw = model_spec.get('provenance') or {}
     need(isinstance(raw, dict), 'model.provenance must be an object')
     origins = (bundle or {}).get('origins', {})
     archived_price = (bundle or {}).get('price')
-    keys = list(BASE_FIELDS) + ['bridge.' + k for k in BRIDGE_KEYS] + ['price']
-    for policy_key in ('cash_policy', 'nwc_policy'):
+    keys = list(BASE_FIELDS) + ['bridge.' + k for k in BRIDGE_KEYS] + ['price', 'wacc',
+                                                                     'terminal.growth', 'terminal.incremental_roic']
+    terminal_spec = model_spec.get('terminal') or {}
+    if 'convergence_check' in terminal_spec:
+        keys.append('terminal.convergence_check')
+    vp = model_spec.get('valuation_policy')
+    exit_mode = vp.get('mode') if isinstance(vp, dict) else 'parent_eps_pe'
+    if exit_mode == 'parent_eps_pe':
+        keys.append('exit_pe')
+    for policy_key in ('cash_policy', 'nwc_policy', 'valuation_policy', 'buyback_policy', 'financing_policy'):
         if model_spec.get(policy_key) is not None:
             keys.append(policy_key)
+    if models is not None:
+        base_fp = models['base'].get('financing_policy')
+        for name in SCENARIOS:
+            if name != 'base' and models[name].get('financing_policy') != base_fp:
+                keys.append('financing_policy.' + name)
+    keys = list(dict.fromkeys(keys))
     out = {}
     for key in keys:
         item = raw.get(key)
@@ -152,7 +168,9 @@ def build(spec, db=None):
     ms = spec.get('model')
     need(isinstance(ms, dict), 'model object required')
     need(set(ms) <= MODEL_KEYS, f'model: unexpected keys {sorted(set(ms) - MODEL_KEYS)}')
-    required = MODEL_KEYS - {'provenance', 'bridge', 'price', 'cash_policy', 'nwc_policy'}
+    vp_spec = ms.get('valuation_policy')
+    operating_exit = isinstance(vp_spec, dict) and vp_spec.get('mode') == 'operating_ev_bridge'
+    required = (MODEL_KEYS - OPTIONAL_MODEL_KEYS) - ({'exit_pe'} if operating_exit else set())
     need(required <= set(ms), f'model: missing keys {sorted(required - set(ms))}')
     warnings, bundle = [], None
     if db is not None:
@@ -175,7 +193,11 @@ def build(spec, db=None):
     base = {k: bspec[k] for k in BASE_FIELDS}
     bridge = _bridge(ms, base)
     terminal = ms['terminal']
-    need(isinstance(terminal, dict) and set(terminal) == {'growth', 'incremental_roic'}, 'model.terminal requires exactly growth and incremental_roic')
+    need(isinstance(terminal, dict) and {'growth', 'incremental_roic'} <= set(terminal) <= {'growth', 'incremental_roic', 'convergence_check'},
+         'model.terminal requires growth and incremental_roic, with optional convergence_check')
+    if 'convergence_check' in terminal:
+        need(type(terminal['convergence_check']) is bool, 'model.terminal.convergence_check must be boolean')
+    terminal = dict(terminal)
     rat = spec.get('scenario_rationales')
     need(isinstance(rat, dict) and set(rat) == set(SCENARIOS), 'scenario_rationales requires bear/base/bull/stress')
     for name in SCENARIOS:
@@ -183,25 +205,38 @@ def build(spec, db=None):
     scs = spec.get('scenarios')
     need(isinstance(scs, dict) and set(scs) == set(SCENARIOS), 'scenarios must contain exactly bear/base/bull/stress')
     shared = dict(unit='CNY_bn', share_unit='shares_bn', base_year=ms['base_year'], valuation_date=ms['valuation_date'],
-                  base=base, bridge=bridge, terminal=terminal, wacc=ms['wacc'], exit_pe=ms['exit_pe'],
+                  base=base, bridge=bridge, terminal=terminal, wacc=ms['wacc'],
                   price=ms['price'], required_return=ms['required_return'], margin=ms['margin'],
                   minimum_cash=ms['minimum_cash'])
-    for optional_policy in ('cash_policy', 'nwc_policy'):
+    if 'exit_pe' in ms:
+        shared['exit_pe'] = ms['exit_pe']
+    for optional_policy in ('cash_policy', 'nwc_policy', 'valuation_policy', 'buyback_policy', 'financing_policy'):
         if optional_policy in ms:
             shared[optional_policy] = ms[optional_policy]
-    models, check = {}, {}
+    models, results, check = {}, {}, {}
     for name in SCENARIOS:
-        m = dict(shared, years=_scenario_years(name, scs[name], ms['base_year']))
+        sc = scs[name]
+        policy_override = None
+        if isinstance(sc, dict) and 'financing_policy' in sc:
+            policy_override = sc['financing_policy']
+            need(isinstance(policy_override, dict), f'scenario {name}: financing_policy must be an object')
+            sc = {k: v for k, v in sc.items() if k != 'financing_policy'}
+        m = dict(shared, years=_scenario_years(name, sc, ms['base_year']))
+        if policy_override is not None:
+            m['financing_policy'] = policy_override
         try:
             r = forecast(m)
             reconstruct(m, r)
         except ValueError as e:
             raise ValueError(f'scenario {name}: {e}') from None
         models[name] = m
+        results[name] = r
         check[name] = 'PASS'
-    vals = {k: forecast(models[k])['valuation']['per_share'] for k in SCENARIOS}
+    pipeline.validate_scenario_policies(models, models['base'])
+    pipeline.validate_stress(models, results)
+    vals = {k: results[k]['valuation']['per_share'] for k in SCENARIOS}
     need(vals['bear'] <= vals['base'] <= vals['bull'] and vals['stress'] <= vals['base'], 'scenario ordering invalid: require bear<=base<=bull and stress<=base')
-    prov = _provenance(ms, ms['price'], bundle, warnings)
+    prov = _provenance(ms, ms['price'], bundle, warnings, models)
     case = {'symbol': symbol, 'as_of': as_of, 'actual_period': period, 'valuation_date_basis': basis,
             'held': spec['held'], 'primary_claims': spec.get('primary_claims', []),
             'scenarios': models, 'scenario_rationales': {k: rat[k] for k in SCENARIOS},
