@@ -222,6 +222,7 @@ def _validate_responses_to_previous(responses, prior_findings):
     return out
 
 
+@workflow.serialized
 def submit_review(db, workflow_id, review):
     """Submit an independent adversarial AI review bound to current workflow hashes."""
     need(isinstance(review, dict), 'review must be an object')
@@ -349,6 +350,7 @@ def forecast_source_ids(db, forecast_artifact_id):
     return list(ids) if isinstance(ids, list) else None
 
 
+@workflow.serialized
 def submit_response(db, workflow_id, review_id, response):
     """Record primary researcher's revision response to an adversarial review; cannot close findings or approve."""
     need(isinstance(response, dict), 'response must be an object')

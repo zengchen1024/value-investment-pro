@@ -12,12 +12,25 @@ inputs are structured assumptions/cases; AI cannot forge human review or gate
 authority, and human reviews remain the separate local CLI registration.
 """
 import copy
+import functools
 import json
 import math
+import os
 import platform
 import re
 import sys
+import threading
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX fallback
+    fcntl = None
+try:
+    import msvcrt
+except ImportError:  # pragma: no cover - POSIX
+    msvcrt = None
 
 from .store import (Store, ArchiveIntegrityError, need, sha, canonical, day,
                     snapshot_content_id, numeric)
@@ -51,6 +64,114 @@ FORBIDDEN_AI_KEYS = frozenset({
     'review_pass', 'reviewer_approved', 'approved', 'approval', 'gate_override',
     'review_status', 'reviewer_decision',
 })
+
+
+class WorkflowBusyError(ValueError):
+    """Raised when another process/thread already holds the workflow mutation lock."""
+
+
+class WorkflowLockError(ValueError):
+    """Raised when the workflow lock file/backend cannot be used safely."""
+
+
+_ACTIVE_LOCKS = set()
+_ACTIVE_LOCKS_GUARD = threading.Lock()
+
+
+@contextmanager
+def exclusive(db, operation='workflow operation'):
+    """Non-blocking per-database exclusive lock for workflow mutations.
+
+    A sidecar file `<database>.workflow.lock` is locked with flock (POSIX) or
+    msvcrt.locking (Windows). Concurrent start/resume/review writes for the same
+    database are rejected immediately with WorkflowBusyError instead of racing.
+    The lock file is intentionally not deleted (deleting lock files creates races).
+    """
+    db_path = getattr(db, 'path', None)
+    need(db_path is not None, 'database path required for workflow lock')
+    path = Path(db_path).expanduser()
+    if not path.is_absolute():
+        path = path.resolve()
+    lock_path = Path(str(path) + '.workflow.lock')
+    key = str(lock_path)
+    if fcntl is None and msvcrt is None:  # pragma: no cover - platform safety
+        raise WorkflowLockError(
+            f'{operation} rejected: no supported OS file-locking backend (fcntl/msvcrt) is available for '
+            'cross-process workflow safety')
+    with _ACTIVE_LOCKS_GUARD:
+        if key in _ACTIVE_LOCKS:
+            raise WorkflowBusyError(
+                f'{operation} rejected: another workflow operation is in progress for this database; '
+                'wait for it to finish and retry')
+        _ACTIVE_LOCKS.add(key)
+    fd = None
+    acquired_os = False
+    writable = False
+    busy_msg = (f'{operation} rejected: another workflow operation is in progress for this database; '
+                'wait for it to finish and retry')
+    try:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+            writable = True
+        except OSError as exc:
+            # A stale read-only lock file (e.g. mode 0444) must not block a writable DB;
+            # POSIX flock works on an O_RDONLY descriptor without rewriting the file.
+            if fcntl is not None:
+                try:
+                    fd = os.open(str(lock_path), os.O_RDONLY)
+                    writable = False
+                except OSError:
+                    fd = None
+            if fd is None:
+                raise WorkflowLockError(
+                    f'{operation} failed: cannot open workflow lock file {lock_path}: {exc}') from None
+        if fcntl is not None:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired_os = True
+            except OSError:
+                raise WorkflowBusyError(busy_msg) from None
+        elif msvcrt is not None:  # pragma: no cover - Windows
+            try:
+                if os.fstat(fd).st_size == 0:
+                    if not writable:
+                        raise OSError('lock file is not writable')
+                    os.write(fd, b'0')
+                os.lseek(fd, 0, os.SEEK_SET)
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                acquired_os = True
+            except OSError as exc:
+                if not writable:
+                    raise WorkflowLockError(
+                        f'{operation} failed: cannot initialize workflow lock file {lock_path}: {exc}') from None
+                raise WorkflowBusyError(busy_msg) from None
+        yield
+    finally:
+        if fd is not None:
+            try:
+                if acquired_os:
+                    if fcntl is not None:
+                        fcntl.flock(fd, fcntl.LOCK_UN)
+                    elif msvcrt is not None:  # pragma: no cover - Windows
+                        os.lseek(fd, 0, os.SEEK_SET)
+                        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+            except OSError:
+                pass
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+        with _ACTIVE_LOCKS_GUARD:
+            _ACTIVE_LOCKS.discard(key)
+
+
+def serialized(fn):
+    """Serialize public workflow mutations with a simple exclusive rejection lock."""
+    @functools.wraps(fn)
+    def wrapper(db, *args, **kwargs):
+        with exclusive(db, fn.__name__):
+            return fn(db, *args, **kwargs)
+    return wrapper
 
 
 def _as_bytes(value):
@@ -1661,6 +1782,7 @@ def _status_obj(db, wf, verify=True, stop_after=None, idempotent_replay=None):
     return out
 
 
+@serialized
 def start(db, request, stop_after=None):
     """Start a workflow, or replay/update it when the same idempotency key is reused."""
     need(getattr(db, 'schema_version', 0) >= 3, 'database schema migration required for workflow persistence')
@@ -1727,6 +1849,7 @@ get_status = status
 research_status = status
 
 
+@serialized
 def resume(db, workflow_id, request=None, stop_after=None):
     wf = _load_workflow(db, workflow_id)
     if request is not None:
@@ -1747,6 +1870,7 @@ def resume(db, workflow_id, request=None, stop_after=None):
 research_resume = resume
 
 
+@serialized
 def submit_assumptions(db, workflow_id, assumptions=None, case=None, narrative=None, run=True):
     """Submit structured AI assumptions or case for a workflow; publishes new handoff artifact."""
     need((assumptions is not None) != (case is not None), 'provide exactly one of assumptions or case')
@@ -1773,6 +1897,7 @@ def submit_assumptions(db, workflow_id, assumptions=None, case=None, narrative=N
 submit_handoff = submit_assumptions
 
 
+@serialized
 def update_request(db, workflow_id, request, run=True):
     """Update workflow inputs/options and invalidate downstream stages as needed."""
     wf = _load_workflow(db, workflow_id)

@@ -28,7 +28,9 @@ def snapshot_content_id(snapshot):
 
 class Store:
     def __init__(self,path):
-        self.path=Path(path);self.path.parent.mkdir(parents=True,exist_ok=True)
+        # Capture one absolute resolved path at open time so path-based locks and
+        # SQLite itself refer to the same file even if the process cwd changes later.
+        self.path=Path(path).expanduser().resolve();self.path.parent.mkdir(parents=True,exist_ok=True)
         self.db=sqlite3.connect(self.path);self.db.row_factory=sqlite3.Row
         try:
             self.db.execute('PRAGMA foreign_keys=ON')
@@ -38,8 +40,12 @@ class Store:
             if state=='blank':
                 try:
                     self.db.execute('BEGIN IMMEDIATE')
-                    create_current_schema(self.db)
+                    # Another opener may have initialized the blank file while we
+                    # waited for the write lock; re-classify before running DDL.
                     info=classify_connection(self.db)
+                    if info['state']=='blank':
+                        create_current_schema(self.db)
+                        info=classify_connection(self.db)
                     if info['state']!='current_v3':
                         raise ValueError(f'failed to initialize database schema: {info["problems"]}')
                     fk=list(self.db.execute('PRAGMA foreign_key_check'))
