@@ -1,3 +1,10 @@
+# P2 corrections (vip-model-2-p2-1)
+
+- Structured model applicability now requires recognized `company_type` (`non_financial_operating` / Chinese equivalents) and `operating_status` (`going_concern` / equivalents); arbitrary strings, negations, placeholders, missing fields and industry-only declarations return UNKNOWN; embedded financial/distress descriptions and contradictory industries return NOT_APPLICABLE.
+- Reasonable negative EBIT margins allowed (bounded [-2.0, 1.0]); financing constraints, liquidity shortfalls, negative terminal FCFF, loss-making PE exit and negative operating exit values now return structured `SURVIVAL_RISK` results with null valuation fields and warnings instead of fabricated values or generic errors; both independent Decimal reconstruction and arithmetic audit verify survival branches; pipeline solvency gate fails and decision defers. `analytics.combined_stress` (alias `stress_sensitivity`) combines operating stress with WACC shocks and exit-multiple contraction using `sensitivity()` and validates shocked WACC bounds.
+- EPS uses weighted-average shares while dividend per share uses `dividend_shares` under explicit `dividend_timing` (`year_end` default, `year_start` uses prior shares); rows expose both; legacy mode unchanged.
+- Baseline, derived and forecast provenance strengthened: `fact_index` value/ID binding for actual facts and price; derived `inputs` must be subset of `evidence_ids`; per-scenario `forecast_provenance` covers all 21 canonical forecast variables with aliases, requires path/range/evidence/rationale/counterarguments/falsification conditions and blocks economic PASS when incomplete. Builder validates types/coverage/source binding/archived values and handles survival scenarios without crashing. Formula version synchronized across engine and both audits (`vip-model-2-p2-1`); examples and live three-company validation refreshed.
+
 # 4.0.0.dev0 — P0-02 engineering baseline
 
 - Added installable `src/vip/` package (`pyproject.toml`), `vip` CLI and `vip-mcp` stdio entry point; existing `scripts/` entry points are thin wrappers dispatching to the same package.

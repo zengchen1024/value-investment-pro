@@ -198,8 +198,12 @@ class F02DynamicCashTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'base restricted cash must match'):
             forecast(bad2)
         tight = copy.deepcopy(m); tight['minimum_cash'] = 100
-        with self.assertRaisesRegex(ValueError, 'liquidity shortfall'):
-            forecast(tight)
+        rt = forecast(tight)
+        self.assertEqual(rt['status'], 'SURVIVAL_RISK')
+        self.assertEqual(rt['survival_risk']['trigger'], 'liquidity_shortfall')
+        self.assertIsNone(rt['valuation'])
+        self.assertIn('liquidity shortfall', rt['survival_risk']['message'])
+        reconstruct(tight, rt); audit_model(tight, rt)
         fixed = copy.deepcopy(m)
         fixed['cash_policy'] = {'version': 'cash-policy-1', 'operating_cash_months': 1.2,
                                 'base_operating_cost': 85.0, 'restricted_cash_mode': 'fixed'}

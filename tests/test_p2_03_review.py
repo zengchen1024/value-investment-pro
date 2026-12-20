@@ -47,7 +47,9 @@ class P2_03TamperTests(unittest.TestCase):
             # Cumulative cancelled and treasury shares explain the entire share count reduction.
             self.assertAlmostEqual(m['base']['shares']-row['shares'], row['cancelled_shares']+row['treasury_shares'])
             self.assertAlmostEqual(row['eps'], row['net_income_parent']/row['weighted_average_shares'])
-            self.assertAlmostEqual(row['dividend_per_share'], row['net_income_parent']*m['years'][0]['payout']/row['weighted_average_shares'])
+            self.assertAlmostEqual(row['dividend_per_share'], row['net_income_parent']*m['years'][0]['payout']/row['dividend_shares'])
+            self.assertEqual(row['dividend_timing'], 'year_end')
+            self.assertAlmostEqual(row['dividend_shares'], row['shares'])
         last = r['rows'][-1]
         self.assertAlmostEqual(r['exit_valuation']['bridge_items']['excess_cash'],
                                last['cash']-last['operating_cash']-last['restricted_cash'])

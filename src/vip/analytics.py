@@ -34,6 +34,7 @@ def portfolio_stress(weight, declines):
 
 def sensitivity(model, result, waccs, growths):
     """WACC x terminal-growth table. Dynamic cash reserves reduce terminal FCFF consistently."""
+    if result.get('status')!='VALUED' or len(result.get('rows',[]))!=10:return []
     rows=[]
     for w in waccs:
         for g in growths:
@@ -80,6 +81,9 @@ def nwc_sensitivity(model,result,deltas=(-0.02,0.02)):
             r=forecast(m)
         except ValueError as exc:
             out.append({'delta_nwc_ratio':delta,'status':'INVALID','reason':str(exc),**applied});continue
+        if r.get('status')=='SURVIVAL_RISK':
+            out.append({'delta_nwc_ratio':delta,'status':'SURVIVAL_RISK','per_share':None,
+                        'survival_risk':r.get('survival_risk'),'warnings':r.get('warnings',[]),**applied});continue
         out.append({'delta_nwc_ratio':delta,'status':'OK','per_share':r['valuation']['per_share'],
                     'fcff_year1':r['rows'][0]['fcff'],'min_excess_cash':min(x['excess_cash'] for x in r['rows']),
                     'warnings':r.get('warnings',[]),**applied})
@@ -117,3 +121,58 @@ def nwc_classification_sensitivity(model,result):
                         'cumulative_fcff_delta':sum(fcff_delta),
                         'warning':'FCFF delta holds other cash flows constant; balance-sheet reclassification is not rerun.'})
     return out
+
+
+def combined_stress(model, result, wacc_shocks=(0.01,0.02), exit_multiple_factors=(0.8,0.7)):
+    """Operating stress plus WACC increase and exit-multiple contraction, reusing sensitivity()."""
+    require(isinstance(model,dict) and isinstance(result,dict),'model and result required')
+    shocks=list(wacc_shocks);factors=list(exit_multiple_factors)
+    require(bool(shocks) and all(type(s) in (int,float) for s in shocks) and all(number(s,'wacc_shock')>=0 for s in shocks),
+            'wacc_shocks must be nonnegative numbers')
+    require(bool(factors) and all(type(f) in (int,float) for f in factors) and all(0<number(f,'exit_multiple_factor')<=1 for f in factors),
+            'exit_multiple_factors must be numbers in (0,1]')
+    if result.get('status')!='VALUED' or len(result.get('rows',[]))!=10:
+        return {'status':'SURVIVAL_RISK','operating_stress_status':result.get('status','UNKNOWN'),
+                'survival_risk':result.get('survival_risk'),'rows':[],
+                'warning':'Combined stress requires a viable ten-year operating stress result; no valuation is fabricated.'}
+    wacc0=number(model.get('wacc'),'wacc');growth=number(model['terminal']['growth'],'terminal growth')
+    waccs=[wacc0+s for s in shocks]
+    require(all(0<w<1 and w>growth for w in waccs),
+            'wacc_shocks produce an invalid WACC: each shocked WACC must be > terminal growth and < 1')
+    sens_rows=sensitivity(model,result,waccs,[growth])
+    margin=number(model.get('margin'),'margin');hurdle=number(model.get('required_return'),'required_return')
+    vp=model.get('valuation_policy');mode=vp.get('mode','parent_eps_pe') if isinstance(vp,dict) else 'parent_eps_pe'
+    last=result['rows'][-1];tf=result['terminal_fcff'];dividends=[row['dividend_per_share'] for row in result['rows']]
+    rows=[]
+    for shock,wacc,sens in zip(shocks,waccs,sens_rows):
+        if sens.get('status')=='INVALID' or sens.get('per_share') is None:
+            for factor in factors:
+                rows.append({'wacc_shock':shock,'wacc':wacc,'exit_multiple_factor':factor,
+                             'status':'INVALID','reason':sens.get('reason','invalid sensitivity'),
+                             'valuation_per_share':None,'exit_value_per_share':None,
+                             'buy_ceiling':None,'return_ceiling':None,'terminal_share_ev':None})
+            continue
+        ps=sens['per_share']
+        for factor in factors:
+            if mode=='parent_eps_pe':
+                exit_pe=number(model.get('exit_pe'),'exit PE')
+                exit_price=last['eps']*exit_pe*factor
+            else:
+                exit_price=(tf*vp['exit_ev_fcff']*factor+sum(result['exit_valuation']['bridge_items'].values()))/last['shares']
+            if exit_price<0:
+                rows.append({'wacc_shock':shock,'wacc':wacc,'exit_multiple_factor':factor,
+                             'status':'INVALID','reason':'negative exit value; survival/distress model required',
+                             'valuation_per_share':ps,'exit_value_per_share':None,'buy_ceiling':None,
+                             'return_ceiling':None,'terminal_share_ev':sens.get('terminal_share_ev')})
+                continue
+            rc=sum(x/(1+hurdle)**i for i,x in enumerate(dividends,1))+exit_price/(1+hurdle)**10
+            rows.append({'wacc_shock':shock,'wacc':wacc,'exit_multiple_factor':factor,'status':'OK',
+                         'valuation_per_share':ps,'exit_value_per_share':exit_price,
+                         'return_ceiling':rc,'buy_ceiling':min(ps*(1-margin),rc),
+                         'terminal_share_ev':sens.get('terminal_share_ev'),'reason':None})
+    return {'status':'OK','operating_stress_status':'VALUED','base_wacc':wacc0,'terminal_growth':growth,
+            'wacc_shocks':shocks,'exit_multiple_factors':factors,'rows':rows,
+            'warning':'Operating stress combined with higher WACC and a smaller exit multiple; conditional stress, not a maximum possible loss guarantee.'}
+
+
+stress_sensitivity=combined_stress

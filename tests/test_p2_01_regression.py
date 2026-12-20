@@ -176,8 +176,10 @@ class KnownDefectExpectations(unittest.TestCase):
     def test_f07_financing_constraint_and_stress_diagnostics(self):
         m = model(); m['financing_policy'] = {'version': 'financing-policy-1', 'allow_new_debt': False}
         m['years'][0] = dict(m['years'][0], debt_change=0.5)
-        with self.assertRaisesRegex(ValueError, 'financing constraint'):
-            forecast(m)
+        r = forecast(m)
+        self.assertEqual(r['status'], 'SURVIVAL_RISK')
+        self.assertEqual(r['survival_risk']['trigger'], 'financing_constraint')
+        self.assertIsNone(r['valuation'])
         m2 = model(); m2['financing_policy'] = {'version': 'financing-policy-1', 'allow_new_debt': True,
                                                 'max_annual_debt_increase': 0.1}
         self.assertAlmostEqual(forecast(m2)['rows'][0]['debt'], m2['base']['debt'])

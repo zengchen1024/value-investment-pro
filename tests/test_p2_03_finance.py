@@ -175,13 +175,17 @@ class F07StressAndFinancingTests(unittest.TestCase):
     def test_financing_constraint_enforced(self):
         m = model(); m['financing_policy'] = {'version': 'financing-policy-1', 'allow_new_debt': False}
         m['years'][0] = dict(m['years'][0], debt_change=0.5)
-        with self.assertRaisesRegex(ValueError, 'financing constraint'):
-            forecast(m)
+        r = forecast(m); reconstruct(m, r); audit_model(m, r)
+        self.assertEqual(r['status'], 'SURVIVAL_RISK')
+        self.assertEqual(r['survival_risk']['trigger'], 'financing_constraint')
+        self.assertIsNone(r['valuation'])
+        self.assertEqual(r['rows'], [])
         m2 = model(); m2['financing_policy'] = {'version': 'financing-policy-1', 'allow_new_debt': True,
                                                 'max_annual_debt_increase': 0.1}
         m2['years'][0] = dict(m2['years'][0], debt_change=0.2)
-        with self.assertRaisesRegex(ValueError, 'financing constraint'):
-            forecast(m2)
+        r2 = forecast(m2); reconstruct(m2, r2); audit_model(m2, r2)
+        self.assertEqual(r2['status'], 'SURVIVAL_RISK')
+        self.assertEqual(r2['survival_risk']['trigger'], 'financing_constraint')
         m3 = model(); m3['financing_policy'] = {'version': 'financing-policy-1', 'allow_new_debt': True,
                                                 'max_annual_debt_increase': 0.1}
         r = audited(m3)
@@ -215,13 +219,20 @@ class F07StressAndFinancingTests(unittest.TestCase):
         self.assertEqual(out['decision']['action'], 'DEFER')
 
     def test_stress_financing_violation_is_blocked(self):
-        c = self.case(); c['scenarios']['stress']['financing_policy'] = {
-            'version': 'financing-policy-1', 'allow_new_debt': False}
-        c['scenarios']['stress']['years'][0]['debt_change'] = 1.0
+        c = self.case()
+        policy = {'version': 'financing-policy-1', 'allow_new_debt': False}
+        for name in c['scenarios']:
+            c['scenarios'][name]['financing_policy'] = dict(policy)
+            c['scenarios'][name]['years'][0]['debt_change'] = 0.5 if name in ('base', 'stress') else 0.0
         with tempfile.TemporaryDirectory() as td:
             with Store(Path(td) / 'db.sqlite') as db:
-                with self.assertRaisesRegex(ValueError, 'financing constraint'):
-                    pipeline.evaluate(db, c)
+                out = pipeline.evaluate(db, c)
+        self.assertIn('base', out['survival_scenarios'])
+        self.assertIn('stress', out['survival_scenarios'])
+        self.assertEqual(out['gates']['solvency']['status'], 'FAIL')
+        self.assertEqual(out['decision']['action'], 'DEFER')
+        self.assertIsNone(out['value_range']['per_share']['base'])
+        self.assertEqual(out['combined_stress']['status'], 'SURVIVAL_RISK')
 
 
 class F08TimingAndBridgeTests(unittest.TestCase):

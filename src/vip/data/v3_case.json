@@ -993,10 +993,1197 @@
   "valuation_date_basis": "year_end_approximation",
   "primary_claims": [],
   "synthetic_notice": "Entirely synthetic model; ticker only a schema-valid identifier; not real company data.",
-  "company_type": "non-financial manufacturing (synthetic example)",
+  "company_type": "non_financial_operating",
   "industry": "synthetic manufacturing",
   "falsification_conditions": [
     "Synthetic example only: revenue below 90 CNY_bn or EBIT margin below 10% would falsify the synthetic base assumptions.",
     "Synthetic example only: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
-  ]
+  ],
+  "operating_status": "going_concern",
+  "forecast_provenance": {
+    "bear": [
+      {
+        "variable": "volume_growth",
+        "path": "0.015..0.015",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "price_growth",
+        "path": "0.01..0.01",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for price_growth."
+        ]
+      },
+      {
+        "variable": "ebit_margin",
+        "path": "0.12..0.12",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for ebit_margin."
+        ]
+      },
+      {
+        "variable": "tax_rate",
+        "path": "0.2..0.2",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for tax_rate."
+        ]
+      },
+      {
+        "variable": "da",
+        "path": "4..4",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for da."
+        ]
+      },
+      {
+        "variable": "capex",
+        "path": "5..5",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for capex."
+        ]
+      },
+      {
+        "variable": "nwc_ratio",
+        "path": "-0.1..-0.1",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for nwc_ratio."
+        ]
+      },
+      {
+        "variable": "interest_rate",
+        "path": "0.03..0.03",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for interest_rate."
+        ]
+      },
+      {
+        "variable": "non_operating_income",
+        "path": "investment_income=0.2 flat; no non-operating investment forecast in synthetic example",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for non_operating_income."
+        ]
+      },
+      {
+        "variable": "cash_interest_income",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate cash_interest_income assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "dividend_received",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate dividend_received assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "equity_method_income",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate equity_method_income assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "fair_value_change",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate fair_value_change assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "disposal_gain",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate disposal_gain assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "disposal_proceeds",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate disposal_proceeds assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "minority_profit",
+        "path": "minority_profit=0.5 flat; minority_dividend=0.2 flat (synthetic)",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Minority profit share scaled with revenue; synthetic fixture assumption.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for minority_earnings."
+        ]
+      },
+      {
+        "variable": "minority_dividend",
+        "path": "minority_profit=0.5 flat; minority_dividend=0.2 flat (synthetic)",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Minority dividend is payout times minority profit; synthetic fixture assumption.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for minority_earnings."
+        ]
+      },
+      {
+        "variable": "payout",
+        "path": "0.4..0.4",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for payout."
+        ]
+      },
+      {
+        "variable": "buyback",
+        "path": "0.5..0.5",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for buyback."
+        ]
+      },
+      {
+        "variable": "buyback_price",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate buyback_price assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "debt_change",
+        "path": "0..0",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for debt_change."
+        ]
+      }
+    ],
+    "base": [
+      {
+        "variable": "volume_growth",
+        "path": "0.05..0.05",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "price_growth",
+        "path": "0.01..0.01",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for price_growth."
+        ]
+      },
+      {
+        "variable": "ebit_margin",
+        "path": "0.15..0.15",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for ebit_margin."
+        ]
+      },
+      {
+        "variable": "tax_rate",
+        "path": "0.2..0.2",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for tax_rate."
+        ]
+      },
+      {
+        "variable": "da",
+        "path": "4..4",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for da."
+        ]
+      },
+      {
+        "variable": "capex",
+        "path": "5..5",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for capex."
+        ]
+      },
+      {
+        "variable": "nwc_ratio",
+        "path": "-0.1..-0.1",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for nwc_ratio."
+        ]
+      },
+      {
+        "variable": "interest_rate",
+        "path": "0.03..0.03",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for interest_rate."
+        ]
+      },
+      {
+        "variable": "non_operating_income",
+        "path": "investment_income=0.2 flat; no non-operating investment forecast in synthetic example",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for non_operating_income."
+        ]
+      },
+      {
+        "variable": "cash_interest_income",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate cash_interest_income assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "dividend_received",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate dividend_received assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "equity_method_income",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate equity_method_income assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "fair_value_change",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate fair_value_change assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "disposal_gain",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate disposal_gain assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "disposal_proceeds",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate disposal_proceeds assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "minority_profit",
+        "path": "minority_profit=0.5 flat; minority_dividend=0.2 flat (synthetic)",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Minority profit share scaled with revenue; synthetic fixture assumption.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for minority_earnings."
+        ]
+      },
+      {
+        "variable": "minority_dividend",
+        "path": "minority_profit=0.5 flat; minority_dividend=0.2 flat (synthetic)",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Minority dividend is payout times minority profit; synthetic fixture assumption.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for minority_earnings."
+        ]
+      },
+      {
+        "variable": "payout",
+        "path": "0.4..0.4",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for payout."
+        ]
+      },
+      {
+        "variable": "buyback",
+        "path": "0.5..0.5",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for buyback."
+        ]
+      },
+      {
+        "variable": "buyback_price",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate buyback_price assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "debt_change",
+        "path": "0..0",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for debt_change."
+        ]
+      }
+    ],
+    "bull": [
+      {
+        "variable": "volume_growth",
+        "path": "0.08..0.08",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "price_growth",
+        "path": "0.01..0.01",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for price_growth."
+        ]
+      },
+      {
+        "variable": "ebit_margin",
+        "path": "0.18..0.18",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for ebit_margin."
+        ]
+      },
+      {
+        "variable": "tax_rate",
+        "path": "0.2..0.2",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for tax_rate."
+        ]
+      },
+      {
+        "variable": "da",
+        "path": "4..4",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for da."
+        ]
+      },
+      {
+        "variable": "capex",
+        "path": "5..5",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for capex."
+        ]
+      },
+      {
+        "variable": "nwc_ratio",
+        "path": "-0.1..-0.1",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for nwc_ratio."
+        ]
+      },
+      {
+        "variable": "interest_rate",
+        "path": "0.03..0.03",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for interest_rate."
+        ]
+      },
+      {
+        "variable": "non_operating_income",
+        "path": "investment_income=0.2 flat; no non-operating investment forecast in synthetic example",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for non_operating_income."
+        ]
+      },
+      {
+        "variable": "cash_interest_income",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate cash_interest_income assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "dividend_received",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate dividend_received assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "equity_method_income",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate equity_method_income assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "fair_value_change",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate fair_value_change assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "disposal_gain",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate disposal_gain assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "disposal_proceeds",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate disposal_proceeds assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "minority_profit",
+        "path": "minority_profit=0.5 flat; minority_dividend=0.2 flat (synthetic)",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Minority profit share scaled with revenue; synthetic fixture assumption.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for minority_earnings."
+        ]
+      },
+      {
+        "variable": "minority_dividend",
+        "path": "minority_profit=0.5 flat; minority_dividend=0.2 flat (synthetic)",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Minority dividend is payout times minority profit; synthetic fixture assumption.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for minority_earnings."
+        ]
+      },
+      {
+        "variable": "payout",
+        "path": "0.4..0.4",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for payout."
+        ]
+      },
+      {
+        "variable": "buyback",
+        "path": "0.5..0.5",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for buyback."
+        ]
+      },
+      {
+        "variable": "buyback_price",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate buyback_price assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "debt_change",
+        "path": "0..0",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for debt_change."
+        ]
+      }
+    ],
+    "stress": [
+      {
+        "variable": "volume_growth",
+        "path": "0.005..0.005",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "price_growth",
+        "path": "0.01..0.01",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for price_growth."
+        ]
+      },
+      {
+        "variable": "ebit_margin",
+        "path": "0.075..0.075",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for ebit_margin."
+        ]
+      },
+      {
+        "variable": "tax_rate",
+        "path": "0.2..0.2",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for tax_rate."
+        ]
+      },
+      {
+        "variable": "da",
+        "path": "4..4",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for da."
+        ]
+      },
+      {
+        "variable": "capex",
+        "path": "5..5",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for capex."
+        ]
+      },
+      {
+        "variable": "nwc_ratio",
+        "path": "-0.1..-0.1",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for nwc_ratio."
+        ]
+      },
+      {
+        "variable": "interest_rate",
+        "path": "0.03..0.03",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for interest_rate."
+        ]
+      },
+      {
+        "variable": "non_operating_income",
+        "path": "investment_income=0.2 flat; no non-operating investment forecast in synthetic example",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for non_operating_income."
+        ]
+      },
+      {
+        "variable": "cash_interest_income",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate cash_interest_income assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "dividend_received",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate dividend_received assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "equity_method_income",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate equity_method_income assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "fair_value_change",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate fair_value_change assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "disposal_gain",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate disposal_gain assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "disposal_proceeds",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate disposal_proceeds assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "minority_profit",
+        "path": "minority_profit=0.5 flat; minority_dividend=0.2 flat (synthetic)",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Minority profit share scaled with revenue; synthetic fixture assumption.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for minority_earnings."
+        ]
+      },
+      {
+        "variable": "minority_dividend",
+        "path": "minority_profit=0.5 flat; minority_dividend=0.2 flat (synthetic)",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Minority dividend is payout times minority profit; synthetic fixture assumption.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for minority_earnings."
+        ]
+      },
+      {
+        "variable": "payout",
+        "path": "0.4..0.4",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for payout."
+        ]
+      },
+      {
+        "variable": "buyback",
+        "path": "0..0",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for buyback."
+        ]
+      },
+      {
+        "variable": "buyback_price",
+        "path": "Not separately used in synthetic scenario drivers; flat/zero input.",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "No separate buyback_price assumption is active in this synthetic fixture; retained as conservative flat/zero input.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for volume_growth."
+        ]
+      },
+      {
+        "variable": "debt_change",
+        "path": "0..0",
+        "evidence_ids": [
+          "synthetic_revenue"
+        ],
+        "rationale": "Synthetic example assumption; no real source claim.",
+        "counterarguments": [
+          "Synthetic counterargument only; real research requires independent challenge."
+        ],
+        "falsification_conditions": [
+          "Synthetic falsifier only for debt_change."
+        ]
+      }
+    ]
+  }
 }

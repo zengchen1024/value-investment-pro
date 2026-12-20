@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T02:19:45Z",
+  "generated_at_utc": "2026-12-20T02:51:20Z",
   "scope": "P2-04 three-company model applicability, independent reconstruction/audit, stress contract and pipeline evaluation validation; illustrative assumptions only",
   "live_requests": true,
   "mock_data": false,
@@ -12,7 +12,7 @@
     "valuation_date_basis": "year_end_approximation",
     "price_window": "2026-12-14..2026-12-18"
   },
-  "model_formula_version": "vip-model-2-p2",
+  "model_formula_version": "vip-model-2-p2-1",
   "companies": {
     "300750.SZ": {
       "symbol": "300750.SZ",
@@ -207,8 +207,8 @@
       "price": {
         "period": "2026-12-18",
         "close": 205.3,
-        "fact_id": "30f278e12c9a84d2cdb5ca9b75a96dcb4733a30b25c4756ab2ffe1790f196874",
-        "raw_id": "1248e587a81b1c422e6a7f85a97c26b01e0670606dd61c85af3a8ce6ac622bdb"
+        "fact_id": "66b84ed4a09db9185a61f7619bcc3bc102bd5c49d184d093ae5a16cf9526363e",
+        "raw_id": "04268e0be86493486856620a203552b965d33763b2e9c4d0d0053c7f1740cb30"
       },
       "source_fact_ids": {
         "revenue": "6f90f50a21aaec3b1026e639cde873221444f85a70f4c9e126f2d56052f53d27",
@@ -227,7 +227,7 @@
         "eps": "6114a0b399570de4e47088634d6a936eb1edb4eac4e9a5f8bc78c2fdf763dc4f"
       },
       "source_raw_ids": [
-        "1248e587a81b1c422e6a7f85a97c26b01e0670606dd61c85af3a8ce6ac622bdb",
+        "04268e0be86493486856620a203552b965d33763b2e9c4d0d0053c7f1740cb30",
         "38528916cc7334d10c9dcb7ca1eac7a947707c8dcf4bd96ad33cf2116c1abc9b",
         "4e7138e1944af221f110d1b2723fa1353befd50ff0d95d3665d3f0c6fbc28ec8",
         "550a39dbb91f6d7189c16694fad613d74aa2b2b73d3c67b316f876a54a1aff3b"
@@ -404,24 +404,38 @@
           "eps": "6114a0b399570de4e47088634d6a936eb1edb4eac4e9a5f8bc78c2fdf763dc4f"
         },
         "source_raw_ids": [
-          "1248e587a81b1c422e6a7f85a97c26b01e0670606dd61c85af3a8ce6ac622bdb",
+          "04268e0be86493486856620a203552b965d33763b2e9c4d0d0053c7f1740cb30",
           "38528916cc7334d10c9dcb7ca1eac7a947707c8dcf4bd96ad33cf2116c1abc9b",
           "4e7138e1944af221f110d1b2723fa1353befd50ff0d95d3665d3f0c6fbc28ec8",
           "550a39dbb91f6d7189c16694fad613d74aa2b2b73d3c67b316f876a54a1aff3b"
         ]
       },
-      "company_type_declared": "non-financial manufacturing (battery; declared for applicability validation)",
+      "company_type_declared": {
+        "company_type": "non_financial_operating",
+        "operating_status": "going_concern",
+        "industry": "battery manufacturing (illustrative industry label)"
+      },
       "model_applicability": {
         "status": "APPLICABLE",
         "model": "ten_year_enterprise_fcff_dcf",
-        "declared": "non-financial manufacturing (battery; declared for applicability validation)",
-        "declared_fields": {
-          "company_type": "non-financial manufacturing (battery; declared for applicability validation)"
+        "declared": {
+          "company_type": "non_financial_operating",
+          "operating_status": "going_concern",
+          "industry": "battery manufacturing (illustrative industry label)"
         },
-        "excluded_terms": [],
-        "basis": "Declared non-financial operating company; standard ten-year enterprise FCFF model applies subject to data and economic review."
+        "declared_fields": {
+          "company_type": "non_financial_operating",
+          "operating_status": "going_concern",
+          "industry": "battery manufacturing (illustrative industry label)"
+        },
+        "company_type": "non_financial_operating",
+        "operating_status": "going_concern",
+        "company_type_status": "APPLICABLE",
+        "operating_status_status": "APPLICABLE",
+        "excluded_reasons": [],
+        "basis": "Structured declaration: non-financial operating company, going concern."
       },
-      "model_formula_version": "vip-model-2-p2",
+      "model_formula_version": "vip-model-2-p2-1",
       "falsification_conditions": [
         "300750.SZ: FY2026e revenue below 449.505 CNY_bn or EBIT margin below 18.0% would falsify the illustrative base operating bridge.",
         "300750.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
@@ -437,7 +451,7 @@
             "buy_ceiling": 104.95350883088201,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020100000000000007,
               "terminal_growth": 0.02,
@@ -461,7 +475,7 @@
             "buy_ceiling": 179.80805857053127,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.060899999999999954,
               "terminal_growth": 0.02,
@@ -485,7 +499,7 @@
             "buy_ceiling": 233.621704688032,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.08160000000000012,
               "terminal_growth": 0.02,
@@ -509,7 +523,7 @@
             "buy_ceiling": 63.383004369980156,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020000000000000018,
               "terminal_growth": 0.02,
@@ -541,6 +555,7 @@
               "quality": "UNKNOWN",
               "fatal_risk_absent": "UNKNOWN",
               "model_applicability": "PASS",
+              "solvency": "PASS",
               "evidence": "UNKNOWN",
               "audit": "UNKNOWN",
               "return": "FAIL",
@@ -552,6 +567,7 @@
             ],
             "bundle_errors": [],
             "missing_baseline_provenance": [],
+            "missing_forecast_provenance": [],
             "model_applicability": "APPLICABLE",
             "value_range": {
               "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
@@ -570,7 +586,8 @@
               },
               "base_buy_ceiling": 179.80805857053127,
               "price": 205.3,
-              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+              "survival_scenarios": [],
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees; survival-risk scenarios have no valuation."
             },
             "downside": {
               "stress_per_share": 191.9484585964672,
@@ -605,12 +622,14 @@
                 "300750.SZ: FY2026e revenue below 449.505 CNY_bn or EBIT margin below 18.0% would falsify the illustrative base operating bridge.",
                 "300750.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
               ],
+              "missing_baseline_provenance": [],
+              "missing_forecast_provenance": [],
               "review_context": {
-                "case_sha256": "b6899ca985a5d7427eec2e4d9c49f256377f0446eab099d88747ce17088cccdc",
-                "bundle_sha256": "dfbf8f7666399aa954068a785197c22f0a49d6a4698c4881beae4bb80601a474",
-                "model_formula_version": "vip-model-2-p2",
+                "case_sha256": "63b05bfdbf87476a28bf055247a5538642ba8040082a656b999889c1b16c923b",
+                "bundle_sha256": "224c6e48df2e89cdc4e9161a1b3beaf8cdcb83b65928242ba6ebecd51cac0ca6",
+                "model_formula_version": "vip-model-2-p2-1",
                 "formula_versions": {
-                  "model": "vip-model-2-p2",
+                  "model": "vip-model-2-p2-1",
                   "nwc": "nwc-map-1",
                   "cash": "cash-policy-1",
                   "buyback": "buyback-policy-1",
@@ -618,8 +637,8 @@
                   "financing": "financing-policy-1"
                 },
                 "audit_versions": {
-                  "decimal_reconstruction": "vip-model-2-p2",
-                  "arithmetic_reconciliation": "vip-model-2-p2"
+                  "decimal_reconstruction": "vip-model-2-p2-1",
+                  "arithmetic_reconciliation": "vip-model-2-p2-1"
                 },
                 "data_versions": {
                   "mapping": "eastmoney-map-3",
@@ -629,6 +648,50 @@
                 },
                 "api_version": "3.0.0"
               }
+            },
+            "combined_stress": {
+              "status": "OK",
+              "rows": [
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 177.37164734284912,
+                  "exit_value_per_share": 119.90832762018039,
+                  "downside_vs_base": 0.5480139813746445,
+                  "exit_downside_vs_base": 0.7302650583254094
+                },
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 177.37164734284912,
+                  "exit_value_per_share": 104.91978666765782,
+                  "downside_vs_base": 0.5480139813746445,
+                  "exit_downside_vs_base": 0.7639819260347334
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 166.0427472963246,
+                  "exit_value_per_share": 119.90832762018039,
+                  "downside_vs_base": 0.5768827690537462,
+                  "exit_downside_vs_base": 0.7302650583254094
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 166.0427472963246,
+                  "exit_value_per_share": 104.91978666765782,
+                  "downside_vs_base": 0.5768827690537462,
+                  "exit_downside_vs_base": 0.7639819260347334
+                }
+              ],
+              "operating_stress_status": "VALUED",
+              "operating_stress_per_share": 191.9484585964672,
+              "warning": "Operating stress combined with higher WACC and a smaller exit multiple; conditional stress, not a maximum possible loss guarantee."
             },
             "warnings": [
               "Not a trade; scenario values are conditional.",
@@ -648,7 +711,7 @@
             "buy_ceiling": 135.73159524499644,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020100000000000007,
               "terminal_growth": 0.02,
@@ -672,7 +735,7 @@
             "buy_ceiling": 199.33097054624065,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.060899999999999954,
               "terminal_growth": 0.02,
@@ -696,7 +759,7 @@
             "buy_ceiling": 243.593580037426,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.08160000000000012,
               "terminal_growth": 0.02,
@@ -720,7 +783,7 @@
             "buy_ceiling": 85.1972435637946,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020000000000000018,
               "terminal_growth": 0.02,
@@ -752,6 +815,7 @@
               "quality": "UNKNOWN",
               "fatal_risk_absent": "UNKNOWN",
               "model_applicability": "PASS",
+              "solvency": "PASS",
               "evidence": "UNKNOWN",
               "audit": "UNKNOWN",
               "return": "FAIL",
@@ -763,6 +827,7 @@
             ],
             "bundle_errors": [],
             "missing_baseline_provenance": [],
+            "missing_forecast_provenance": [],
             "model_applicability": "APPLICABLE",
             "value_range": {
               "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
@@ -781,7 +846,8 @@
               },
               "base_buy_ceiling": 199.33097054624065,
               "price": 205.3,
-              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+              "survival_scenarios": [],
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees; survival-risk scenarios have no valuation."
             },
             "downside": {
               "stress_per_share": 191.9484585964672,
@@ -816,12 +882,14 @@
                 "300750.SZ: FY2026e revenue below 449.505 CNY_bn or EBIT margin below 18.0% would falsify the illustrative base operating bridge.",
                 "300750.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
               ],
+              "missing_baseline_provenance": [],
+              "missing_forecast_provenance": [],
               "review_context": {
-                "case_sha256": "4697316d59bd43a922ce036d0eea469904b38e4e9403d57c6c824d1bdf141a98",
-                "bundle_sha256": "dfbf8f7666399aa954068a785197c22f0a49d6a4698c4881beae4bb80601a474",
-                "model_formula_version": "vip-model-2-p2",
+                "case_sha256": "3ed3d850a80a3c8c2eff45ed8a14377120e4f856958be256df3128fd67cbad90",
+                "bundle_sha256": "224c6e48df2e89cdc4e9161a1b3beaf8cdcb83b65928242ba6ebecd51cac0ca6",
+                "model_formula_version": "vip-model-2-p2-1",
                 "formula_versions": {
-                  "model": "vip-model-2-p2",
+                  "model": "vip-model-2-p2-1",
                   "nwc": "nwc-map-1",
                   "cash": "cash-policy-1",
                   "buyback": "buyback-policy-1",
@@ -829,8 +897,8 @@
                   "financing": "financing-policy-1"
                 },
                 "audit_versions": {
-                  "decimal_reconstruction": "vip-model-2-p2",
-                  "arithmetic_reconciliation": "vip-model-2-p2"
+                  "decimal_reconstruction": "vip-model-2-p2-1",
+                  "arithmetic_reconciliation": "vip-model-2-p2-1"
                 },
                 "data_versions": {
                   "mapping": "eastmoney-map-3",
@@ -840,6 +908,50 @@
                 },
                 "api_version": "3.0.0"
               }
+            },
+            "combined_stress": {
+              "status": "OK",
+              "rows": [
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 177.37164734284912,
+                  "exit_value_per_share": 197.64823705475177,
+                  "downside_vs_base": 0.5480139813746445,
+                  "exit_downside_vs_base": 0.608754112869127
+                },
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 177.37164734284912,
+                  "exit_value_per_share": 187.65379296126457,
+                  "downside_vs_base": 0.5480139813746445,
+                  "exit_downside_vs_base": 0.6285381757274924
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 166.0427472963246,
+                  "exit_value_per_share": 197.64823705475177,
+                  "downside_vs_base": 0.5768827690537462,
+                  "exit_downside_vs_base": 0.608754112869127
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 166.0427472963246,
+                  "exit_value_per_share": 187.65379296126457,
+                  "downside_vs_base": 0.5768827690537462,
+                  "exit_downside_vs_base": 0.6285381757274924
+                }
+              ],
+              "operating_stress_status": "VALUED",
+              "operating_stress_per_share": 191.9484585964672,
+              "warning": "Operating stress combined with higher WACC and a smaller exit multiple; conditional stress, not a maximum possible loss guarantee."
             },
             "warnings": [
               "Not a trade; scenario values are conditional.",
@@ -884,7 +996,7 @@
           "buy_ceiling": 63.383004369980156,
           "independent_reconstruction": "PASS",
           "arithmetic_audit": "PASS",
-          "model_formula_version": "vip-model-2-p2",
+          "model_formula_version": "vip-model-2-p2-1",
           "terminal_diagnostics": {
             "explicit_last_revenue_growth": 0.020000000000000018,
             "terminal_growth": 0.02,
@@ -908,7 +1020,7 @@
           "buy_ceiling": 85.1972435637946,
           "independent_reconstruction": "PASS",
           "arithmetic_audit": "PASS",
-          "model_formula_version": "vip-model-2-p2",
+          "model_formula_version": "vip-model-2-p2-1",
           "terminal_diagnostics": {
             "explicit_last_revenue_growth": 0.020000000000000018,
             "terminal_growth": 0.02,
@@ -1156,8 +1268,8 @@
       "price": {
         "period": "2026-12-18",
         "close": 1516.44,
-        "fact_id": "b9e99a39750873916b7df2e8a7fc887ece9d6ce6baaf71d8e8946b5d6ed70fde",
-        "raw_id": "6b66152eb3cd455317d433a7a906ad9907d5cf6f1a85f2eb6d776455ccdeb875"
+        "fact_id": "b0758ee8969af7513ac714e6016abe7cf26a45225f657578f52bd86553707f19",
+        "raw_id": "70eff8237b18692d5c28e65d46ba03513a0e65a0c88335228e827ff837f6d44c"
       },
       "source_fact_ids": {
         "revenue": "8aa90f20e0b063b0f2ab323fc55a687d46932eae656ab3e7729c7c9f30b35d51",
@@ -1178,7 +1290,7 @@
       "source_raw_ids": [
         "26c57f0a25e6fd042b861ba5c968a93147d9c8fc2a7f08aade1fd2ae562a4262",
         "3d72f22381ea31d2c754eb69f7a8c1486b9bb1ef5ceed4f1d131189a0586f5d1",
-        "6b66152eb3cd455317d433a7a906ad9907d5cf6f1a85f2eb6d776455ccdeb875",
+        "70eff8237b18692d5c28e65d46ba03513a0e65a0c88335228e827ff837f6d44c",
         "e07e7f272bcf3afec260a6a9088bcb25bfd971e149ebef7ab76cd26474e43602"
       ],
       "missing_core_note": "missing core fields remain UNKNOWN, not zero; the illustrative 2026e base uses archived 2025 annual facts plus the explicit one-year bridge documented in assumptions.",
@@ -1355,22 +1467,36 @@
         "source_raw_ids": [
           "26c57f0a25e6fd042b861ba5c968a93147d9c8fc2a7f08aade1fd2ae562a4262",
           "3d72f22381ea31d2c754eb69f7a8c1486b9bb1ef5ceed4f1d131189a0586f5d1",
-          "6b66152eb3cd455317d433a7a906ad9907d5cf6f1a85f2eb6d776455ccdeb875",
+          "70eff8237b18692d5c28e65d46ba03513a0e65a0c88335228e827ff837f6d44c",
           "e07e7f272bcf3afec260a6a9088bcb25bfd971e149ebef7ab76cd26474e43602"
         ]
       },
-      "company_type_declared": "non-financial consumer (baijiu; declared for applicability validation)",
+      "company_type_declared": {
+        "company_type": "non_financial_operating",
+        "operating_status": "going_concern",
+        "industry": "baijiu consumer (illustrative industry label)"
+      },
       "model_applicability": {
         "status": "APPLICABLE",
         "model": "ten_year_enterprise_fcff_dcf",
-        "declared": "non-financial consumer (baijiu; declared for applicability validation)",
-        "declared_fields": {
-          "company_type": "non-financial consumer (baijiu; declared for applicability validation)"
+        "declared": {
+          "company_type": "non_financial_operating",
+          "operating_status": "going_concern",
+          "industry": "baijiu consumer (illustrative industry label)"
         },
-        "excluded_terms": [],
-        "basis": "Declared non-financial operating company; standard ten-year enterprise FCFF model applies subject to data and economic review."
+        "declared_fields": {
+          "company_type": "non_financial_operating",
+          "operating_status": "going_concern",
+          "industry": "baijiu consumer (illustrative industry label)"
+        },
+        "company_type": "non_financial_operating",
+        "operating_status": "going_concern",
+        "company_type_status": "APPLICABLE",
+        "operating_status_status": "APPLICABLE",
+        "excluded_reasons": [],
+        "basis": "Structured declaration: non-financial operating company, going concern."
       },
-      "model_formula_version": "vip-model-2-p2",
+      "model_formula_version": "vip-model-2-p2-1",
       "falsification_conditions": [
         "600519.SH: FY2026e revenue below 182.532 CNY_bn or EBIT margin below 56.7% would falsify the illustrative base operating bridge.",
         "600519.SH: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
@@ -1386,7 +1512,7 @@
             "buy_ceiling": 456.8335064096285,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.02010000000000023,
               "terminal_growth": 0.02,
@@ -1410,7 +1536,7 @@
             "buy_ceiling": 765.8402862365451,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.060899999999999954,
               "terminal_growth": 0.02,
@@ -1434,7 +1560,7 @@
             "buy_ceiling": 987.5903163958935,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.08160000000000012,
               "terminal_growth": 0.02,
@@ -1458,7 +1584,7 @@
             "buy_ceiling": 288.40950021534013,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020000000000000018,
               "terminal_growth": 0.02,
@@ -1490,6 +1616,7 @@
               "quality": "UNKNOWN",
               "fatal_risk_absent": "UNKNOWN",
               "model_applicability": "PASS",
+              "solvency": "PASS",
               "evidence": "UNKNOWN",
               "audit": "UNKNOWN",
               "return": "FAIL",
@@ -1501,6 +1628,7 @@
             ],
             "bundle_errors": [],
             "missing_baseline_provenance": [],
+            "missing_forecast_provenance": [],
             "model_applicability": "APPLICABLE",
             "value_range": {
               "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
@@ -1519,7 +1647,8 @@
               },
               "base_buy_ceiling": 765.8402862365451,
               "price": 1516.44,
-              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+              "survival_scenarios": [],
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees; survival-risk scenarios have no valuation."
             },
             "downside": {
               "stress_per_share": 572.1712778930431,
@@ -1554,12 +1683,14 @@
                 "600519.SH: FY2026e revenue below 182.532 CNY_bn or EBIT margin below 56.7% would falsify the illustrative base operating bridge.",
                 "600519.SH: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
               ],
+              "missing_baseline_provenance": [],
+              "missing_forecast_provenance": [],
               "review_context": {
-                "case_sha256": "e1122ed631a2353ef340ea2a4e09bb8356773572745768ff67ac650197ac8c45",
-                "bundle_sha256": "83cbb62eb1d40b36d9ed056059e5c97c3c8fceb8262f0abd988c1ad2fd1cda5a",
-                "model_formula_version": "vip-model-2-p2",
+                "case_sha256": "08696ca9bae1dfa60dde76405b76903b58336d148fb400ed4f587d2c9fbb07fd",
+                "bundle_sha256": "2fbd130e7c4ffe53792b6b9770035bbabea7bb40c059a2b783a93b12ce1cce4c",
+                "model_formula_version": "vip-model-2-p2-1",
                 "formula_versions": {
-                  "model": "vip-model-2-p2",
+                  "model": "vip-model-2-p2-1",
                   "nwc": "nwc-map-1",
                   "cash": "cash-policy-1",
                   "buyback": "buyback-policy-1",
@@ -1567,8 +1698,8 @@
                   "financing": "financing-policy-1"
                 },
                 "audit_versions": {
-                  "decimal_reconstruction": "vip-model-2-p2",
-                  "arithmetic_reconciliation": "vip-model-2-p2"
+                  "decimal_reconstruction": "vip-model-2-p2-1",
+                  "arithmetic_reconciliation": "vip-model-2-p2-1"
                 },
                 "data_versions": {
                   "mapping": "eastmoney-map-3",
@@ -1578,6 +1709,50 @@
                 },
                 "api_version": "3.0.0"
               }
+            },
+            "combined_stress": {
+              "status": "OK",
+              "rows": [
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 511.1623584417858,
+                  "exit_value_per_share": 544.6303784869078,
+                  "downside_vs_base": 0.6029493469743211,
+                  "exit_downside_vs_base": 0.7118704349609144
+                },
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 511.1623584417858,
+                  "exit_value_per_share": 476.5515811760443,
+                  "downside_vs_base": 0.6029493469743211,
+                  "exit_downside_vs_base": 0.7478866305908001
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 463.5683795431112,
+                  "exit_value_per_share": 544.6303784869078,
+                  "downside_vs_base": 0.6399184627351431,
+                  "exit_downside_vs_base": 0.7118704349609144
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 463.5683795431112,
+                  "exit_value_per_share": 476.5515811760443,
+                  "downside_vs_base": 0.6399184627351431,
+                  "exit_downside_vs_base": 0.7478866305908001
+                }
+              ],
+              "operating_stress_status": "VALUED",
+              "operating_stress_per_share": 572.1712778930431,
+              "warning": "Operating stress combined with higher WACC and a smaller exit multiple; conditional stress, not a maximum possible loss guarantee."
             },
             "warnings": [
               "Not a trade; scenario values are conditional.",
@@ -1597,7 +1772,7 @@
             "buy_ceiling": 475.12083956638793,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.02010000000000023,
               "terminal_growth": 0.02,
@@ -1621,7 +1796,7 @@
             "buy_ceiling": 716.916533823478,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.060899999999999954,
               "terminal_growth": 0.02,
@@ -1645,7 +1820,7 @@
             "buy_ceiling": 886.7253434292551,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.08160000000000012,
               "terminal_growth": 0.02,
@@ -1669,7 +1844,7 @@
             "buy_ceiling": 304.0071934628686,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020000000000000018,
               "terminal_growth": 0.02,
@@ -1701,6 +1876,7 @@
               "quality": "UNKNOWN",
               "fatal_risk_absent": "UNKNOWN",
               "model_applicability": "PASS",
+              "solvency": "PASS",
               "evidence": "UNKNOWN",
               "audit": "UNKNOWN",
               "return": "FAIL",
@@ -1712,6 +1888,7 @@
             ],
             "bundle_errors": [],
             "missing_baseline_provenance": [],
+            "missing_forecast_provenance": [],
             "model_applicability": "APPLICABLE",
             "value_range": {
               "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
@@ -1730,7 +1907,8 @@
               },
               "base_buy_ceiling": 716.916533823478,
               "price": 1516.44,
-              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+              "survival_scenarios": [],
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees; survival-risk scenarios have no valuation."
             },
             "downside": {
               "stress_per_share": 572.1712778930431,
@@ -1765,12 +1943,14 @@
                 "600519.SH: FY2026e revenue below 182.532 CNY_bn or EBIT margin below 56.7% would falsify the illustrative base operating bridge.",
                 "600519.SH: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
               ],
+              "missing_baseline_provenance": [],
+              "missing_forecast_provenance": [],
               "review_context": {
-                "case_sha256": "50cd5e305a9da5cbec9d8c750e63b1bbf62bb700eadfa63dc929236adb0bc0c7",
-                "bundle_sha256": "83cbb62eb1d40b36d9ed056059e5c97c3c8fceb8262f0abd988c1ad2fd1cda5a",
-                "model_formula_version": "vip-model-2-p2",
+                "case_sha256": "afe0c2740595528cef5d1b78bcc1ed61cb08d51d33d1a819f972f65332bd289d",
+                "bundle_sha256": "2fbd130e7c4ffe53792b6b9770035bbabea7bb40c059a2b783a93b12ce1cce4c",
+                "model_formula_version": "vip-model-2-p2-1",
                 "formula_versions": {
-                  "model": "vip-model-2-p2",
+                  "model": "vip-model-2-p2-1",
                   "nwc": "nwc-map-1",
                   "cash": "cash-policy-1",
                   "buyback": "buyback-policy-1",
@@ -1778,8 +1958,8 @@
                   "financing": "financing-policy-1"
                 },
                 "audit_versions": {
-                  "decimal_reconstruction": "vip-model-2-p2",
-                  "arithmetic_reconciliation": "vip-model-2-p2"
+                  "decimal_reconstruction": "vip-model-2-p2-1",
+                  "arithmetic_reconciliation": "vip-model-2-p2-1"
                 },
                 "data_versions": {
                   "mapping": "eastmoney-map-3",
@@ -1789,6 +1969,50 @@
                 },
                 "api_version": "3.0.0"
               }
+            },
+            "combined_stress": {
+              "status": "OK",
+              "rows": [
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 511.1623584417858,
+                  "exit_value_per_share": 647.1941857225225,
+                  "downside_vs_base": 0.6029493469743211,
+                  "exit_downside_vs_base": 0.6276807613325956
+                },
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 511.1623584417858,
+                  "exit_value_per_share": 606.1752582158969,
+                  "downside_vs_base": 0.6029493469743211,
+                  "exit_downside_vs_base": 0.651278216620564
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 463.5683795431112,
+                  "exit_value_per_share": 647.1941857225225,
+                  "downside_vs_base": 0.6399184627351431,
+                  "exit_downside_vs_base": 0.6276807613325956
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 463.5683795431112,
+                  "exit_value_per_share": 606.1752582158969,
+                  "downside_vs_base": 0.6399184627351431,
+                  "exit_downside_vs_base": 0.651278216620564
+                }
+              ],
+              "operating_stress_status": "VALUED",
+              "operating_stress_per_share": 572.1712778930431,
+              "warning": "Operating stress combined with higher WACC and a smaller exit multiple; conditional stress, not a maximum possible loss guarantee."
             },
             "warnings": [
               "Not a trade; scenario values are conditional.",
@@ -1833,7 +2057,7 @@
           "buy_ceiling": 288.40950021534013,
           "independent_reconstruction": "PASS",
           "arithmetic_audit": "PASS",
-          "model_formula_version": "vip-model-2-p2",
+          "model_formula_version": "vip-model-2-p2-1",
           "terminal_diagnostics": {
             "explicit_last_revenue_growth": 0.020000000000000018,
             "terminal_growth": 0.02,
@@ -1857,7 +2081,7 @@
           "buy_ceiling": 304.0071934628686,
           "independent_reconstruction": "PASS",
           "arithmetic_audit": "PASS",
-          "model_formula_version": "vip-model-2-p2",
+          "model_formula_version": "vip-model-2-p2-1",
           "terminal_diagnostics": {
             "explicit_last_revenue_growth": 0.020000000000000018,
             "terminal_growth": 0.02,
@@ -2105,8 +2329,8 @@
       "price": {
         "period": "2026-12-18",
         "close": 93.3,
-        "fact_id": "3f6f5530afcc750683f667a5a618f0dfec366a3921fdb30ce1613eb93806fe10",
-        "raw_id": "e7772c695c971ca3f6e7e3ddf53e41de2ea4bf15f3c701f5700ba62c02f68731"
+        "fact_id": "49f674af9199918a14cfe1aecd3d2d24e2284b2ef700952ed626726406f4b634",
+        "raw_id": "b708fbb2a21dd15c5f06637bbd40198714b1b6918f2069f09ae5631a16f6fd83"
       },
       "source_fact_ids": {
         "revenue": "13a03918fbf56d59394a269e6e8ac5dc6523b1445e62af67737e564958c20fcc",
@@ -2128,7 +2352,7 @@
         "1c0c0e030323f385215a21c5218b010d90e23b23eac130fd3de5f1ea85a8658a",
         "33e264d1adaa5e023f85ae3cfc48d5a76803fcb617ce6ef5d597fd5f9b840423",
         "6df1b5be859fd87e9a6c0bac66b184cbab0b43f9d0b45fdf439098517183b1e4",
-        "e7772c695c971ca3f6e7e3ddf53e41de2ea4bf15f3c701f5700ba62c02f68731"
+        "b708fbb2a21dd15c5f06637bbd40198714b1b6918f2069f09ae5631a16f6fd83"
       ],
       "missing_core_note": "missing core fields remain UNKNOWN, not zero; the illustrative 2026e base uses archived 2025 annual facts plus the explicit one-year bridge documented in assumptions.",
       "assumptions": {
@@ -2305,21 +2529,35 @@
           "1c0c0e030323f385215a21c5218b010d90e23b23eac130fd3de5f1ea85a8658a",
           "33e264d1adaa5e023f85ae3cfc48d5a76803fcb617ce6ef5d597fd5f9b840423",
           "6df1b5be859fd87e9a6c0bac66b184cbab0b43f9d0b45fdf439098517183b1e4",
-          "e7772c695c971ca3f6e7e3ddf53e41de2ea4bf15f3c701f5700ba62c02f68731"
+          "b708fbb2a21dd15c5f06637bbd40198714b1b6918f2069f09ae5631a16f6fd83"
         ]
       },
-      "company_type_declared": "non-financial manufacturing (home appliances; declared for applicability validation)",
+      "company_type_declared": {
+        "company_type": "non_financial_operating",
+        "operating_status": "going_concern",
+        "industry": "home appliances manufacturing (illustrative industry label)"
+      },
       "model_applicability": {
         "status": "APPLICABLE",
         "model": "ten_year_enterprise_fcff_dcf",
-        "declared": "non-financial manufacturing (home appliances; declared for applicability validation)",
-        "declared_fields": {
-          "company_type": "non-financial manufacturing (home appliances; declared for applicability validation)"
+        "declared": {
+          "company_type": "non_financial_operating",
+          "operating_status": "going_concern",
+          "industry": "home appliances manufacturing (illustrative industry label)"
         },
-        "excluded_terms": [],
-        "basis": "Declared non-financial operating company; standard ten-year enterprise FCFF model applies subject to data and economic review."
+        "declared_fields": {
+          "company_type": "non_financial_operating",
+          "operating_status": "going_concern",
+          "industry": "home appliances manufacturing (illustrative industry label)"
+        },
+        "company_type": "non_financial_operating",
+        "operating_status": "going_concern",
+        "company_type_status": "APPLICABLE",
+        "operating_status_status": "APPLICABLE",
+        "excluded_reasons": [],
+        "basis": "Structured declaration: non-financial operating company, going concern."
       },
-      "model_formula_version": "vip-model-2-p2",
+      "model_formula_version": "vip-model-2-p2-1",
       "falsification_conditions": [
         "000333.SZ: FY2026e revenue below 486.425 CNY_bn or EBIT margin below 9.8% would falsify the illustrative base operating bridge.",
         "000333.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
@@ -2335,7 +2573,7 @@
             "buy_ceiling": 38.80713646805688,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020100000000000007,
               "terminal_growth": 0.02,
@@ -2359,7 +2597,7 @@
             "buy_ceiling": 65.7643382655483,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.060900000000000176,
               "terminal_growth": 0.02,
@@ -2385,7 +2623,7 @@
             "buy_ceiling": 85.0794177471349,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.08160000000000034,
               "terminal_growth": 0.02,
@@ -2411,7 +2649,7 @@
             "buy_ceiling": 24.354117197871027,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020000000000000018,
               "terminal_growth": 0.02,
@@ -2443,6 +2681,7 @@
               "quality": "UNKNOWN",
               "fatal_risk_absent": "UNKNOWN",
               "model_applicability": "PASS",
+              "solvency": "PASS",
               "evidence": "UNKNOWN",
               "audit": "UNKNOWN",
               "return": "FAIL",
@@ -2454,6 +2693,7 @@
             ],
             "bundle_errors": [],
             "missing_baseline_provenance": [],
+            "missing_forecast_provenance": [],
             "model_applicability": "APPLICABLE",
             "value_range": {
               "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
@@ -2472,7 +2712,8 @@
               },
               "base_buy_ceiling": 65.7643382655483,
               "price": 93.3,
-              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+              "survival_scenarios": [],
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees; survival-risk scenarios have no valuation."
             },
             "downside": {
               "stress_per_share": 37.75473276806476,
@@ -2507,12 +2748,14 @@
                 "000333.SZ: FY2026e revenue below 486.425 CNY_bn or EBIT margin below 9.8% would falsify the illustrative base operating bridge.",
                 "000333.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
               ],
+              "missing_baseline_provenance": [],
+              "missing_forecast_provenance": [],
               "review_context": {
-                "case_sha256": "aba1bc2c9f2df1ad28061e1eb898d270fac63eaf73118ba53e131103914dde7b",
-                "bundle_sha256": "df36b6d6ee4b648b2f11d7efd9333133d5828f72cf1264f40f3ebb3f261f12dd",
-                "model_formula_version": "vip-model-2-p2",
+                "case_sha256": "0825834e98713d5b83d706682c479c7ff10c68ee5c46c366a873b135b34a67fd",
+                "bundle_sha256": "4b525025f5889c6052000f51e9c244ded008929004ee67369a8b1e2779e11aa3",
+                "model_formula_version": "vip-model-2-p2-1",
                 "formula_versions": {
-                  "model": "vip-model-2-p2",
+                  "model": "vip-model-2-p2-1",
                   "nwc": "nwc-map-1",
                   "cash": "cash-policy-1",
                   "buyback": "buyback-policy-1",
@@ -2520,8 +2763,8 @@
                   "financing": "financing-policy-1"
                 },
                 "audit_versions": {
-                  "decimal_reconstruction": "vip-model-2-p2",
-                  "arithmetic_reconciliation": "vip-model-2-p2"
+                  "decimal_reconstruction": "vip-model-2-p2-1",
+                  "arithmetic_reconciliation": "vip-model-2-p2-1"
                 },
                 "data_versions": {
                   "mapping": "eastmoney-map-3",
@@ -2531,6 +2774,50 @@
                 },
                 "api_version": "3.0.0"
               }
+            },
+            "combined_stress": {
+              "status": "OK",
+              "rows": [
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 32.841191102125684,
+                  "exit_value_per_share": 46.06178168173941,
+                  "downside_vs_base": 0.6495456121228518,
+                  "exit_downside_vs_base": 0.716654772974693
+                },
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 32.841191102125684,
+                  "exit_value_per_share": 40.30405897152198,
+                  "downside_vs_base": 0.6495456121228518,
+                  "exit_downside_vs_base": 0.7520729263528564
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 29.033075846348467,
+                  "exit_value_per_share": 46.06178168173941,
+                  "downside_vs_base": 0.6901827101129625,
+                  "exit_downside_vs_base": 0.716654772974693
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 29.033075846348467,
+                  "exit_value_per_share": 40.30405897152198,
+                  "downside_vs_base": 0.6901827101129625,
+                  "exit_downside_vs_base": 0.7520729263528564
+                }
+              ],
+              "operating_stress_status": "VALUED",
+              "operating_stress_per_share": 37.75473276806476,
+              "warning": "Operating stress combined with higher WACC and a smaller exit multiple; conditional stress, not a maximum possible loss guarantee."
             },
             "warnings": [
               "Not a trade; scenario values are conditional.",
@@ -2552,7 +2839,7 @@
             "buy_ceiling": 37.05927544349828,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020100000000000007,
               "terminal_growth": 0.02,
@@ -2576,7 +2863,7 @@
             "buy_ceiling": 53.90615778524869,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.060900000000000176,
               "terminal_growth": 0.02,
@@ -2602,7 +2889,7 @@
             "buy_ceiling": 65.86918832940532,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.08160000000000034,
               "terminal_growth": 0.02,
@@ -2628,7 +2915,7 @@
             "buy_ceiling": 21.191634058401135,
             "independent_reconstruction": "PASS",
             "arithmetic_audit": "PASS",
-            "model_formula_version": "vip-model-2-p2",
+            "model_formula_version": "vip-model-2-p2-1",
             "terminal_diagnostics": {
               "explicit_last_revenue_growth": 0.020000000000000018,
               "terminal_growth": 0.02,
@@ -2660,6 +2947,7 @@
               "quality": "UNKNOWN",
               "fatal_risk_absent": "UNKNOWN",
               "model_applicability": "PASS",
+              "solvency": "PASS",
               "evidence": "UNKNOWN",
               "audit": "UNKNOWN",
               "return": "FAIL",
@@ -2671,6 +2959,7 @@
             ],
             "bundle_errors": [],
             "missing_baseline_provenance": [],
+            "missing_forecast_provenance": [],
             "model_applicability": "APPLICABLE",
             "value_range": {
               "basis": "Conditional bear/base/bull/stress scenario range; not a statistical confidence interval.",
@@ -2689,7 +2978,8 @@
               },
               "base_buy_ceiling": 53.90615778524869,
               "price": 93.3,
-              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees."
+              "survival_scenarios": [],
+              "warning": "Scenario ranges are conditional on assumptions, not probabilities or guarantees; survival-risk scenarios have no valuation."
             },
             "downside": {
               "stress_per_share": 37.75473276806476,
@@ -2724,12 +3014,14 @@
                 "000333.SZ: FY2026e revenue below 486.425 CNY_bn or EBIT margin below 9.8% would falsify the illustrative base operating bridge.",
                 "000333.SZ: classification as a financial institution, restructuring or complex-financial business would falsify model applicability."
               ],
+              "missing_baseline_provenance": [],
+              "missing_forecast_provenance": [],
               "review_context": {
-                "case_sha256": "c48fe1ccd4376ac597b5377eade517b8fcae22f51166cd85d5406143495f85a6",
-                "bundle_sha256": "df36b6d6ee4b648b2f11d7efd9333133d5828f72cf1264f40f3ebb3f261f12dd",
-                "model_formula_version": "vip-model-2-p2",
+                "case_sha256": "97bf1b436850921fc66a2c92dc42ce81651fb5b31df00b201b2465eac0e1ce21",
+                "bundle_sha256": "4b525025f5889c6052000f51e9c244ded008929004ee67369a8b1e2779e11aa3",
+                "model_formula_version": "vip-model-2-p2-1",
                 "formula_versions": {
-                  "model": "vip-model-2-p2",
+                  "model": "vip-model-2-p2-1",
                   "nwc": "nwc-map-1",
                   "cash": "cash-policy-1",
                   "buyback": "buyback-policy-1",
@@ -2737,8 +3029,8 @@
                   "financing": "financing-policy-1"
                 },
                 "audit_versions": {
-                  "decimal_reconstruction": "vip-model-2-p2",
-                  "arithmetic_reconciliation": "vip-model-2-p2"
+                  "decimal_reconstruction": "vip-model-2-p2-1",
+                  "arithmetic_reconciliation": "vip-model-2-p2-1"
                 },
                 "data_versions": {
                   "mapping": "eastmoney-map-3",
@@ -2748,6 +3040,50 @@
                 },
                 "api_version": "3.0.0"
               }
+            },
+            "combined_stress": {
+              "status": "OK",
+              "rows": [
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 32.841191102125684,
+                  "exit_value_per_share": 40.92699888816694,
+                  "downside_vs_base": 0.6495456121228518,
+                  "exit_downside_vs_base": 0.6744965668026777
+                },
+                {
+                  "wacc_shock": 0.01,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 32.841191102125684,
+                  "exit_value_per_share": 37.51298107748395,
+                  "downside_vs_base": 0.6495456121228518,
+                  "exit_downside_vs_base": 0.7016491689617238
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.8,
+                  "status": "OK",
+                  "valuation_per_share": 29.033075846348467,
+                  "exit_value_per_share": 40.92699888816694,
+                  "downside_vs_base": 0.6901827101129625,
+                  "exit_downside_vs_base": 0.6744965668026777
+                },
+                {
+                  "wacc_shock": 0.02,
+                  "exit_multiple_factor": 0.7,
+                  "status": "OK",
+                  "valuation_per_share": 29.033075846348467,
+                  "exit_value_per_share": 37.51298107748395,
+                  "downside_vs_base": 0.6901827101129625,
+                  "exit_downside_vs_base": 0.7016491689617238
+                }
+              ],
+              "operating_stress_status": "VALUED",
+              "operating_stress_per_share": 37.75473276806476,
+              "warning": "Operating stress combined with higher WACC and a smaller exit multiple; conditional stress, not a maximum possible loss guarantee."
             },
             "warnings": [
               "Not a trade; scenario values are conditional.",
@@ -2794,7 +3130,7 @@
           "buy_ceiling": 24.354117197871027,
           "independent_reconstruction": "PASS",
           "arithmetic_audit": "PASS",
-          "model_formula_version": "vip-model-2-p2",
+          "model_formula_version": "vip-model-2-p2-1",
           "terminal_diagnostics": {
             "explicit_last_revenue_growth": 0.020000000000000018,
             "terminal_growth": 0.02,
@@ -2818,7 +3154,7 @@
           "buy_ceiling": 21.191634058401135,
           "independent_reconstruction": "PASS",
           "arithmetic_audit": "PASS",
-          "model_formula_version": "vip-model-2-p2",
+          "model_formula_version": "vip-model-2-p2-1",
           "terminal_diagnostics": {
             "explicit_last_revenue_growth": 0.020000000000000018,
             "terminal_growth": 0.02,

@@ -17,7 +17,8 @@ from test_v3 import C, P, S, case, raw, pc
 
 def complete_case():
     c = case()
-    c['company_type'] = 'non-financial manufacturing'
+    c['company_type'] = 'non_financial_operating'
+    c['operating_status'] = 'going_concern'
     c['falsification_conditions'] = ['Revenue growth below 0% for two years', 'Net cash below minimum']
     prov = dict(c.get('baseline_provenance') or {})
     ids = sorted({e for item in prov.values() for e in (item.get('evidence_ids') or [])}) or ['revenue']
@@ -28,8 +29,16 @@ def complete_case():
 
 
 def fake_bundle(c, digest='bundle-digest-fixture', missing=None, errors=None, source_ids=None):
-    ids = source_ids if source_ids is not None else sorted(
-        {e for item in (c.get('baseline_provenance') or {}).values() for e in (item.get('evidence_ids') or [])})
+    if source_ids is None:
+        collected = set()
+        for item in (c.get('baseline_provenance') or {}).values():
+            collected.update(item.get('evidence_ids') or [])
+        for records in (c.get('forecast_provenance') or {}).values():
+            for record in records:
+                collected.update(record.get('evidence_ids') or [])
+        ids = sorted(collected)
+    else:
+        ids = source_ids
     return {'digest': digest, 'missing': list(missing or []), 'errors': list(errors or []),
             'source_ids': list(ids), 'proofs': {}, 'price': None,
             'snapshot_id': 'snap-fixture', 'snapshot_persisted': False,
@@ -46,38 +55,53 @@ def review_for(c, bundle, economic_status='UNKNOWN'):
 
 
 class ApplicabilityTests(unittest.TestCase):
-    def test_declared_applicability_matrix(self):
-        for decl in ('non-financial manufacturing (battery)', 'non-financial consumer (baijiu)',
-                     'manufacturing', '白酒', '家电', '新能源汽车', 'nonfinancial services', '非金融制造'):
-            r = pipeline.model_applicability({'company_type': decl})
-            self.assertEqual(r['status'], 'APPLICABLE', decl)
-        for decl in ('bank', 'commercial banking', 'commercial banks', 'investment banks', 'insurance',
-                     'insurer', 'insurers', 'securities', 'broker', 'brokers', 'brokerage', 'brokerages',
-                     'trust company', 'trusts', 'financial', 'financials', 'fintech', 'restructuring',
-                     'restructuring situation', 'bankruptcy reorganization', 'liquidation', 'insolvency',
-                     'asset manager', 'asset managers', 'hedge fund', 'private equity fund', 'mutual fund',
-                     'reits', '银行', '商业银行', '保险', '证券公司', '信托', '金融控股',
-                     '非银行金融机构', '融资租赁', '资产管理', '重组', '重整', '清算', '破产',
-                     '复杂金融工具', '金融工具'):
-            r = pipeline.model_applicability({'company_type': decl})
-            self.assertEqual(r['status'], 'NOT_APPLICABLE', decl)
-        for decl in ('制造业（不涉及金融业务）', '非金融企业（无银行、保险业务）',
-                     'not a bank or insurance company', 'non–financial manufacturing',
-                     '重组蛋白药物研发', '保险箱制造', '不动产运营'):
-            r = pipeline.model_applicability({'company_type': decl})
-            self.assertEqual(r['status'], 'APPLICABLE', decl)
-        self.assertEqual(pipeline.model_applicability({})['status'], 'UNKNOWN')
-        self.assertEqual(pipeline.model_applicability({'industry': '  '})['status'], 'UNKNOWN')
-        for decl in ('unknown', 'N/A', '其他', '待定', '未披露'):
-            self.assertEqual(pipeline.model_applicability({'company_type': decl})['status'], 'UNKNOWN', decl)
-        self.assertEqual(pipeline.model_applicability({'industry': '白酒制造'})['status'], 'APPLICABLE')
+    def test_structured_applicability_matrix(self):
+        for decl in ({'company_type': 'non_financial_operating', 'operating_status': 'going_concern'},
+                     {'company_type': '非金融经营企业', 'operating_status': '持续经营'},
+                     {'company_type': 'non_financial_operating', 'operating_status': 'operating'}):
+            self.assertEqual(pipeline.model_applicability(decl)['status'], 'APPLICABLE', decl)
+        excluded_types = ('bank', 'commercial_bank', 'insurance', 'securities', 'broker_dealer', 'trust',
+                          'asset_management', 'fund', 'fintech', 'financial_services', 'other_financial',
+                          'complex_financial', 'restructuring', '银行', '保险', '证券', '信托',
+                          '资产管理', '基金', '金融', '重组')
+        for company_type in excluded_types:
+            r = pipeline.model_applicability({'company_type': company_type, 'operating_status': 'going_concern'})
+            self.assertEqual(r['status'], 'NOT_APPLICABLE', company_type)
+        distress = ('restructuring', 'bankruptcy', 'bankrupt', 'insolvency', 'liquidation',
+                    'reorganization', 'distressed', 'cease_going_concern', 'bankrupt_restructuring',
+                    'bankruptcy_restructuring', '破产', '重整', '破产重整', '清算')
+        for status in distress:
+            r = pipeline.model_applicability({'company_type': 'non_financial_operating', 'operating_status': status})
+            self.assertEqual(r['status'], 'NOT_APPLICABLE', status)
+        for mixed in ('non_financial_operating_restructuring', 'bankrupt_restructuring',
+                      'non_financial_operating_bankrupt', 'bankruptcy_and_restructuring'):
+            r = pipeline.model_applicability({'company_type': mixed, 'operating_status': 'going_concern'})
+            self.assertEqual(r['status'], 'NOT_APPLICABLE', mixed)
+        unknown = (
+            {},
+            {'industry': '白酒'},
+            {'industry': '银行'},
+            {'company_type': 'non-financial manufacturing (battery)'},
+            {'company_type': '制造业（不涉及金融业务）', 'operating_status': 'going_concern'},
+            {'company_type': 'not a bank', 'operating_status': 'going_concern'},
+            {'company_type': 'arbitrary description', 'operating_status': 'going_concern'},
+            {'company_type': 'unknown', 'operating_status': 'going_concern'},
+            {'company_type': 'N/A', 'operating_status': 'going_concern'},
+            {'company_type': '其他', 'operating_status': 'going_concern'},
+            {'company_type': 'non_financial_operating'},
+            {'operating_status': 'going_concern'},
+            {'company_type': 'non_financial_operating', 'operating_status': 'unknown'},
+            {'company_type': 'unknown', 'operating_status': 'going_concern'},
+        )
+        for decl in unknown:
+            self.assertEqual(pipeline.model_applicability(decl)['status'], 'UNKNOWN', decl)
         with self.assertRaises(ValueError):
             pipeline.model_applicability({'company_type': 123})
 
     def test_not_applicable_blocks_evaluation_and_unknown_is_explicit(self):
         c = case(); c['company_type'] = '银行'
         undeclared = copy.deepcopy(case())
-        for key in ('company_type', 'industry', 'falsification_conditions'):
+        for key in ('company_type', 'operating_status', 'industry', 'falsification_conditions'):
             undeclared.pop(key, None)
         with tempfile.TemporaryDirectory() as td:
             with Store(Path(td) / 'db.sqlite') as db:
@@ -141,11 +165,13 @@ class BuildCaseFieldsTests(unittest.TestCase):
             db = Store(Path(td) / 'db.sqlite'); fixture(db)
             try:
                 s = bc_spec()
-                s['company_type'] = 'non-financial manufacturing'
+                s['company_type'] = 'non_financial_operating'
+                s['operating_status'] = 'going_concern'
                 s['industry'] = 'battery manufacturing'
                 s['falsification_conditions'] = ['Gross margin falls below 5%', 'Cash floor breached']
                 case_out, info = build(s, db)
-                self.assertEqual(case_out['company_type'], 'non-financial manufacturing')
+                self.assertEqual(case_out['company_type'], 'non_financial_operating')
+                self.assertEqual(case_out['operating_status'], 'going_concern')
                 self.assertEqual(case_out['industry'], 'battery manufacturing')
                 self.assertEqual(case_out['falsification_conditions'], s['falsification_conditions'])
                 self.assertEqual(info['model_applicability'], 'APPLICABLE')
@@ -159,7 +185,7 @@ class BuildCaseFieldsTests(unittest.TestCase):
                 case2, info2 = build(s2, db)
                 self.assertEqual(case2['falsification_conditions'], [])
                 self.assertIn('falsification_conditions unresolved', info2['warnings'])
-                self.assertIn('company_type/industry not declared: model applicability UNKNOWN', info2['warnings'])
+                self.assertIn('structured company_type/operating_status not confirmed: model applicability UNKNOWN', info2['warnings'])
                 self.assertNotIn('company_type', case2)
                 r2 = pipeline.evaluate(db, case2)
                 self.assertEqual(r2['model_applicability']['status'], 'UNKNOWN')
@@ -186,13 +212,16 @@ class ReviewContractTests(unittest.TestCase):
             with Store(Path(td) / 'db.sqlite') as db:
                 with patch('vip.v3.pipeline.materialize', return_value=bundle):
                     bare = copy.deepcopy(case())
-                    for key in ('company_type', 'industry', 'falsification_conditions'):
+                    for key in ('company_type', 'operating_status', 'industry', 'falsification_conditions'):
                         bare.pop(key, None)
                     with self.assertRaisesRegex(ValueError, 'applicability'):
                         pipeline.register_review(db, bare, review_for(bare, bundle, 'PASS'))
                     no_falsifier = copy.deepcopy(c); no_falsifier['falsification_conditions'] = []
                     with self.assertRaisesRegex(ValueError, 'falsification_conditions'):
                         pipeline.register_review(db, no_falsifier, review_for(no_falsifier, bundle, 'PASS'))
+                    no_forecast = copy.deepcopy(c); no_forecast.pop('forecast_provenance')
+                    with self.assertRaisesRegex(ValueError, 'forecast assumption provenance'):
+                        pipeline.register_review(db, no_forecast, review_for(no_forecast, bundle, 'PASS'))
                     bad_prov = copy.deepcopy(c)
                     bad_prov['baseline_provenance']['wacc'] = {'kind': 'estimate', 'rationale': 'x',
                                                               'evidence_ids': []}

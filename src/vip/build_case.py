@@ -12,7 +12,7 @@ is supplied, and validates each scenario through the deterministic forecast
 and independent reconstruction. Unresolved provenance is emitted as
 placeholders with empty evidence_ids so the audit gate stays blocked.
 """
-import argparse, json, sys
+import argparse, json, math, sys
 from pathlib import Path
 from .v3.store import Store, need, day
 from .v3.providers import symbol_ok
@@ -106,11 +106,23 @@ def _bridge(model_spec, base):
     return {k: b[k] for k in BRIDGE_KEYS}
 
 
-def _provenance(model_spec, price, bundle, warnings, models=None):
+BASE_ACTUAL_METRICS={'revenue':'revenue','shares':'shares','equity':'equity','cash':'cash',
+                     'minority_equity':'minority_equity','bridge.cash':'cash'}
+
+
+def _metric_id(metric, facts, origins):
+    if metric in facts and isinstance(facts[metric],dict) and facts[metric].get('id'):
+        return facts[metric]['id']
+    return origins.get(metric)
+
+
+def _provenance(model_spec, price, bundle, warnings, models=None, base=None, bridge=None, terminal=None):
     raw = model_spec.get('provenance') or {}
     need(isinstance(raw, dict), 'model.provenance must be an object')
-    origins = (bundle or {}).get('origins', {})
+    origins = (bundle or {}).get('origins') or {}
+    facts = (bundle or {}).get('fact_index') or {}
     archived_price = (bundle or {}).get('price')
+    source_ids = set((bundle or {}).get('source_ids') or []) if bundle is not None else None
     keys = list(BASE_FIELDS) + ['bridge.' + k for k in BRIDGE_KEYS] + ['price', 'wacc',
                                                                      'terminal.growth', 'terminal.incremental_roic']
     terminal_spec = model_spec.get('terminal') or {}
@@ -129,6 +141,24 @@ def _provenance(model_spec, price, bundle, warnings, models=None):
             if name != 'base' and models[name].get('financing_policy') != base_fp:
                 keys.append('financing_policy.' + name)
     keys = list(dict.fromkeys(keys))
+
+    def model_value(key):
+        if isinstance(base, dict) and key in BASE_FIELDS:
+            return base.get(key)
+        if isinstance(bridge, dict) and key == 'bridge.cash':
+            return bridge.get('cash')
+        if key == 'price':
+            return price
+        if key == 'wacc':
+            return model_spec.get('wacc')
+        if isinstance(terminal, dict) and key == 'terminal.growth':
+            return terminal.get('growth')
+        if isinstance(terminal, dict) and key == 'terminal.incremental_roic':
+            return terminal.get('incremental_roic')
+        if key == 'exit_pe':
+            return model_spec.get('exit_pe')
+        return None
+
     out = {}
     for key in keys:
         item = raw.get(key)
@@ -138,23 +168,171 @@ def _provenance(model_spec, price, bundle, warnings, models=None):
             continue
         need(isinstance(item, dict), f'provenance.{key} must be an object')
         kind, rationale = item.get('kind'), item.get('rationale')
-        need(kind in ('actual', 'estimate', 'judgment'), f'provenance.{key}.kind must be actual/estimate/judgment')
+        need(kind in ('actual', 'derived', 'estimate', 'judgment'),
+             f'provenance.{key}.kind must be actual/derived/estimate/judgment')
         need(isinstance(rationale, str) and rationale.strip(), f'provenance.{key}.rationale required')
-        ids = list(item.get('evidence_ids') or [])
-        for metric in item.get('metrics') or []:
-            if metric in origins:
-                ids.append(origins[metric])
-            else:
-                warnings.append(f'provenance.{key}: no archived actual for metric {metric}')
+        raw_ids = item.get('evidence_ids')
+        if raw_ids is None:
+            ids = []
+        else:
+            need(isinstance(raw_ids, list) and all(isinstance(x, str) and x for x in raw_ids),
+                 f'provenance.{key}.evidence_ids must be a list of strings')
+            ids = list(raw_ids)
+        raw_metrics = item.get('metrics')
+        if raw_metrics is not None:
+            need(isinstance(raw_metrics, list) and all(isinstance(x, str) and x for x in raw_metrics),
+                 f'provenance.{key}.metrics must be a list of strings')
+            for metric in raw_metrics:
+                resolved = _metric_id(metric, facts, origins)
+                if resolved:
+                    ids.append(resolved)
+                else:
+                    warnings.append(f'provenance.{key}: no archived actual for metric {metric}')
         if item.get('use_price'):
             if archived_price is not None:
                 ids.append(archived_price['id'])
             else:
                 warnings.append(f'provenance.{key}: no archived price available')
         ids = sorted(set(ids))
-        if not ids:
+        entry_out = {'kind': kind, 'rationale': rationale, 'evidence_ids': ids}
+        if kind == 'actual':
+            if key == 'price':
+                if bundle is not None:
+                    if archived_price is None:
+                        warnings.append('provenance.price: no archived price available')
+                    else:
+                        if archived_price['id'] not in ids:
+                            ids.append(archived_price['id']); ids.sort()
+                        if type(archived_price.get('value')) not in (int, float) or \
+                           not close(float(price), archived_price['value'], .0005):
+                            raise ValueError('provenance.price: actual price does not match archived price')
+                entry_out['evidence_ids'] = ids
+            else:
+                metric = BASE_ACTUAL_METRICS.get(key)
+                if metric is None:
+                    warnings.append(f'provenance.{key}: actual kind requires a directly archived metric; use derived/estimate/judgment')
+                elif bundle is not None:
+                    fact = facts.get(metric)
+                    if not isinstance(fact, dict):
+                        warnings.append(f'provenance.{key}: no archived actual fact for metric {metric}')
+                    else:
+                        if fact.get('id'):
+                            if fact['id'] not in ids:
+                                ids.append(fact['id']); ids.sort()
+                            entry_out['evidence_ids'] = ids
+                        value = model_value(key)
+                        if type(fact.get('value')) not in (int, float) or \
+                           not close(float(value), fact['value'], .0005):
+                            raise ValueError(f'provenance.{key}: actual value does not match archived fact {metric}')
+        if kind == 'derived':
+            derivation = item.get('derivation')
+            need(isinstance(derivation, str) and derivation.strip(), f'provenance.{key}.derivation required for derived kind')
+            inputs = item.get('inputs')
+            need(isinstance(inputs, list) and inputs and all(isinstance(x, str) and x for x in inputs),
+                 f'provenance.{key}.inputs evidence IDs required for derived kind')
+            resolved_inputs = []
+            for raw_input in inputs:
+                resolved = _metric_id(raw_input, facts, origins)
+                resolved_inputs.append(resolved if resolved else raw_input)
+            resolved_inputs = sorted(set(resolved_inputs))
+            if not set(resolved_inputs) <= set(ids):
+                raise ValueError(f'provenance.{key}: derivation inputs must be included in evidence_ids')
+            if source_ids is not None and not set(resolved_inputs) <= source_ids:
+                warnings.append(f'provenance.{key}: derivation inputs not in source snapshot')
+            entry_out['derivation'] = derivation.strip()
+            entry_out['inputs'] = resolved_inputs
+        entry_out['evidence_ids'] = sorted(set(ids))
+        if source_ids is not None:
+            unknown = [i for i in entry_out['evidence_ids'] if i not in source_ids]
+            if unknown:
+                warnings.append(f'provenance.{key}: evidence_ids not in source snapshot: ' + ','.join(unknown))
+        if not entry_out['evidence_ids']:
             warnings.append('provenance unresolved: ' + key)
-        out[key] = {'kind': kind, 'rationale': rationale, 'evidence_ids': ids}
+        out[key] = entry_out
+    return out
+
+
+def _forecast_provenance(spec, bundle, warnings):
+    raw = spec.get('forecast_provenance')
+    if raw is None:
+        warnings.append('forecast_provenance unresolved')
+        return {}
+    need(isinstance(raw, dict), 'forecast_provenance must be an object')
+    origins = (bundle or {}).get('origins') or {}
+    facts = (bundle or {}).get('fact_index') or {}
+    source_ids = set((bundle or {}).get('source_ids') or []) if bundle is not None else None
+    out = {}
+    for name in SCENARIOS:
+        records = raw.get(name)
+        if not isinstance(records, list) or not records:
+            warnings.append('forecast_provenance unresolved: ' + name)
+            out[name] = []
+            continue
+        resolved = []
+        covered = set()
+        for idx, rec in enumerate(records):
+            label = f'forecast_provenance.{name}[{idx}]'
+            need(isinstance(rec, dict), f'{label} must be an object')
+            if 'variable' in rec:
+                need(isinstance(rec['variable'], str) and rec['variable'].strip(),
+                     f'{label}.variable must be a non-empty string')
+            if 'variables' in rec:
+                need(isinstance(rec['variables'], list) and rec['variables'] and
+                     all(isinstance(v, str) and v.strip() for v in rec['variables']),
+                     f'{label}.variables must be a non-empty list of strings')
+            variables = []
+            if 'variable' in rec: variables.append(rec['variable'])
+            if 'variables' in rec: variables.extend(rec['variables'])
+            need(bool(variables), f'{label} variable(s) required')
+            canonical_vars = [pipeline.FORECAST_VARIABLE_ALIASES.get(v, v) for v in variables]
+            unknown_vars = [v for v in canonical_vars if v not in pipeline.FORECAST_VARIABLES]
+            need(not unknown_vars, f'{label} unknown forecast variable(s): {unknown_vars}')
+            path = rec.get('path', rec.get('range'))
+            need((isinstance(path, str) and path.strip()) or (type(path) in (int, float) and math.isfinite(path))
+                 or (isinstance(path, list) and path) or (isinstance(path, dict) and path),
+                 f'{label} path/range required')
+            rationale = rec.get('rationale')
+            need(isinstance(rationale, str) and rationale.strip(), f'{label}.rationale required')
+            for field in ('counterarguments', 'falsification_conditions'):
+                value = rec.get(field)
+                need(isinstance(value, list) and value and all(isinstance(x, str) and x.strip() for x in value),
+                     f'{label}.{field} must be non-empty strings')
+            raw_ids = rec.get('evidence_ids')
+            if raw_ids is None:
+                ids = []
+            else:
+                need(isinstance(raw_ids, list) and all(isinstance(x, str) and x for x in raw_ids),
+                     f'{label}.evidence_ids must be a list of strings')
+                ids = list(raw_ids)
+            raw_metrics = rec.get('metrics')
+            if raw_metrics is not None:
+                need(isinstance(raw_metrics, list) and all(isinstance(x, str) and x for x in raw_metrics),
+                     f'{label}.metrics must be a list of strings')
+                for metric in raw_metrics:
+                    resolved_id = _metric_id(metric, facts, origins)
+                    if resolved_id:
+                        ids.append(resolved_id)
+                    else:
+                        warnings.append(f'{label}: no archived actual for metric {metric}')
+            ids = sorted(set(ids))
+            if source_ids is not None and ids and not set(ids) <= source_ids:
+                raise ValueError(f'{label}.evidence_ids not in source snapshot')
+            if not ids:
+                warnings.append(f'{label} unresolved')
+            entry = {'evidence_ids': ids, 'rationale': rationale.strip(),
+                     'counterarguments': list(rec['counterarguments']),
+                     'falsification_conditions': list(rec['falsification_conditions'])}
+            if 'variable' in rec:
+                entry['variable'] = pipeline.FORECAST_VARIABLE_ALIASES.get(rec['variable'], rec['variable'])
+            if 'variables' in rec:
+                entry['variables'] = [pipeline.FORECAST_VARIABLE_ALIASES.get(v, v) for v in rec['variables']]
+            entry['path' if 'path' in rec else 'range'] = path
+            resolved.append(entry)
+            covered.update(canonical_vars)
+        missing = [v for v in pipeline.FORECAST_VARIABLES if v not in covered]
+        if missing:
+            warnings.append(f'forecast_provenance.{name} missing variables: ' + ', '.join(missing))
+        out[name] = resolved
     return out
 
 
@@ -170,12 +348,18 @@ def build(spec, db=None):
     if company_type is not None:
         need(isinstance(company_type, str) and company_type.strip(), 'company_type must be a non-empty string')
         company_type = company_type.strip()
+    operating_status = spec.get('operating_status')
+    if operating_status is not None:
+        need(isinstance(operating_status, str) and operating_status.strip(), 'operating_status must be a non-empty string')
+        operating_status = operating_status.strip()
     industry = spec.get('industry')
     if industry is not None:
         need(isinstance(industry, str) and industry.strip(), 'industry must be a non-empty string')
         industry = industry.strip()
     falsification = pipeline.validate_falsification_conditions(spec.get('falsification_conditions'))
-    applicability = pipeline.model_applicability({'company_type': company_type, 'industry': industry})
+    applicability = pipeline.model_applicability({'company_type': company_type,
+                                                  'operating_status': operating_status,
+                                                  'industry': industry})
     need(applicability['status'] != 'NOT_APPLICABLE', 'model not applicable: ' + applicability['basis'])
     ms = spec.get('model')
     need(isinstance(ms, dict), 'model object required')
@@ -185,8 +369,8 @@ def build(spec, db=None):
     required = (MODEL_KEYS - OPTIONAL_MODEL_KEYS) - ({'exit_pe'} if operating_exit else set())
     need(required <= set(ms), f'model: missing keys {sorted(required - set(ms))}')
     warnings, bundle = [], None
-    if company_type is None and industry is None:
-        warnings.append('company_type/industry not declared: model applicability UNKNOWN')
+    if applicability['status']=='UNKNOWN':
+        warnings.append('structured company_type/operating_status not confirmed: model applicability UNKNOWN')
     if not falsification:
         warnings.append('falsification_conditions unresolved')
     if db is not None:
@@ -248,19 +432,33 @@ def build(spec, db=None):
             raise ValueError(f'scenario {name}: {e}') from None
         models[name] = m
         results[name] = r
-        check[name] = 'PASS'
+        if r.get('status') == 'VALUED':
+            check[name] = 'PASS'
+        else:
+            check[name] = r.get('status', 'UNKNOWN')
+            risk = r.get('survival_risk') or {}
+            warnings.append(f"{name}: survival risk ({risk.get('trigger', 'unknown')}) in {risk.get('year', 'unknown')}; going-concern valuation withheld")
     pipeline.validate_scenario_policies(models, models['base'])
     pipeline.validate_stress(models, results)
-    vals = {k: results[k]['valuation']['per_share'] for k in SCENARIOS}
-    need(vals['bear'] <= vals['base'] <= vals['bull'] and vals['stress'] <= vals['base'], 'scenario ordering invalid: require bear<=base<=bull and stress<=base')
-    prov = _provenance(ms, ms['price'], bundle, warnings, models)
+    vals = {k: (results[k]['valuation']['per_share'] if results[k].get('status') == 'VALUED' else None)
+            for k in SCENARIOS}
+    for lower, higher in (('bear', 'base'), ('base', 'bull'), ('stress', 'base')):
+        if vals[lower] is not None and vals[higher] is not None:
+            need(vals[lower] <= vals[higher], 'scenario ordering invalid: require bear<=base<=bull and stress<=base')
+    if any(v is None for v in vals.values()):
+        warnings.append('one or more scenarios have survival risk; scenario value ordering is checked only among viable scenarios')
+    prov = _provenance(ms, ms['price'], bundle, warnings, models, base=base, bridge=bridge, terminal=terminal)
+    forecast_prov = _forecast_provenance(spec, bundle, warnings)
     case = {'symbol': symbol, 'as_of': as_of, 'actual_period': period, 'valuation_date_basis': basis,
             'held': spec['held'], 'primary_claims': spec.get('primary_claims', []),
             'falsification_conditions': falsification,
+            'forecast_provenance': forecast_prov,
             'scenarios': models, 'scenario_rationales': {k: rat[k] for k in SCENARIOS},
             'baseline_provenance': prov}
     if company_type is not None:
         case['company_type'] = company_type
+    if operating_status is not None:
+        case['operating_status'] = operating_status
     if industry is not None:
         case['industry'] = industry
     summary = {'forecast_check': check, 'warnings': warnings,

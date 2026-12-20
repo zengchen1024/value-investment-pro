@@ -11,7 +11,7 @@ import json, math, sys
 from datetime import date
 from pathlib import Path
 
-MODEL_FORMULA_VERSION='vip-model-2-p2'
+MODEL_FORMULA_VERSION='vip-model-2-p2-1'
 NWC_MAPPING_VERSION='nwc-map-1'
 CASH_POLICY_VERSION='cash-policy-1'
 BUYBACK_POLICY_VERSION='buyback-policy-1'
@@ -28,6 +28,8 @@ REQUIRED_INPUT_KEYS=('volume_growth','price_growth','ebit_margin','tax_rate','da
                      'interest_rate','minority_profit','minority_dividend','payout',
                      'buyback','debt_change')
 NWC_CLASSES=('operating','financing','non_operating')
+MIN_EBIT_MARGIN=-2.0
+SURVIVAL_MODEL_REQUIRED='explicit financing, restructuring or liquidation/distress model; no going-concern valuation produced'
 
 def require(ok, message):
     if not ok: raise ValueError(message)
@@ -164,6 +166,8 @@ def _validate_buyback_policy(m):
     require(0<=timing<=1,'buyback timing_fraction out of range')
     cancellation=number(policy.get('cancellation_fraction',1.0),'buyback_policy.cancellation_fraction')
     require(0<=cancellation<=1,'buyback cancellation_fraction out of range')
+    dividend_timing=policy.get('dividend_timing','year_end')
+    require(dividend_timing in ('year_end','year_start'),'buyback_policy.dividend_timing must be year_end or year_start')
     rule=policy.get('price_rule');require(isinstance(rule,dict),'buyback_policy.price_rule required')
     method=rule.get('method')
     if method=='fixed':
@@ -175,7 +179,7 @@ def _validate_buyback_policy(m):
         out={'method':'prior_eps_pe','multiple':multiple,'base_eps':base_eps}
     else:raise ValueError('unsupported buyback price_rule method')
     return {'version':BUYBACK_POLICY_VERSION,'max_fraction_of_free_cash':max_fraction,'timing_fraction':timing,
-            'cancellation_fraction':cancellation,'price_rule':out}
+            'cancellation_fraction':cancellation,'dividend_timing':dividend_timing,'price_rule':out}
 
 def _validate_valuation_policy(m):
     policy=m.get('valuation_policy')
@@ -227,6 +231,17 @@ def forecast(m):
     require(bridge['restricted_cash']+bridge['operating_cash']<=bridge['cash'],'cash overlap or exceeds cash')
     minimum_cash=number(m.get('minimum_cash'),'minimum_cash')
     require(minimum_cash>=0,'minimum_cash must be nonnegative')
+    price=number(m.get('price'),'price');require(price>0,'invalid investor flows')
+    hurdle=number(m.get('required_return'),'required return');margin=number(m.get('margin'),'margin')
+    require(0<hurdle<1 and 0<=margin<1,'invalid policy thresholds')
+    terminal=m.get('terminal');require(isinstance(terminal,dict),'model.terminal required')
+    growth=number(terminal.get('growth'),'terminal growth')
+    incremental_roic=number(terminal.get('incremental_roic'),'terminal ROIC')
+    require(incremental_roic>0 and 0<=growth<incremental_roic,'terminal growth requires feasible reinvestment')
+    if 'convergence_check' in terminal:
+        require(type(terminal['convergence_check']) is bool,'terminal.convergence_check must be boolean')
+    wacc=number(m.get('wacc'),'wacc')
+    require(0<=growth<wacc<1,'invalid WACC/g/shares')
     nwc_policy=_validate_nwc_policy(m,opening)
     cash_policy=_validate_cash_policy(m,bridge)
     buyback_policy=_validate_buyback_policy(m)
@@ -245,7 +260,30 @@ def forecast(m):
     previous['treasury_shares']=0.0
     previous['cancelled_shares']=0.0
     rows = []
+    survival=None
+
+    def survival_event(trigger, year, message, **values):
+        event={'trigger':trigger,'year':year,'message':message,'valuation_withheld':True,
+               'required_model':SURVIVAL_MODEL_REQUIRED,
+               'cash':values.get('cash'),'required_cash_floor':values.get('required_cash_floor'),
+               'shortfall':values.get('shortfall'),'requested_debt_change':values.get('requested_debt_change'),
+               'allowed_debt_cap':values.get('allowed_debt_cap'),
+               'terminal_nopat':values.get('terminal_nopat'),'terminal_fcff':values.get('terminal_fcff')}
+        return event
+
+    def survival_result(event, warnings_extra):
+        warnings=list(nwc_warnings)+list(warnings_extra)
+        warnings.append(f"survival risk ({event['trigger']}) in {event['year']}: going-concern valuation withheld")
+        return {'model_formula_version':MODEL_FORMULA_VERSION,'status':'SURVIVAL_RISK',
+                'rows':rows,'valuation':None,'terminal_fcff':event['terminal_fcff'],
+                'terminal_reserve_growth':None,'exit_price':None,'exit_valuation':None,
+                'investor_irr':None,'buy_ceiling':None,'return_ceiling':None,
+                'terminal_diagnostics':None,'nwc_policy':nwc_policy,'cash_policy':cash_policy,
+                'buyback_policy':buyback_policy,'valuation_policy':valuation_policy,
+                'financing_policy':financing_policy,'warnings':warnings,'survival_risk':event}
+
     for assumptions in years:
+        year=assumptions['year']
         v = {key: number(assumptions[key], key) for key in REQUIRED_INPUT_KEYS}
         if buyback_policy is None:
             require('buyback_price' in assumptions,'buyback_price required')
@@ -258,13 +296,19 @@ def forecast(m):
                 and 0 <= v['payout'] <= 1 and v['interest_rate'] >= 0, 'invalid growth/tax/payout/rate')
         require(min(v['da'], v['capex'], v['buyback'], v['minority_dividend']) >= 0,
                 'invalid spending')
-        require(0 <= v['ebit_margin'] <= 1, 'ebit_margin must be within [0,1]')
+        require(MIN_EBIT_MARGIN <= v['ebit_margin'] <= 1,
+                f'ebit_margin must be within [{MIN_EBIT_MARGIN},1]')
         if financing_policy is not None:
-            if not financing_policy['allow_new_debt']:
-                require(v['debt_change'] <= 1e-12, 'financing constraint: new debt not allowed in this scenario')
+            allowed_cap=0.0 if financing_policy['allow_new_debt'] is False else financing_policy['max_annual_debt_increase']
+            limit_ok=(v['debt_change']<=1e-12) if financing_policy['allow_new_debt'] is False else True
             if financing_policy['max_annual_debt_increase'] is not None:
-                require(v['debt_change'] <= financing_policy['max_annual_debt_increase'] + 1e-12,
-                        'financing constraint: annual debt increase exceeds policy limit')
+                limit_ok=limit_ok and v['debt_change']<=financing_policy['max_annual_debt_increase']+1e-12
+            if not limit_ok:
+                cap=allowed_cap if allowed_cap is not None else math.inf
+                survival=survival_event('financing_constraint',year,
+                    f'financing constraint: requested debt_change={v["debt_change"]:.6f} exceeds allowed cap {cap}',
+                    requested_debt_change=v['debt_change'],allowed_debt_cap=cap)
+                break
         revenue = previous['revenue'] * (1 + v['volume_growth']) * (1 + v['price_growth'])
         ebit = revenue * v['ebit_margin']
         nopat = ebit * (1 - v['tax_rate'])
@@ -280,7 +324,7 @@ def forecast(m):
             nwc = revenue * number(assumptions['nwc_ratio'],'nwc_ratio');nwc_method='ratio'
         delta_nwc = nwc - previous['nwc']
         if previous['nwc'] < 0 and delta_nwc > 0:
-            nwc_warnings.append(f'negative NWC unwinding causes cash outflow in {assumptions["year"]}: delta_nwc={delta_nwc:.6f}')
+            nwc_warnings.append(f'negative NWC unwinding causes cash outflow in {year}: delta_nwc={delta_nwc:.6f}')
         nonop=_nonop_components(assumptions);tax=1-v['tax_rate']
         nonop_pretax=nonop['cash_interest_income']+nonop['equity_method_income']+nonop['fair_value_change']+nonop['disposal_gain']
         nonop_tax=nonop_pretax*v['tax_rate']
@@ -315,8 +359,7 @@ def forecast(m):
             else:
                 actual_buyback=v['buyback']
             cash=cash_before-actual_buyback
-            require(cash >= cash_floor - 1e-9, 'liquidity shortfall; explicitly model financing or distress')
-            excess_cash=cash-req_op-req_res
+            liquidity_ok=cash >= cash_floor - 1e-9
         else:
             cash_before = previous['cash'] + fcff - after_tax_interest + nonop_cash - dividend - v['minority_dividend'] + v['debt_change']
             cash_floor=max(minimum_cash,req_op+req_res)
@@ -326,8 +369,7 @@ def forecast(m):
             else:
                 actual_buyback=v['buyback']
             cash=cash_before-actual_buyback
-            require(cash >= cash_floor, 'liquidity shortfall; explicitly model financing or distress')
-            excess_cash=cash-req_op-req_res
+            liquidity_ok=cash >= cash_floor
         if buyback_policy is not None:
             rule=buyback_policy['price_rule']
             if rule['method']=='fixed':
@@ -347,24 +389,30 @@ def forecast(m):
             shares=previous['shares']-repurchased
             weighted_average=previous['shares']-repurchased*(1-buyback_policy['timing_fraction'])
             require(shares>0 and weighted_average>0,'buyback cannot reduce shares to nonpositive')
+            dividend_timing=buyback_policy['dividend_timing']
+            dividend_shares=previous['shares'] if dividend_timing=='year_start' else shares
+            require(dividend_shares>0,'invalid forecast balances')
             eps=parent_profit/weighted_average
-            dividend_per_share=dividend/weighted_average
+            dividend_per_share=dividend/dividend_shares
         else:
             price_used=v['buyback_price']
             repurchased=actual_buyback/price_used
             shares=previous['shares']-repurchased
             weighted_average=shares
             cancelled=previous['cancelled_shares']+repurchased;treasury_shares=0.0
+            dividend_timing='year_end';dividend_shares=shares
             require(shares>0,'invalid forecast balances')
             eps=parent_profit/shares
-            dividend_per_share=dividend/shares
+            dividend_per_share=dividend/dividend_shares
+        excess_cash=cash-req_op-req_res
         equity = previous['equity'] + net_income - dividend - v['minority_dividend'] - actual_buyback
         minority_equity = previous['minority_equity'] + v['minority_profit'] - v['minority_dividend']
-        require(shares > 0 and weighted_average > 0 and min(debt, ppe, minority_equity, investments) >= -1e-9, 'invalid forecast balances')
+        require(shares > 0 and weighted_average > 0 and dividend_shares > 0 and min(debt, ppe, minority_equity, investments) >= -1e-9, 'invalid forecast balances')
         require(close(cash + investments + ppe + nwc, debt + equity), 'forecast balance sheet mismatch')
-        row = dict(year=assumptions['year'], revenue=revenue, ebit=ebit, nopat=nopat, nwc=nwc, fcff=fcff,
+        row = dict(year=year, revenue=revenue, ebit=ebit, nopat=nopat, nwc=nwc, fcff=fcff,
                    net_income=net_income, net_income_parent=parent_profit, shares=shares,
-                   weighted_average_shares=weighted_average, eps=eps, dividend_per_share=dividend_per_share,
+                   weighted_average_shares=weighted_average, dividend_shares=dividend_shares,
+                   dividend_timing=dividend_timing, eps=eps, dividend_per_share=dividend_per_share,
                    cash=cash, operating_cash=req_op, restricted_cash=req_res, excess_cash=excess_cash,
                    debt=debt, ppe=ppe, equity=equity, minority_equity=minority_equity, investments=investments,
                    buyback_actual=actual_buyback, buyback_price_used=price_used,
@@ -377,15 +425,16 @@ def forecast(m):
                    disposal_proceeds=nonop['disposal_proceeds'], nwc_method=nwc_method)
         rows.append(row)
         previous = row
+        if not liquidity_ok:
+            survival=survival_event('liquidity_shortfall',year,
+                f'liquidity shortfall: projected cash {cash:.6f} below required floor {cash_floor:.6f}',
+                cash=cash,required_cash_floor=cash_floor,shortfall=cash_floor-cash)
+            break
+
+    if survival is not None:
+        return survival_result(survival,[])
 
     # Terminal value: normalized next-year NOPAT with reinvestment g / incremental ROIC.
-    terminal = m['terminal']
-    growth = number(terminal['growth'], 'terminal growth')
-    incremental_roic = number(terminal['incremental_roic'], 'terminal ROIC')
-    require(incremental_roic > 0 and 0 <= growth < incremental_roic,
-            'terminal growth requires feasible reinvestment')
-    if 'convergence_check' in terminal:
-        require(type(terminal['convergence_check']) is bool,'terminal.convergence_check must be boolean')
     explicit_last_growth=rows[-1]['revenue']/rows[-2]['revenue']-1
     last_nopat=rows[-1]['nopat']
     explicit_last_reinvestment=(last_nopat-rows[-1]['fcff'])/last_nopat if last_nopat else None
@@ -402,24 +451,22 @@ def forecast(m):
     if dynamic_cash:
         terminal_reserve_growth = growth * (rows[-1]['operating_cash'] + rows[-1]['restricted_cash'])
         terminal_fcff -= terminal_reserve_growth
-    valuation = dcf(rows, base_year, m['wacc'], growth, bridge, opening['shares'], terminal_fcff)
-    terminal_share_ev=valuation['terminal_share_ev']
-    terminal_diagnostics={'explicit_last_revenue_growth':explicit_last_growth,'terminal_growth':growth,
-                          'converged_with_explicit':growth<=explicit_last_growth+1e-12,
-                          'terminal_reinvestment_rate':terminal_reinvestment,
-                          'explicit_last_reinvestment_rate':explicit_last_reinvestment,
-                          'terminal_share_ev':terminal_share_ev,
-                          'terminal_reserve_growth':terminal_reserve_growth}
-    warnings=list(nwc_warnings)
-    if terminal_share_ev is not None and terminal_share_ev>.6:
-        warnings.append('terminal value exceeds 60% of enterprise value; review assumptions')
+    terminal_warnings=[]
     if growth>explicit_last_growth+1e-12:
-        warnings.append('terminal growth exceeds explicit-period revenue growth; convergence not demonstrated')
-
-    price = number(m['price'], 'price')
+        terminal_warnings.append('terminal growth exceeds explicit-period revenue growth; convergence not demonstrated')
+    if terminal_fcff < 0:
+        event=survival_event('negative_terminal_fcff',rows[-1]['year'],
+            f'negative normalized terminal FCFF ({terminal_fcff:.6f}); going-concern valuation withheld',
+            terminal_nopat=terminal_nopat,terminal_fcff=terminal_fcff)
+        return survival_result(event,terminal_warnings)
+    # Exit valuation may reveal non-viable equity even when terminal FCFF is nonnegative.
     if valuation_policy['mode']=='parent_eps_pe':
-        exit_pe=number(m.get('exit_pe'),'exit PE')
-        require(exit_pe>0 and rows[-1]['eps']>=0,'exit PE inappropriate for loss-making company')
+        exit_pe=number(m.get('exit_pe'),'exit PE');require(exit_pe>0,'exit PE must be positive')
+        if rows[-1]['eps']<0:
+            event=survival_event('loss_making_exit',rows[-1]['year'],
+                f'negative terminal parent EPS ({rows[-1]["eps"]:.6f}); parent EPS x PE exit not applicable',
+                terminal_nopat=terminal_nopat,terminal_fcff=terminal_fcff)
+            return survival_result(event,terminal_warnings)
         exit_price=rows[-1]['eps']*exit_pe
         exit_valuation={'mode':'parent_eps_pe','per_share':exit_price,'enterprise_value':None,
                         'equity_value':None,'bridge_added':False,'bridge_items':{},
@@ -436,20 +483,35 @@ def forecast(m):
         exit_equity=exit_ev+net_bridge
         require(last['shares']>0,'terminal shares must be positive')
         exit_price=exit_equity/last['shares']
-        require(exit_price>=0,'exit value per share cannot be negative')
+        if exit_price<0:
+            event=survival_event('negative_exit_value',rows[-1]['year'],
+                f'negative operating exit value per share ({exit_price:.6f}); valuation withheld',
+                terminal_nopat=terminal_nopat,terminal_fcff=terminal_fcff)
+            return survival_result(event,terminal_warnings)
         exit_valuation={'mode':'operating_ev_bridge','per_share':exit_price,'enterprise_value':exit_ev,
                         'equity_value':exit_equity,'bridge_added':True,'bridge_items':items,
                         'exit_ev_fcff':multiple,'terminal_fcff':terminal_fcff,
                         'note':OPERATING_EXIT_NOTE}
+    valuation = dcf(rows, base_year, wacc, growth, bridge, opening['shares'], terminal_fcff)
+    terminal_share_ev=valuation['terminal_share_ev']
+    terminal_diagnostics={'explicit_last_revenue_growth':explicit_last_growth,'terminal_growth':growth,
+                          'converged_with_explicit':growth<=explicit_last_growth+1e-12,
+                          'terminal_reinvestment_rate':terminal_reinvestment,
+                          'explicit_last_reinvestment_rate':explicit_last_reinvestment,
+                          'terminal_share_ev':terminal_share_ev,
+                          'terminal_reserve_growth':terminal_reserve_growth}
+    warnings=list(nwc_warnings)
+    if terminal_share_ev is not None and terminal_share_ev>.6:
+        warnings.append('terminal value exceeds 60% of enterprise value; review assumptions')
+    if growth>explicit_last_growth+1e-12:
+        warnings.append('terminal growth exceeds explicit-period revenue growth; convergence not demonstrated')
     valuation['exit_mode']=valuation_policy['mode']
     valuation['exit_bridge_components']=exit_valuation['bridge_items']
     dividends = [row['dividend_per_share'] for row in rows]
-    hurdle = number(m['required_return'], 'required return')
-    margin = number(m['margin'], 'margin')
-    require(0 < hurdle < 1 and 0 <= margin < 1, 'invalid policy thresholds')
     return_ceiling = sum(x / (1 + hurdle) ** i for i, x in enumerate(dividends, 1)) + exit_price / (1 + hurdle) ** 10
     return {
         'model_formula_version':MODEL_FORMULA_VERSION,
+        'status':'VALUED',
         'rows': rows,
         'valuation': valuation,
         'terminal_fcff': terminal_fcff,
@@ -466,6 +528,7 @@ def forecast(m):
         'valuation_policy':valuation_policy,
         'financing_policy':financing_policy,
         'warnings':warnings,
+        'survival_risk':None,
     }
 
 
@@ -477,6 +540,7 @@ def risk(policy):
 def decide(m):
     states=('PASS','FAIL','UNKNOWN'); checks=m['checks']; required=('evidence','audit','quality','fatal_risk_absent','opportunity','return','margin')
     if 'model_applicability' in checks: required=required+('model_applicability',)
+    if 'solvency' in checks: required=required+('solvency',)
     for k in required:
         c=checks[k]; require(c['status'] in states,'invalid three-state status')
         if c['status']!='UNKNOWN': require(bool(c.get('basis')),'non-unknown gate requires basis')
@@ -484,6 +548,7 @@ def decide(m):
     if s['fatal_risk_absent']=='FAIL' and s['evidence']=='PASS' and held: action,reason='SELL_REVIEW','verified fatal risk; human review'
     elif r['status']=='FAIL' and held: action,reason='REDUCE_REVIEW','confirmed risk budget exceeded'
     elif s.get('model_applicability') not in (None,'PASS'): action,reason='DEFER','model not applicable or applicability unknown'
+    elif s.get('solvency') not in (None,'PASS'): action,reason='DEFER','survival/liquidity risk prevents feasible valuation'
     elif s['evidence']!='PASS' or s['audit']!='PASS': action,reason='DEFER','data or audit gate not passed'
     elif s['fatal_risk_absent']!='PASS' or r['status']=='UNKNOWN': action,reason='DEFER','critical risk unknown'
     elif held and s['quality']=='FAIL': action,reason='SELL_REVIEW','investment thesis failed; human review'

@@ -57,7 +57,11 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):forecast(m)
     def test_buyback_liquidity(self):
         m=model();m['years'][0]['buyback']=45
-        with self.assertRaises(ValueError):forecast(m)
+        r=forecast(m)
+        self.assertEqual(r['status'],'SURVIVAL_RISK')
+        self.assertEqual(r['survival_risk']['trigger'],'liquidity_shortfall')
+        self.assertIsNone(r['valuation'])
+        self.assertEqual(r['rows'][-1]['year'],2027)
     def test_opening_balance(self):
         m=model();m['base']['equity']=100
         with self.assertRaises(ValueError):forecast(m)
