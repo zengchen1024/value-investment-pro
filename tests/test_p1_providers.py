@@ -179,8 +179,9 @@ class ProviderFallbackTests(unittest.TestCase):
             p1 = providers.profile(self.db, S); p2 = providers.profile(self.db, S)
             u1 = invoke(self.db, 'get_market_universe', {}); u2 = invoke(self.db, 'get_market_universe', {})
         self.assertFalse(p1['cached']); self.assertTrue(p2['cached'])
-        self.assertFalse(u1['cached']); self.assertTrue(u2['cached'])
-        self.assertEqual(len(calls), 2)  # one stock list fetch + one universe fetch
+        # The identical stock-list bytes share one canonical CNINFO cache entry across profile/universe.
+        self.assertTrue(u1['cached']); self.assertTrue(u2['cached'])
+        self.assertEqual(len(calls), 1)
 
     def test_collect_company_discloses_price_fallback(self):
         from vip.v3.tools import invoke

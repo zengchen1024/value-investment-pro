@@ -36,3 +36,11 @@
 - Metrics add all-fact period coverage, canonical unit/scope checks, `evidence_meta`, strict balance/EPS tolerances, shares/minority-equity missing tracking, four numeric anomaly codes plus scope/unit anomalies, and formula/mapping version fields. Primary suggestions/verification bind expected values to archived vendor facts, include numeric index/provenance, add minority-equity scanning, and keep EPS auto-matching/UNKNOWN until column semantics are reviewed.
 - Added offline regressions (`test_p1_providers.py`, `test_p1_data.py`, `test_p1_metrics.py`, doctor fallback test) and live three-company acceptance/endpoint evidence under `docs/v4/status/P1-*`. No financial model/valuation/decision rules or real user databases were modified; P2 not started.
 
+# 4.0.0.dev0 — P1 corrections (review hardening)
+
+- Data tools expose explicit `refresh`/`offline` modes in CLI and MCP (plus `vip call --refresh|--offline`) for Eastmoney/CNINFO/Tushare; legacy report-name archives and shared stock-list cache remain reusable, malformed cached JSON is rejected/refetched, and Tushare supports cached/offline/refresh paths with token safety unchanged.
+- Schema v2 via existing migration mechanism: `raw_observations` separates first/last retrieval time (`first_retrieved_quality` flags migrated v0/v1 inference), `snapshots`/`snapshot_facts` persist formal research snapshots with verified content IDs, and `run_snapshots` pins runs/comparisons/alternatives. Legacy v0/v1 databases still run research without auto-migration; explicit `vip db migrate` upgrades `0->1->2` or `1->2` with pre-commit verification and rollback.
+- Accounting-scope checks are semantic (not raw string equality) for gross/net margins, balance identity and base-year facts, including Chinese statement labels and mixed flow-basis rejection.
+- Expanded detailed Eastmoney mappings (`eastmoney-map-3`, `vip-metrics-2`) for P2 financial fields with `missing_p2` reporting unavailable fields (`restricted_cash`, D&A) as UNKNOWN; fixed cash-equivalent ending balance mapping and renamed ambiguous dividend/equity-method fields.
+- Review regression suite: 237 tests offline (system skip optional PDF; venv pypdf all pass). No financial model/valuation rules or real user databases changed in this correction; P2 model work starts next.
+

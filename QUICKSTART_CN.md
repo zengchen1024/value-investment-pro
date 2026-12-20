@@ -30,7 +30,7 @@ python -m unittest discover -s tests -v
 MCP 与 CLI 使用同一配置解析和同一套核心代码（`src/vip/v3/tools.py` 的 29 个工具）。MCP 默认读取 `VIP_DB`/`VIP_CONFIG` 等环境变量，也可通过 `vip-mcp --db/--config/--log-level` 或 `python -m vip.mcp_server` 显式传入。
 
 ## 数据库生命周期管理（`vip db`）
-数据库管理命令面向人类使用者，**不通过 MCP 暴露**；研究 Agent 不得自行执行迁移、恢复等破坏性操作。Schema 版本使用 `PRAGMA user_version`：当前版本 1，已知旧库为 0（旧库可继续读写，仅在明确执行 `vip db migrate` 时升级）；空白库初始化为 1；未知 schema 或高于当前软件支持的库会被拒绝且不修改。
+数据库管理命令面向人类使用者，**不通过 MCP 暴露**；研究 Agent 不得自行执行迁移、恢复等破坏性操作。Schema 版本使用 `PRAGMA user_version`：当前版本 2（新增首次/最近获取时间、持久化研究快照与事实 ID、run-快照绑定），已知旧库为 1 或 0（旧库可继续读写，仅在明确执行 `vip db migrate` 时经 0→1→2 或 1→2 升级）；空白库初始化为 2；未知 schema 或高于当前软件支持的库会被拒绝且不修改。
 
 ```bash
 vip --db PATH db status

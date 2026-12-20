@@ -44,14 +44,14 @@ The package install directory and user data directory are separate. No mandatory
 
 Database lifecycle commands are intended for the human operator and are **not exposed through MCP**; the research agent must not run `migrate`/`restore` or other destructive database commands without explicit user authorization. All lifecycle commands resolve the database with the same configuration priority (`--db` > `VIP_DB` > config `db_path` > default; `--db`/`--config` may also follow `vip db ...`).
 
-Schema versions use `PRAGMA user_version`: current schema version is `1`; known legacy databases have version `0`. A new/blank database is initialized to version `1`. A known legacy v0 database remains readable/writable under the existing persistence code without automatic migration, and is upgraded only by an explicit `vip db migrate`. Unknown schemas (extra/mismatched tables or columns) and databases newer than the software supports are refused without modification — structural incompatibility is never hidden by `CREATE TABLE IF NOT EXISTS`.
+Schema versions use `PRAGMA user_version`: current schema version is `2`; known older databases have version `1` or `0`. A new/blank database is initialized to version `2`. Schema v2 keeps the original five tables and adds `raw_observations` (first/last retrieval time + quality), `snapshots`, `snapshot_facts` (exact persisted fact IDs) and `run_snapshots` (run → snapshot binding). Known older v0/v1 databases remain readable/writable under the compatibility persistence code without automatic migration and are upgraded only by an explicit `vip db migrate` (chain `0 -> 1 -> 2` or `1 -> 2`). Unknown schemas (extra/mismatched tables or columns) and databases newer than the software supports are refused without modification — structural incompatibility is never hidden by `CREATE TABLE IF NOT EXISTS`.
 
 ```bash
 vip --db /path/research.sqlite3 db status            # read-only state/version/table report
 vip --db /path/research.sqlite3 db check             # read-only integrity, schema and record-hash check
 vip --db /path/research.sqlite3 db backup --out /path/backups/research.sqlite
 vip --db /path/research.sqlite3 db migrate --dry-run # read-only migration plan
-vip --db /path/research.sqlite3 db migrate           # verified auto-backup, then transactional 0 -> 1
+vip --db /path/research.sqlite3 db migrate           # verified auto-backup, then transactional 0 -> 1 -> 2 (or 1 -> 2)
 vip db restore /path/backups/research.sqlite --out /path/restored.sqlite
 ```
 
@@ -112,7 +112,7 @@ Different identifiers are kept distinct and are not forced to match:
 | API version (`vip.API_VERSION`) | `3.0.0` | Stable research result / tool response contract version; retained as `version` in run results, doctor and error payloads for backward compatibility with saved V3 runs. |
 | Model version (`vip.MODEL_VERSION`) | `2.1.0` | Retained V2.1 unified four-scenario forecast/valuation model contract (not changed by packaging/database work). |
 | MCP protocol version | negotiated per handshake, supported `2024-11-05` … `2025-11-25` | JSON-RPC MCP protocol level negotiated in `initialize`; independent of package version. |
-| Database schema version (`PRAGMA user_version`) | current `1`; known legacy `0` recognized | SQLite schema lifecycle version; managed by `src/vip/schema.py` / `src/vip/database.py` and `vip db` commands. Legacy v0 is readable/writable and upgraded only by explicit `vip db migrate`. |
+| Database schema version (`PRAGMA user_version`) | current `2`; known older `1`/`0` recognized | SQLite schema lifecycle version; managed by `src/vip/schema.py` / `src/vip/database.py` and `vip db` commands. Older v0/v1 schemas are readable/writable and upgraded only by explicit `vip db migrate`; v2 adds observation times, persisted snapshots/fact IDs and run-snapshot binding. |
 
 The previously hardcoded MCP `serverInfo.version` of `3.0.0` was an inherited implementation version, not a protocol contract (the protocol version is negotiated separately); it now reports the package version. `vip doctor` exposes `version` (API), `package_version` and `model_version`.
 
@@ -131,11 +131,11 @@ The offline demo (`vip demo`) is synthetic and must return DEFER. `tests/ONLINE-
 ## 7. Implemented and tested locally
 
 - Fixed-host HTTP adapters: CNINFO index/PDF; Eastmoney detailed three-statement fields (including share count and minority equity) and raw daily prices; Tencent unadjusted daily-close fallback with disclosed source when the Eastmoney quote host fails; optional Tushare second-source and daily valuation history; explicit-unit local imports.
-- SQLite raw snapshots, raw value/units, dates, source locations and hashes; deterministic reparse, same-date and cross-provider discrepancy detection, disclosure-date filtering, quarterly/TTM, margin, FCF and tight balance/scope/unit checks, missing-value and anomaly records with evidence metadata.
+- SQLite raw snapshots with separate first/latest retrieval timestamps and persisted formal research snapshots (exact fact IDs, run binding), raw value/units, dates, source locations and hashes; deterministic reparse, same-date and cross-provider discrepancy detection, disclosure-date filtering, quarterly/TTM, semantic accounting-scope checks for margins/base data, FCF and tight balance checks, missing-value/anomaly records and P2 financial-field extraction (missing fields remain UNKNOWN).
 - Original PDF candidate discovery and numeric match linked to official index and hash; semantic validity remains separately reviewed. No fabricated review flags.
 - Retained V2.1 unified annual forecast with 4 scenario flow, FCFF, investor returns, valuation, liquidity, equity bridge, terminal reinvestment and three-state risk; independent Decimal statement rebuild from assumptions.
 - Candidate run archive and actual recomputation for opportunity comparison; current universe, local accounting screen, historical valuation percentile (optional data), research-only walk-forward simulator and archive-derived simple score.
-- Incremental archive reuse for repeated requests with explicit `refresh` support and disclosed price-source fallback, deterministic snapshot IDs/revision history, formula-versioned metrics with missing-value/anomaly records. P1 live acceptance records three non-financial companies (300750.SZ, 600519.SH, 000333.SZ) in `docs/v4/status/P1-*-acceptance.json`/`P1-01-real-data-acceptance.json`; PDF numeric matches are vendor-fact bound and never semantic certification.
+- Incremental archive reuse for repeated requests with explicit `refresh`/`offline` modes via CLI (`vip call ... --refresh|--offline`) and MCP tool arguments, and disclosed price-source fallback, deterministic snapshot IDs/revision history, formula-versioned metrics with missing-value/anomaly records. P1 live acceptance records three non-financial companies (300750.SZ, 600519.SH, 000333.SZ) in `docs/v4/status/P1-*-acceptance.json`/`P1-01-real-data-acceptance.json`; PDF numeric matches are vendor-fact bound and never semantic certification.
 - Local MCP/CLI with 29 registered tools, subprocess handshake/list/call test, offline demo, tests and live smoke check log. All financial decisions are review actions, never automated orders.
 
 ## 8. Scope and limitations

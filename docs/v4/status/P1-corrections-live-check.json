@@ -1,0 +1,132 @@
+{
+  "generated_at_utc": "2026-12-20T01:19:55Z",
+  "scope": {
+    "symbol": "300750.SZ",
+    "cutoff": "2026-12-18",
+    "period": "2026-09-30"
+  },
+  "live_requests": true,
+  "mock_data": false,
+  "financials": {
+    "income": {
+      "snapshots": 1,
+      "facts": 175,
+      "mapping_version": "eastmoney-map-3",
+      "report_names": [
+        "RPT_F10_FINANCE_GINCOME"
+      ],
+      "complete_pages": true
+    },
+    "balance": {
+      "snapshots": 1,
+      "facts": 350,
+      "mapping_version": "eastmoney-map-3",
+      "report_names": [
+        "RPT_F10_FINANCE_GBALANCE"
+      ],
+      "complete_pages": true
+    },
+    "cashflow": {
+      "snapshots": 1,
+      "facts": 194,
+      "mapping_version": "eastmoney-map-3",
+      "report_names": [
+        "RPT_F10_FINANCE_GCASHFLOW"
+      ],
+      "complete_pages": true
+    }
+  },
+  "metrics": {
+    "formula_version": "vip-metrics-2",
+    "mapping_version": "eastmoney-map-3",
+    "p2_fields_version": "vip-p2-fields-1",
+    "values": {
+      "revenue": 442.137424,
+      "cost": 341.695013,
+      "net_income_parent": 64.530063,
+      "ocf": 61.62548700000001,
+      "capex": 42.167472000000004,
+      "cash": 369.81378600000005,
+      "inventory": 144.769537,
+      "receivables": 112.91165000000001,
+      "payables": 180.441683,
+      "short_term_debt": 39.897579,
+      "long_term_debt": 76.35482300000001,
+      "bonds_payable": 52.737747000000006,
+      "lease_liabilities": 4.064886,
+      "fixed_assets": 184.12594700000002,
+      "construction_in_progress": 43.032402000000005,
+      "long_term_equity_investments": 72.840531,
+      "deferred_revenue": 27.173538,
+      "provisions": 104.110971,
+      "interest_income": 7.412521000000001,
+      "interest_expense": 2.528779,
+      "investment_income": 9.065705000000001,
+      "equity_method_income_disclosed": 8.435673000000001,
+      "fair_value_change": 2.489533,
+      "disposal_gain": 0.08016100000000001,
+      "income_tax": 11.529551000000001,
+      "minority_profit": 4.968389,
+      "investment_income_cash_received": 3.603654,
+      "dividends_and_interest_paid": 42.840358,
+      "beginning_cash_equivalents": 299.92974100000004,
+      "cash_equivalent_increase": 33.467829,
+      "ending_cash_equivalents": 333.397571
+    },
+    "missing_p2": [
+      "held_to_maturity_investments",
+      "restricted_cash",
+      "depreciation_amortization"
+    ],
+    "checks": {
+      "balance": "PASS",
+      "eps_consistency": "UNKNOWN"
+    },
+    "anomalies": []
+  },
+  "cash_identity": {
+    "beginning_plus_increase": 333.39757000000003,
+    "ending": 333.397571
+  },
+  "database_check": {
+    "status": "PASS",
+    "ok": true,
+    "path": "<temporary-db>",
+    "state": "current_v2",
+    "schema_version": 2,
+    "user_version": 2,
+    "current_schema_version": 2,
+    "supported": true,
+    "migration_required": false,
+    "package_version": "4.0.0.dev0",
+    "api_version": "3.0.0",
+    "model_version": "2.1.0",
+    "warnings": [],
+    "errors": [],
+    "integrity_check": "ok",
+    "foreign_key_violations": [],
+    "table_counts": {
+      "facts": 719,
+      "filings": 0,
+      "raw": 3,
+      "raw_observations": 3,
+      "reviews": 0,
+      "run_snapshots": 0,
+      "runs": 0,
+      "snapshot_facts": 0,
+      "snapshots": 0
+    },
+    "hashes": {
+      "raw_checked": 3,
+      "facts_checked": 719,
+      "runs_checked": 0,
+      "reviews_checked": 0,
+      "raw_observations_checked": 3,
+      "snapshots_checked": 0,
+      "snapshot_facts_checked": 0,
+      "run_snapshots_checked": 0,
+      "mismatch_count": 0,
+      "mismatches": []
+    }
+  }
+}

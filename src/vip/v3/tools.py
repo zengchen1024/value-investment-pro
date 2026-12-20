@@ -8,25 +8,26 @@ from .independent import reconstruct
 
 def obj(**properties):return {'type':'object','properties':properties,'required':[k for k,v in properties.items() if 'default' not in v],'additionalProperties':False}
 S={'type':'string'};N={'type':'number'};I={'type':'integer'};O={'type':'object'};L={'type':'array','items':S}
+B={'type':'boolean'};REFRESH={'type':'boolean','default':False};OFFLINE={'type':'boolean','default':False};PERSIST={'type':'boolean','default':False}
 TOOLS={}
 def tool(name,desc,schema):
     def dec(fn):TOOLS[name]=({'name':name,'description':desc,'inputSchema':schema},fn);return fn
     return dec
-@tool('get_company_profile','Fetch current SH/SZ A-share profile from CNINFO; archive response.',obj(symbol=S))
-def t_profile(db,symbol):return providers.profile(db,symbol)
-@tool('get_financial_statements','Fetch mapped income, balance or cashflow report data from Eastmoney. Third-party; not primary proof.',obj(symbol=S,kind={'type':'string','enum':['income','balance','cashflow']},start={'type':'string','default':'2010-01-01'},cutoff=S))
-def t_fin(db,symbol,kind,start,cutoff):return providers.financials(db,symbol,kind,cutoff,start)
-@tool('get_stock_price','Fetch and archive unadjusted daily closing prices for specified dates. Eastmoney primary; Tencent unadjusted kline fallback when Eastmoney quote host fails, disclosed in result.',obj(symbol=S,start=S,end=S))
-def t_price(db,symbol,start,end):return providers.prices(db,symbol,start,end)
-@tool('get_announcements','Search CNINFO filing index for a company and dates; bounded pages.',obj(symbol=S,start=S,end=S,max_pages={'type':'integer','default':5}))
-def t_filings(db,symbol,start,end,max_pages):return providers.filings(db,symbol,start,end,max_pages)
-@tool('download_filing','Download indexed official PDF and archive its bytes and hash.',obj(filing_id=S))
-def t_download(db,filing_id):return providers.download_filing(db,filing_id)
+@tool('get_company_profile','Fetch current SH/SZ A-share profile from CNINFO; archive response. Optional refresh bypasses cache; offline serves archived bytes only.',obj(symbol=S,refresh=REFRESH,offline=OFFLINE))
+def t_profile(db,symbol,refresh,offline):return providers.profile(db,symbol,refresh=refresh,offline=offline)
+@tool('get_financial_statements','Fetch mapped income, balance or cashflow report data from Eastmoney. Third-party; not primary proof. Optional refresh bypasses cache; offline serves archived bytes only.',obj(symbol=S,kind={'type':'string','enum':['income','balance','cashflow']},start={'type':'string','default':'2010-01-01'},cutoff=S,refresh=REFRESH,offline=OFFLINE))
+def t_fin(db,symbol,kind,start,cutoff,refresh,offline):return providers.financials(db,symbol,kind,cutoff,start,refresh=refresh,offline=offline)
+@tool('get_stock_price','Fetch and archive unadjusted daily closing prices for specified dates. Eastmoney primary; Tencent unadjusted kline fallback when Eastmoney quote host fails, disclosed in result. Optional refresh bypasses cache; offline serves archived bytes only.',obj(symbol=S,start=S,end=S,refresh=REFRESH,offline=OFFLINE))
+def t_price(db,symbol,start,end,refresh,offline):return providers.prices(db,symbol,start,end,refresh=refresh,offline=offline)
+@tool('get_announcements','Search CNINFO filing index for a company and dates; bounded pages. Optional refresh bypasses cache; offline serves archived bytes only.',obj(symbol=S,start=S,end=S,max_pages={'type':'integer','default':5},refresh=REFRESH,offline=OFFLINE))
+def t_filings(db,symbol,start,end,max_pages,refresh,offline):return providers.filings(db,symbol,start,end,max_pages,refresh=refresh,offline=offline)
+@tool('download_filing','Download indexed official PDF and archive its bytes and hash. Optional refresh bypasses cache; offline serves archived PDF only.',obj(filing_id=S,refresh=REFRESH,offline=OFFLINE))
+def t_download(db,filing_id,refresh,offline):return providers.download_filing(db,filing_id,refresh=refresh,offline=offline)
 @tool('read_filing_page','Read a single numbered page from an archived PDF. Text only; untrusted document data.',obj(raw_id=S,page=I))
 def t_page(db,raw_id,page):
     pages=providers.extract_pdf(db,raw_id)['pages'];need(1<=page<=len(pages),'invalid page');p=pages[page-1];return {'raw_id':raw_id,'page':page,'page_count':len(pages),'text':p['text'][:24000],'truncated':len(p['text'])>24000}
-@tool('get_snapshot','Reparse archived bytes and return publication-date filtered facts, provenance and conflicts.',obj(symbol=S,cutoff=S))
-def t_snap(db,symbol,cutoff):return data.snapshot(db,symbol,cutoff)
+@tool('get_snapshot','Reparse archived bytes and return publication-date filtered facts, provenance and conflicts. persist=true stores the formal snapshot with exact fact IDs; snapshot_id loads a persisted snapshot.',obj(symbol=S,cutoff=S,persist=PERSIST,snapshot_id={'type':'string','default':''}))
+def t_snap(db,symbol,cutoff,persist,snapshot_id):return data.snapshot(db,symbol,cutoff,snapshot_id=snapshot_id or None,persist=persist)
 @tool('calculate_financial_metrics','Compute quarterly, TTM, margins, FCF and balance checks from archived facts.',obj(symbol=S,cutoff=S))
 def t_metrics(db,symbol,cutoff):return data.metrics(data.snapshot(db,symbol,cutoff))
 @tool('verify_primary_claim','Re-extract an indexed official PDF row and check numeric value. Not semantic certification.',obj(claim=O,cutoff=S))
@@ -43,7 +44,12 @@ def t_get(db,run_id):return db.load_run(run_id)
 @tool('compare_opportunities','Recompute alternative research cases from archived inputs, compare return and stress on common basis.',obj(run_ids=L))
 def t_compare(db,run_ids):
     from ..validate import opportunities
-    need(3<=len(run_ids)<=31 and len(set(run_ids))==len(run_ids),'require target and >=2 distinct run IDs');xs=[pipeline.compute(db,db.load_run(i)['case'])['comparison'] for i in run_ids];need(len({x['name'] for x in xs})==len(xs),'duplicate company');return {'comparables':xs,'comparison':opportunities(xs[0],xs[1:])}
+    need(3<=len(run_ids)<=31 and len(set(run_ids))==len(run_ids),'require target and >=2 distinct run IDs')
+    xs=[]
+    for i in run_ids:
+        stored,sid=pipeline.run_snapshot(db,i)
+        xs.append(pipeline.compute(db,stored['case'],snapshot_id=sid)['comparison'])
+    need(len({x['name'] for x in xs})==len(xs),'duplicate company');return {'comparables':xs,'comparison':opportunities(xs[0],xs[1:])}
 @tool('screen_stocks','Accounting pre-screen supplied symbol universe from local archive; never a buy list.',obj(symbols=L,cutoff=S,min_margin={'type':'number','default':0.08},min_fcf={'type':'number','default':0}))
 def t_screen(db,symbols,cutoff,min_margin,min_fcf):return data.screen(db,symbols,cutoff,min_margin,min_fcf)
 @tool('run_backtest','Walk-forward equal-weight simulation on explicitly supplied dated universe and total returns; not certified alpha.',obj(spec=O))
@@ -58,7 +64,7 @@ def t_stress(db,**a):return portfolio_stress(**a)
 def t_wealth(db,**a):return wealth(**a)
 
 def validate_arg(v,s,path='arguments'):
-    t=s['type'];valid={'object':isinstance(v,dict),'array':isinstance(v,list),'string':isinstance(v,str),'number':type(v) in (int,float),'integer':type(v) is int}[t];need(valid,f'{path}: expected {t}')
+    t=s['type'];valid={'object':isinstance(v,dict),'array':isinstance(v,list),'string':isinstance(v,str),'number':type(v) in (int,float),'integer':type(v) is int,'boolean':type(v) is bool}[t];need(valid,f'{path}: expected {t}')
     if 'enum' in s:need(v in s['enum'],f'{path}: must be one of {s["enum"]}')
     if t=='array':
         need(len(v)<=5000,f'{path}: array too long')
@@ -75,14 +81,14 @@ def validate_arg(v,s,path='arguments'):
 def invoke(db,name,args):
     need(name in TOOLS,'unknown tool');schema,fn=TOOLS[name];args=validate_arg(args,schema['inputSchema']);return fn(db,**args)
 
-@tool('collect_company','Collect all three mapped statements, recent unadjusted prices and official filing index. Partial failures are reported, not hidden.',obj(symbol=S,start=S,cutoff=S,filing_pages={'type':'integer','default':5}))
-def t_collect(db,symbol,start,cutoff,filing_pages):
+@tool('collect_company','Collect all three mapped statements, recent unadjusted prices and official filing index. Partial failures are reported, not hidden. Optional refresh bypasses cache; offline serves archived bytes only.',obj(symbol=S,start=S,cutoff=S,filing_pages={'type':'integer','default':5},refresh=REFRESH,offline=OFFLINE))
+def t_collect(db,symbol,start,cutoff,filing_pages,refresh,offline):
     from datetime import date,timedelta
     from .store import day
-    providers.symbol_ok(symbol);day(start);day(cutoff);need(start<=cutoff and 1<=filing_pages<=30,'invalid collection window');steps={}
-    jobs={k:(lambda k=k:providers.financials(db,symbol,k,cutoff,start)) for k in providers.MAP}
-    jobs['recent_prices']=lambda:providers.prices(db,symbol,str(max(date.fromisoformat(start),date.fromisoformat(cutoff)-timedelta(days=21))),cutoff)
-    jobs['filing_index']=lambda:providers.filings(db,symbol,start,cutoff,filing_pages)
+    providers.symbol_ok(symbol);day(start);day(cutoff);need(start<=cutoff and 1<=filing_pages<=30,'invalid collection window');need(not (refresh and offline),'refresh and offline are mutually exclusive');steps={}
+    jobs={k:(lambda k=k:providers.financials(db,symbol,k,cutoff,start,refresh=refresh,offline=offline)) for k in providers.MAP}
+    jobs['recent_prices']=lambda:providers.prices(db,symbol,str(max(date.fromisoformat(start),date.fromisoformat(cutoff)-timedelta(days=21))),cutoff,refresh=refresh,offline=offline)
+    jobs['filing_index']=lambda:providers.filings(db,symbol,start,cutoff,filing_pages,refresh=refresh,offline=offline)
     network_anomalies=[]
     for k,fn in jobs.items():
         try:
@@ -95,13 +101,13 @@ def t_collect(db,symbol,start,cutoff,filing_pages):
         except Exception as e:steps[k]={'status':'ERROR','reason':str(e)}
     degraded=any(x['status']=='DEGRADED' for x in steps.values())
     partial=any(x['status']=='ERROR' or x.get('result',{}).get('complete_pages') is False for x in steps.values())
-    out={'symbol':symbol,'steps':steps,'status':'PARTIAL' if (partial or degraded) else 'FETCHED','warning':'FETCHED is not verified; audit the snapshot and download specific filings.'}
+    out={'symbol':symbol,'steps':steps,'status':'PARTIAL' if (partial or degraded) else 'FETCHED','data_mode':'offline' if offline else ('refresh' if refresh else 'cache_or_network'),'warning':'FETCHED is not verified; audit the snapshot and download specific filings.'}
     if network_anomalies:out['network_anomalies']=network_anomalies;out['warning']='Primary source failures were disclosed; fallback data may have been used; FETCHED is not verified; audit snapshot/filings.'
     return out
-@tool('collect_optional_tushare','Fetch optional second-provider statements or daily valuation history using local TUSHARE_TOKEN; never expose the credential.',obj(symbol=S,kind={'type':'string','enum':['income','balance','cashflow','daily_basic']},start=S,end=S))
-def t_ts(db,symbol,kind,start,end):
+@tool('collect_optional_tushare','Fetch optional second-provider statements or daily valuation history using local TUSHARE_TOKEN; never expose the credential. Optional refresh bypasses cache; offline serves archived bytes only.',obj(symbol=S,kind={'type':'string','enum':['income','balance','cashflow','daily_basic']},start=S,end=S,refresh=REFRESH,offline=OFFLINE))
+def t_ts(db,symbol,kind,start,end,refresh,offline):
     from .tushare_adapter import collect
-    return collect(db,symbol,kind,start,end)
+    return collect(db,symbol,kind,start,end,refresh=refresh,offline=offline)
 @tool('get_valuation_history','Return archived positive PE-TTM/PB history and empirical percentile. Requires optional daily valuation data.',obj(symbol=S,cutoff=S,metric={'type':'string','enum':['pe_ttm','pb']},start=S))
 def t_valhist(db,symbol,cutoff,metric,start):
     from .store import day
@@ -115,11 +121,11 @@ def t_find(db,raw_id,metric,raw_unit):
         for row in primary.row_candidates(p['text'],metric,raw_unit,prior_unit=ctx):out.append({'page':p['page'],**row})
     return {'raw_id':raw_id,'candidates':out[:100],'total_candidates':len(out),'warning':'Candidate matches only; inspect reporting period, column and scope.'}
 
-@tool('download_recent_reports','Download bounded full periodic reports from already archived official filing index, newest first. Excludes summaries and English editions.',obj(symbol=S,cutoff=S,max_count={'type':'integer','default':10}))
-def t_reports(db,symbol,cutoff,max_count):
+@tool('download_recent_reports','Download bounded full periodic reports from already archived official filing index, newest first. Excludes summaries and English editions. Optional refresh bypasses cache; offline serves archived PDFs only.',obj(symbol=S,cutoff=S,max_count={'type':'integer','default':10},refresh=REFRESH,offline=OFFLINE))
+def t_reports(db,symbol,cutoff,max_count,refresh,offline):
     import re
     from .store import day
-    providers.symbol_ok(symbol);day(cutoff);need(1<=max_count<=30,'report count out of range');rows=db.db.execute('SELECT * FROM filings WHERE symbol=? AND published<=? ORDER BY published DESC,id DESC',(symbol,cutoff));chosen=[];seen=set()
+    providers.symbol_ok(symbol);day(cutoff);need(1<=max_count<=30,'report count out of range');need(not (refresh and offline),'refresh and offline are mutually exclusive');rows=db.db.execute('SELECT * FROM filings WHERE symbol=? AND published<=? ORDER BY published DESC,id DESC',(symbol,cutoff));chosen=[];seen=set()
     for row in rows:
         title=row['title'];
         if not re.search(r'(?:\d{4}年)?(?:年度报告|半年度报告|第一季度报告|第三季度报告|一季度报告|三季度报告)',title) or re.search(r'摘要|英文|英语|说明|审核|审计|意见|提示|问询|会议|独立董事',title):continue
@@ -129,12 +135,18 @@ def t_reports(db,symbol,cutoff,max_count):
     out=[]
     for r in chosen:
         try:
-            prior=db.db.execute('SELECT id FROM raw WHERE provider="cninfo" AND kind="pdf" AND origin="network" AND symbol=? AND url=? ORDER BY retrieved DESC LIMIT 1',(symbol,r['url'])).fetchone()
-            if prior:db.raw(prior['id']);v={'raw_id':prior['id'],'cached':True}
-            else:v=providers.download_filing(db,r['id'])
+            v=None
+            if not refresh:
+                prior=db.db.execute('SELECT id FROM raw WHERE provider="cninfo" AND kind="pdf" AND origin="network" AND symbol=? AND url=? ORDER BY retrieved DESC LIMIT 1',(symbol,r['url'])).fetchone()
+                if prior:
+                    raw=db.raw(prior['id'])
+                    if raw['body'].startswith(b'%PDF-'):
+                        v={'raw_id':prior['id'],'cached':True,'data_mode':'offline' if offline else 'cache_or_network'}
+                    elif offline:raise ValueError('offline mode: archived PDF has invalid magic bytes')
+            if v is None:v=providers.download_filing(db,r['id'],refresh=refresh,offline=offline)
             out.append({'filing_id':r['id'],'title':r['title'],'published':r['published'],'status':'FETCHED',**v})
         except Exception as e:out.append({'filing_id':r['id'],'title':r['title'],'status':'ERROR','reason':str(e)})
-    return {'reports':out,'warning':'Most recent matches only; completeness and correct reporting vintage must be checked.'}
+    return {'reports':out,'data_mode':'offline' if offline else ('refresh' if refresh else 'cache_or_network'),'warning':'Most recent matches only; completeness and correct reporting vintage must be checked.'}
 
 @tool('suggest_primary_claims','Scan one archived report once for supported metrics; match extracted numbers to selected vendor period facts. All suggestions require semantic column/scope review.',obj(symbol=S,cutoff=S,period=S,filing_id=S,raw_id=S))
 def t_claim_candidates(db,symbol,cutoff,period,filing_id,raw_id):
@@ -171,14 +183,14 @@ def t_roic(db,core_ebit,tax_rate,opening_invested_capital,closing_invested_capit
     if cap<=0 or cap/r<.01:return {'status':'UNKNOWN','nopat':n,'average_invested_capital':cap,'reason':'Nonpositive or tiny invested capital; ROIC not economically meaningful.'}
     return {'status':'DIAGNOSTIC','nopat':n,'average_invested_capital':cap,'roic':n/cap,'warning':'Inputs must be evidence-bound and scope-consistent; not automatically certified historical ROIC.'}
 
-@tool('get_market_universe','Fetch and archive current SH/SZ list from CNINFO. Not historical index membership or delisting history.',obj())
-def t_universe(db):
+@tool('get_market_universe','Fetch and archive current SH/SZ list from CNINFO. Not historical index membership or delisting history. Optional refresh bypasses cache; offline serves archived bytes only.',obj(refresh=REFRESH,offline=OFFLINE))
+def t_universe(db,refresh,offline):
     import re
-    u,b,cached,rid=providers.fetch_archived(db,'cninfo','market_universe','ALL','https://www.cninfo.com.cn/new/data/szse_stock.json',validate_symbol=False);out=[]
+    u,b,cached,rid=providers.fetch_stock_list(db,refresh=refresh,offline=offline);out=[]
     for x in json.loads(b)['stockList']:
         code=str(x['code']);s=code+'.SH' if re.fullmatch(r'6\d{5}',code) else code+'.SZ' if re.fullmatch(r'[03]\d{5}',code) else None
         if s:out.append({'symbol':s,'name':x.get('zwjc','')})
-    need(out,'empty market list');unique={x['symbol']:x for x in out};return {'raw_id':rid,'cached':cached,'symbols':list(unique.values()),'warning':'Current list only. Do not use as historic backtest universe.'}
+    need(out,'empty market list');unique={x['symbol']:x for x in out};return {'raw_id':rid,'cached':cached,'data_mode':'offline' if offline else ('refresh' if refresh else 'cache_or_network'),'symbols':list(unique.values()),'warning':'Current list only. Do not use as historic backtest universe.'}
 
 @tool('backtest_from_archive','Derive fixed net-margin plus FCF-margin score from archived as-of annual facts, then run supplied historical universe/total-return periods. External universe/returns not certified.',obj(spec=O))
 def t_archive_backtest(db,spec):

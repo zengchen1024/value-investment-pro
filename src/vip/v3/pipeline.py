@@ -2,7 +2,7 @@
 from datetime import date
 from .store import need,sha,canonical,day
 from .providers import symbol_ok
-from .data import snapshot,metrics
+from .data import snapshot,metrics,base_accounting_scope_errors
 from .primary import verify_claim
 from .independent import reconstruct
 from .. import API_VERSION
@@ -11,8 +11,8 @@ from ..analytics import sensitivity,portfolio_stress
 
 ACTUAL=('revenue','cost','ocf','capex','assets','liabilities','equity','shares','net_income_parent','eps_basis_shares','eps')
 
-def materialize(store,case):
-    symbol=symbol_ok(case['symbol']);cutoff=day(case['as_of']);period=day(case['actual_period']);need(period<=cutoff,'future actual period');snap=snapshot(store,symbol,cutoff);fs=[r for r in snap['facts'] if r['period']==period];by_metric={};proofs={};errors=[]
+def materialize(store,case,snapshot_id=None):
+    symbol=symbol_ok(case['symbol']);cutoff=day(case['as_of']);period=day(case['actual_period']);need(period<=cutoff,'future actual period');persist=getattr(store,'schema_version',0)>=2;snap=snapshot(store,symbol,cutoff,snapshot_id=snapshot_id,persist=persist);fs=[r for r in snap['facts'] if r['period']==period];by_metric={};proofs={};errors=base_accounting_scope_errors(fs)
     for row in fs:
         key=row['metric']
         if key in by_metric:errors.append('ambiguous scope: '+key)
@@ -35,7 +35,7 @@ def materialize(store,case):
     if snap['conflicts']:errors.append('unresolved database conflicts')
     prices=[r for r in snap['facts'] if r['metric']=='close' and r['scope']=='unadjusted_close'];price=prices[-1] if prices else None
     if price and (date.fromisoformat(cutoff)-date.fromisoformat(price['period'])).days>7:errors.append('stale price')
-    bundle={'symbol':symbol,'cutoff':cutoff,'actual_period':period,'actual':actual,'origins':origins,'proofs':proofs,'missing':missing,'errors':errors,'price':price,'source_ids':sorted({r['id'] for r in snap['facts']}|{p['proof_id'] for p in proofs.values()})}
+    bundle={'symbol':symbol,'cutoff':cutoff,'actual_period':period,'snapshot_id':snap['snapshot_id'],'snapshot_persisted':bool(snap.get('persisted')),'actual':actual,'origins':origins,'proofs':proofs,'missing':missing,'errors':errors,'price':price,'source_ids':sorted({r['id'] for r in snap['facts']}|{p['proof_id'] for p in proofs.values()})}
     # Digest binds reviewer to exact case-specific archive provenance, not model attestations.
     bundle['digest']=sha(canonical(bundle));return bundle
 
@@ -56,8 +56,8 @@ def get_review(store,case,bundle):
     if not r:return None
     need(sha(r['body'])==r['digest'],'review hash mismatch');j=__import__('json').loads(r['body']);return j if j['bundle_sha256']==bundle['digest'] else None
 
-def compute(store,case):
-    bundle=materialize(store,case);models=case['scenarios'];need(set(models)=={'bear','base','bull','stress'},'four scenarios required');base_model=models['base'];cutoff=bundle['cutoff']
+def compute(store,case,snapshot_id=None):
+    bundle=materialize(store,case,snapshot_id=snapshot_id);models=case['scenarios'];need(set(models)=={'bear','base','bull','stress'},'four scenarios required');base_model=models['base'];cutoff=bundle['cutoff']
     need(str(base_model['base_year'])==cutoff[:4],'base year mismatch')
     basis=case['valuation_date_basis'];need(basis in ('year_end_actual','year_end_approximation'),'unsupported valuation convention')
     gap=(date.fromisoformat(base_model['valuation_date'])-date.fromisoformat(cutoff)).days
@@ -101,6 +101,16 @@ def compute(store,case):
             'independent_audit':audit,'comparison':comparison,'review':review}
 
 
+def run_snapshot(store,run_id):
+    """Load a stored run and its pinned snapshot ID, failing closed on binding mismatch."""
+    stored=store.load_run(run_id)
+    sid=(stored.get('result',{}).get('data') or {}).get('snapshot_id')
+    bound=store.run_snapshot(run_id) if getattr(store,'schema_version',0)>=2 else None
+    if sid is not None and bound!=sid:
+        raise ValueError('run snapshot binding missing or mismatch: '+str(run_id))
+    if sid is None and bound is not None:sid=bound
+    return stored,sid
+
 def evaluate(store,case,alternative_run_ids=(),save=True):
     from ..validate import opportunities
     c=compute(store,case);b=c['bundle'];base=case['scenarios']['base'];v=c['results']['base'];rv=c['review'];gates={k:{'status':'UNKNOWN','basis':None} for k in ('quality','fatal_risk_absent')}
@@ -109,7 +119,7 @@ def evaluate(store,case,alternative_run_ids=(),save=True):
     gates['evidence']={'status':c['source_status'],'basis':{'bundle_sha256':b['digest'],'missing':b['missing'],'errors':b['errors']}};gates['audit']={'status':c['economic_status'],'basis':{'arithmetic':c['independent_audit'],'missing_provenance':c['missing_baseline_provenance']}};gates['return']={'status':'PASS' if v['investor_irr']>=base['required_return'] else 'FAIL','basis':{'irr':v['investor_irr'],'hurdle':base['required_return']}};gates['margin']={'status':'PASS' if base['price']<=v['buy_ceiling'] else 'FAIL','basis':{'price':base['price'],'ceiling':v['buy_ceiling']}}
     candidates=[];seen={b['symbol']};need(len(alternative_run_ids)<=30,'too many alternative cases')
     for rid in alternative_run_ids:
-        old=store.load_run(rid);cc=compute(store,old['case']);x=cc['comparison'];need(x['name'] not in seen,'duplicate or self alternative');seen.add(x['name']);x['basis']={'run_id':rid,'recomputed':True};candidates.append(x)
+        old,sid=run_snapshot(store,rid);cc=compute(store,old['case'],snapshot_id=sid);x=cc['comparison'];need(x['name'] not in seen,'duplicate or self alternative');seen.add(x['name']);x['basis']={'run_id':rid,'recomputed':True,'snapshot_id':sid};candidates.append(x)
     gates['opportunity']=opportunities(c['comparison'],candidates)
     # Only separate user-controlled review policy is accepted; ignore LLM case booleans.
     policy=rv.get('risk_policy',{}) if rv else {};decision=decide({'held':case['held'],'checks':gates,'risk_policy':policy});out={'version':API_VERSION,'case_sha256':sha(canonical(case)),'bundle_sha256':b['digest'],'data':b,'missing_baseline_provenance':c['missing_baseline_provenance'],'scenarios':c['results'],'independent_audit':c['independent_audit'],'gates':gates,'comparison':c['comparison'],'alternatives':candidates,'decision':decision,'sensitivity':sensitivity(base,v,[.08,.09,.10,.11,.12],[.01,.02,.025,.03]),'warnings':['Not a trade; scenario values are conditional.','Source numerical matches do not prove semantic validity; independent local review required.','Year-end convention only; vendor snapshots are not certified point-in-time history.']}

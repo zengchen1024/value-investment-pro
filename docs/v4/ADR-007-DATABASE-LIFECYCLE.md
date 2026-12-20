@@ -2,7 +2,7 @@
 
 - 编号：ADR-007
 - 日期：2026-12-20
-- 状态：Accepted（P0-03 任务范围）
+- 状态：Accepted（P0-03 任务范围；P1 补修按本 ADR 既有迁移框架追加 schema v2）
 - 批准者：用户（P0-03 开发任务说明）
 
 ## 背景
@@ -16,9 +16,9 @@ P0-01/P0-02 后数据库仍为未版本化 V3 schema（`PRAGMA user_version=0`�
 ## 决策
 采用选项 3：
 
-- Schema 版本：当前 `CURRENT_SCHEMA_VERSION=1`，legacy 未版本化库为 `0`。状态区分 `blank` / `legacy_v0` / `current_v1` / `unknown` / `future`。
-- 兼容规则：新空白库初始化 v1；已知 legacy v0 保持读写兼容且**不自动迁移**；`unknown` 或 `future` schema 在 `Store` 打开与 `vip db migrate` 中一律拒绝且不修改文件；不再用 `CREATE TABLE IF NOT EXISTS` 掩盖结构不兼容。
-- 迁移：有序注册（`0 -> 1` 补齐 `reviews`/`fact_lookup` 并写入 `user_version=1`），单事务执行、失败回滚、重复运行无操作；真实迁移前自动创建并验证备份。
+- Schema 版本：当前 `CURRENT_SCHEMA_VERSION=2`，已知旧库为 `1`/`0`。状态区分 `blank` / `legacy_v0` / `legacy_v1` / `current_v2` / `unknown` / `future`。P1 补修新增 v2 表以区分首次/最近获取时间、持久化正式研究快照及精确事实 ID、绑定 run 与快照，旧记录哈希/身份公式不变。
+- 兼容规则：新空白库初始化 v2；已知 legacy v0/v1 保持读写兼容且**不自动迁移**（旧库研究可用，持久化快照仅在 v2 启用）；`unknown` 或 `future` schema 在 `Store` 打开与 `vip db migrate` 中一律拒绝且不修改文件；不再用 `CREATE TABLE IF NOT EXISTS` 掩盖结构不兼容。
+- 迁移：有序注册（`0 -> 1` 补齐 `reviews`/`fact_lookup`；`1 -> 2` 新增 `raw_observations`/`snapshots`/`snapshot_facts`/`run_snapshots` 并写入 `user_version=2`），单事务执行、提交前验证、失败回滚、重复运行无操作；真实迁移前自动创建并验证备份。
 - 备份：使用 SQLite 在线备份 API（非文件复制），生成 JSON manifest（schema 版本、软件包版本、创建时间、大小、SHA-256、完整性结果、表行数），拒绝覆盖既有文件。
 - 恢复：校验 manifest、哈希、大小、完整性及版本兼容性，只写入新路径，禁止覆盖当前数据库。
 - 接口：`vip db status|check|backup|migrate [--dry-run]|restore`，只读查询/检查/dry-run 不修改被检查库；不暴露给 MCP；研究 Agent 不得自行执行破坏性数据库操作。
@@ -26,10 +26,10 @@ P0-01/P0-02 后数据库仍为未版本化 V3 schema（`PRAGMA user_version=0`�
 
 ## 理由与代价
 - 理由：最小增量改动，复用 `src/vip/v3/store.py` 持久化能力，保留既有 raw/facts/runs/reviews 内容与哈希身份；防止未知/高版本库被静默破坏；可回滚、可验证。
-- 代价：legacy v0 需要用户显式运行迁移才获得 v1 保证；新增少量维护代码与测试；备份会产生额外磁盘占用；当前只支持 legacy v0 -> v1 单一迁移路径，后续 Phase 1 需要逐版本新增迁移并遵循同一框架。
+- 代价：legacy v0/v1 需要用户显式运行迁移才获得 v2 保证；新增少量维护代码与测试；备份会产生额外磁盘占用；迁移链目前为 `0->1->2` / `1->2`，旧库首次获取时间只能推断并带 `first_retrieved_quality` 标记；后续仍逐版本新增迁移并遵循同一框架。
 
 ## 影响
-- 新库的 `reviews` 表立即存在（原先懒创建），`user_version=1`；旧 v0 库在显式迁移前仍保持 v0 且可读写；`vip doctor`/MCP/29 工具与财务模型计算不变。
+- 新库含 v2 四张新表，`user_version=2`；旧 v0/v1 库在显式迁移前保持原版本且可读写/研究；`vip doctor`/MCP/29 工具接口兼容；`db restore` 接受 legacy_v0/legacy_v1/current_v2。
 - 用户数据默认路径、配置优先级与 `VIP_DB` 兼容不变；数据库管理 CLI 不进入 MCP。
 
 ## 迁移和回滚

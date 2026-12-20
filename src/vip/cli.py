@@ -49,6 +49,8 @@ def build_parser():
     sub.add_parser('tools', help='print the 29 tool schemas as JSON')
     q = sub.add_parser('call', help='call one registered tool with a JSON arguments file')
     q.add_argument('tool', choices=sorted(TOOLS)); q.add_argument('args_json')
+    q.add_argument('--refresh', action='store_true', help='force a fresh provider request for provider tools')
+    q.add_argument('--offline', action='store_true', help='serve archived bytes only for provider tools (no network)')
     q = sub.add_parser('import-vendor', help='import an Eastmoney response file as local data')
     q.add_argument('symbol'); q.add_argument('kind', choices=['income', 'balance', 'cashflow', 'price']); q.add_argument('file')
     q = sub.add_parser('import-local-facts', help='import explicit-unit local CSV facts')
@@ -197,7 +199,16 @@ def main(argv=None):
     try:
         with Store(cfg.db_path) as db:
             if args.command == 'call':
-                out = invoke(db, args.tool, _read(args.args_json))
+                tool_args = _read(args.args_json)
+                if not isinstance(tool_args, dict):
+                    raise ValueError('tool arguments JSON must be an object')
+                if args.refresh and args.offline:
+                    raise ValueError('--refresh and --offline are mutually exclusive')
+                if args.refresh:
+                    tool_args = dict(tool_args, refresh=True)
+                if args.offline:
+                    tool_args = dict(tool_args, offline=True)
+                out = invoke(db, args.tool, tool_args)
             elif args.command == 'import-vendor':
                 out = ingest(db, args.symbol, args.kind, 'local://' + Path(args.file).name, Path(args.file).read_bytes(), 'local')
             elif args.command == 'import-local-facts':

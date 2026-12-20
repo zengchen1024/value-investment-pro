@@ -3,8 +3,11 @@
 Schema versions use ``PRAGMA user_version``:
 - 0 (legacy): unversioned V3 schema created before P0-03; raw, facts, filings,
   runs required, reviews optional, exact column definitions.
-- 1 (current): same tables with reviews guaranteed and the fact_lookup index
-  guaranteed; created for new databases or reached by the 0 -> 1 migration.
+- 1: baseline schema reached by the 0 -> 1 migration (reviews and fact_lookup
+  guaranteed). Kept readable and explicitly migratable.
+- 2 (current): adds raw observation times (first/last retrieved), persisted
+  formal snapshots with exact fact IDs, and run -> snapshot binding. Created for
+  new databases or reached by 0 -> 1 -> 2 / 1 -> 2 migrations.
 
 Callers must validate the schema before writing. Structural mismatch is never
 hidden behind CREATE TABLE IF NOT EXISTS.
@@ -12,9 +15,9 @@ hidden behind CREATE TABLE IF NOT EXISTS.
 import re
 import sqlite3
 
-CURRENT_SCHEMA_VERSION = 1
+CURRENT_SCHEMA_VERSION = 2
 LEGACY_SCHEMA_VERSION = 0
-SUPPORTED_SCHEMA_VERSIONS = (LEGACY_SCHEMA_VERSION, CURRENT_SCHEMA_VERSION)
+SUPPORTED_SCHEMA_VERSIONS = (0, 1, CURRENT_SCHEMA_VERSION)
 
 RAW_DDL = (
     'CREATE TABLE raw(id TEXT PRIMARY KEY, provider TEXT NOT NULL, kind TEXT NOT NULL, '
@@ -37,6 +40,24 @@ RUNS_DDL = (
     'body BLOB NOT NULL, created TEXT NOT NULL)'
 )
 REVIEWS_DDL = 'CREATE TABLE reviews(case_id TEXT PRIMARY KEY, body BLOB NOT NULL, digest TEXT NOT NULL)'
+RAW_OBSERVATIONS_DDL = (
+    'CREATE TABLE raw_observations(raw_id TEXT PRIMARY KEY REFERENCES raw(id), '
+    'first_retrieved TEXT NOT NULL, last_retrieved TEXT NOT NULL, first_retrieved_quality TEXT NOT NULL)'
+)
+SNAPSHOTS_DDL = (
+    'CREATE TABLE snapshots(snapshot_id TEXT PRIMARY KEY, symbol TEXT NOT NULL, cutoff TEXT NOT NULL, '
+    'body BLOB NOT NULL, digest TEXT NOT NULL, created TEXT NOT NULL)'
+)
+SNAPSHOT_FACTS_DDL = (
+    'CREATE TABLE snapshot_facts(snapshot_id TEXT NOT NULL REFERENCES snapshots(snapshot_id), '
+    'fact_id TEXT NOT NULL REFERENCES facts(id), metric TEXT NOT NULL, period TEXT NOT NULL, '
+    'scope TEXT NOT NULL, unit TEXT NOT NULL, value REAL NOT NULL, PRIMARY KEY(snapshot_id, fact_id))'
+)
+RUN_SNAPSHOTS_DDL = (
+    'CREATE TABLE run_snapshots(run_id TEXT PRIMARY KEY REFERENCES runs(id), '
+    'snapshot_id TEXT NOT NULL REFERENCES snapshots(snapshot_id))'
+)
+V2_TABLE_DDLS = (RAW_OBSERVATIONS_DDL, SNAPSHOTS_DDL, SNAPSHOT_FACTS_DDL, RUN_SNAPSHOTS_DDL)
 
 # Exact column signatures: (name, declared_type, notnull, pk_position).
 TABLE_COLUMNS = {
@@ -62,12 +83,30 @@ TABLE_COLUMNS = {
     'reviews': (
         ('case_id', 'TEXT', 0, 1), ('body', 'BLOB', 1, 0), ('digest', 'TEXT', 1, 0),
     ),
+    'raw_observations': (
+        ('raw_id', 'TEXT', 0, 1), ('first_retrieved', 'TEXT', 1, 0), ('last_retrieved', 'TEXT', 1, 0),
+        ('first_retrieved_quality', 'TEXT', 1, 0),
+    ),
+    'snapshots': (
+        ('snapshot_id', 'TEXT', 0, 1), ('symbol', 'TEXT', 1, 0), ('cutoff', 'TEXT', 1, 0),
+        ('body', 'BLOB', 1, 0), ('digest', 'TEXT', 1, 0), ('created', 'TEXT', 1, 0),
+    ),
+    'snapshot_facts': (
+        ('snapshot_id', 'TEXT', 1, 1), ('fact_id', 'TEXT', 1, 2), ('metric', 'TEXT', 1, 0),
+        ('period', 'TEXT', 1, 0), ('scope', 'TEXT', 1, 0), ('unit', 'TEXT', 1, 0), ('value', 'REAL', 1, 0),
+    ),
+    'run_snapshots': (
+        ('run_id', 'TEXT', 0, 1), ('snapshot_id', 'TEXT', 1, 0),
+    ),
 }
 REQUIRED_TABLES = ('raw', 'facts', 'filings', 'runs')
 LEGACY_ALLOWED_TABLES = frozenset(REQUIRED_TABLES) | {'reviews'}
+V1_TABLES = frozenset(REQUIRED_TABLES) | {'reviews'}
 CURRENT_TABLES = frozenset(TABLE_COLUMNS)
 EXPECTED_TABLE_SQL = {
     'raw': RAW_DDL, 'facts': FACTS_DDL, 'filings': FILINGS_DDL, 'runs': RUNS_DDL, 'reviews': REVIEWS_DDL,
+    'raw_observations': RAW_OBSERVATIONS_DDL, 'snapshots': SNAPSHOTS_DDL,
+    'snapshot_facts': SNAPSHOT_FACTS_DDL, 'run_snapshots': RUN_SNAPSHOTS_DDL,
 }
 # Expected foreign keys as returned by PRAGMA foreign_key_list:
 # (referenced_table, from_column, to_column, on_update, on_delete, match)
@@ -77,6 +116,12 @@ EXPECTED_FOREIGN_KEYS = {
     'filings': (('raw', 'raw_id', 'id', 'NO ACTION', 'NO ACTION', 'NONE'),),
     'runs': (),
     'reviews': (),
+    'raw_observations': (('raw', 'raw_id', 'id', 'NO ACTION', 'NO ACTION', 'NONE'),),
+    'snapshots': (),
+    'snapshot_facts': (('facts', 'fact_id', 'id', 'NO ACTION', 'NO ACTION', 'NONE'),
+                       ('snapshots', 'snapshot_id', 'snapshot_id', 'NO ACTION', 'NO ACTION', 'NONE')),
+    'run_snapshots': (('snapshots', 'snapshot_id', 'snapshot_id', 'NO ACTION', 'NO ACTION', 'NONE'),
+                      ('runs', 'run_id', 'id', 'NO ACTION', 'NO ACTION', 'NONE')),
 }
 EXPECTED_INDEX_NAME = 'fact_lookup'
 EXPECTED_INDEX_TABLE = 'facts'
@@ -85,7 +130,8 @@ EXPECTED_INDEX_COLUMNS = ('symbol', 'metric', 'period', 'published')
 
 def create_current_schema(conn):
     """Initialize a verified blank database to the current schema version."""
-    for statement in (RAW_DDL, FACTS_DDL, FACT_LOOKUP_DDL, FILINGS_DDL, RUNS_DDL, REVIEWS_DDL):
+    for statement in (RAW_DDL, FACTS_DDL, FACT_LOOKUP_DDL, FILINGS_DDL, RUNS_DDL, REVIEWS_DDL,
+                      RAW_OBSERVATIONS_DDL, SNAPSHOTS_DDL, SNAPSHOT_FACTS_DDL, RUN_SNAPSHOTS_DDL):
         conn.execute(statement)
     conn.execute(f'PRAGMA user_version = {CURRENT_SCHEMA_VERSION}')
 
@@ -242,31 +288,43 @@ def _object_problems(objects):
     return problems
 
 
+def _validate_schema(conn, tables, columns, expected_tables, require_fact_lookup=True):
+    problems = []
+    if set(tables) != set(expected_tables):
+        missing = sorted(set(expected_tables) - set(tables))
+        extra = sorted(set(tables) - set(expected_tables))
+        problems.append(f'table set mismatch: missing={missing} unexpected={extra}')
+    problems.extend(_column_problems(tables, columns))
+    problems.extend(_column_anomaly_problems(conn, tables))
+    problems.extend(_foreign_key_problems(conn, tables))
+    problems.extend(_sql_problems(conn, tables))
+    problems.extend(_index_problems(conn, tables, require_fact_lookup=require_fact_lookup))
+    problems.extend(_object_problems(_all_objects(conn)))
+    return problems
+
+
 def classify_connection(conn):
     """Classify a SQLite connection without modifying it.
 
-    Returns a dict with state in {blank, legacy_v0, current_v1, future, unknown},
-    user_version (schema_version), supported, migration_required, tables,
-    indexes and problems.
+    States: blank, legacy_v0, legacy_v1, current_v2, future, unknown.
+    version 1 databases are supported for reading but require explicit migration.
     """
     version = int(conn.execute('PRAGMA user_version').fetchone()[0])
     tables, indexes, columns = read_schema_objects(conn)
     objects = _all_objects(conn)
     problems = []
     if version == CURRENT_SCHEMA_VERSION:
-        if set(tables) != set(CURRENT_TABLES):
-            missing = sorted(set(CURRENT_TABLES) - set(tables))
-            extra = sorted(set(tables) - set(CURRENT_TABLES))
-            problems.append(f'table set mismatch: missing={missing} unexpected={extra}')
-        problems.extend(_column_problems(tables, columns))
-        problems.extend(_column_anomaly_problems(conn, tables))
-        problems.extend(_foreign_key_problems(conn, tables))
-        problems.extend(_sql_problems(conn, tables))
-        problems.extend(_index_problems(conn, tables, require_fact_lookup=True))
-        problems.extend(_object_problems(objects))
-        state = 'current_v1' if not problems else 'unknown'
-        supported = state == 'current_v1'
-        migration_required = False
+        problems = _validate_schema(conn, tables, columns, CURRENT_TABLES, require_fact_lookup=True)
+        if not problems:
+            state, supported, migration_required = 'current_v2', True, False
+        else:
+            state, supported, migration_required = 'unknown', False, False
+    elif version == 1:
+        problems = _validate_schema(conn, tables, columns, V1_TABLES, require_fact_lookup=True)
+        if not problems:
+            state, supported, migration_required = 'legacy_v1', True, True
+        else:
+            state, supported, migration_required = 'unknown', False, False
     elif version == LEGACY_SCHEMA_VERSION:
         if not objects and not tables:
             state, supported, migration_required = 'blank', True, True

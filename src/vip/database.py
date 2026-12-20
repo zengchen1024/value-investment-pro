@@ -16,8 +16,9 @@ import sqlite3
 import tempfile
 
 from . import API_VERSION, MODEL_VERSION, PACKAGE_VERSION
-from .schema import (CURRENT_SCHEMA_VERSION, FACT_LOOKUP_DDL, REVIEWS_DDL, classify_connection,
-                     create_current_schema, read_schema_objects)
+from .schema import (CURRENT_SCHEMA_VERSION, FACT_LOOKUP_DDL, REVIEWS_DDL, RAW_OBSERVATIONS_DDL,
+                     SNAPSHOTS_DDL, SNAPSHOT_FACTS_DDL, RUN_SNAPSHOTS_DDL,
+                     classify_connection, create_current_schema, read_schema_objects)
 
 
 class DatabaseLifecycleError(ValueError):
@@ -180,6 +181,105 @@ def _verify_content(conn, tables):
                 json.loads(body.decode('utf-8'))
             except Exception:
                 bad('reviews', row['case_id'], 'review body is not valid JSON')
+    if 'raw_observations' in tables:
+        checked['raw_observations_checked'] = 0
+        seen_obs = set()
+        allowed_quality = ('exact', 'inferred_from_last_retrieved')
+        for row in conn.execute('SELECT raw_id, first_retrieved, last_retrieved, first_retrieved_quality FROM raw_observations'):
+            checked['raw_observations_checked'] += 1
+            seen_obs.add(row['raw_id'])
+            if not row['first_retrieved'] or not row['last_retrieved']:
+                bad('raw_observations', row['raw_id'], 'missing observation timestamps')
+            elif str(row['first_retrieved']) > str(row['last_retrieved']):
+                bad('raw_observations', row['raw_id'], 'first_retrieved after last_retrieved')
+            if row['first_retrieved_quality'] not in allowed_quality:
+                bad('raw_observations', row['raw_id'], 'invalid first_retrieved_quality')
+        if 'raw' in tables:
+            for row in conn.execute('SELECT id, retrieved FROM raw'):
+                if row['id'] not in seen_obs:
+                    bad('raw_observations', row['id'], 'missing raw observation row')
+                    continue
+                obs = conn.execute('SELECT last_retrieved FROM raw_observations WHERE raw_id=?', (row['id'],)).fetchone()
+                if obs is not None and str(obs['last_retrieved']) != str(row['retrieved']):
+                    bad('raw_observations', row['id'], 'last_retrieved differs from raw.retrieved')
+    if 'snapshots' in tables:
+        from .v3.store import snapshot_content_id
+        checked['snapshots_checked'] = 0
+        bodies = {}
+        for row in conn.execute('SELECT snapshot_id, symbol, cutoff, body, digest FROM snapshots'):
+            checked['snapshots_checked'] += 1
+            body = _as_bytes(row['body'])
+            if hashlib.sha256(body).hexdigest() != row['digest']:
+                bad('snapshots', row['snapshot_id'], 'snapshot body digest mismatch')
+            try:
+                parsed = json.loads(body.decode('utf-8'))
+            except Exception:
+                bad('snapshots', row['snapshot_id'], 'snapshot body is not valid JSON')
+                continue
+            if not isinstance(parsed, dict):
+                bad('snapshots', row['snapshot_id'], 'snapshot body must be a JSON object')
+                continue
+            bodies[row['snapshot_id']] = parsed
+            if parsed.get('snapshot_id') != row['snapshot_id'] or parsed.get('symbol') != row['symbol'] or parsed.get('cutoff') != row['cutoff']:
+                bad('snapshots', row['snapshot_id'], 'snapshot identity/header mismatch')
+            facts = parsed.get('facts')
+            if not isinstance(facts, list) or any(not isinstance(f, dict) or not isinstance(f.get('id'), str)
+                                                  or type(f.get('value')) not in (int, float) for f in facts):
+                bad('snapshots', row['snapshot_id'], 'snapshot facts malformed')
+                continue
+            try:
+                expected_id = snapshot_content_id(parsed)
+            except Exception:
+                bad('snapshots', row['snapshot_id'], 'snapshot content payload malformed')
+                continue
+            if expected_id != row['snapshot_id']:
+                bad('snapshots', row['snapshot_id'], 'snapshot content ID mismatch')
+    if 'snapshot_facts' in tables:
+        checked['snapshot_facts_checked'] = 0
+        by_snapshot = {}
+        for row in conn.execute('SELECT snapshot_id, fact_id, metric, period, scope, unit, value FROM snapshot_facts'):
+            checked['snapshot_facts_checked'] += 1
+            by_snapshot.setdefault(row['snapshot_id'], []).append(dict(row))
+        if 'facts' in tables:
+            for sid, items in by_snapshot.items():
+                for item in items:
+                    fact_row = conn.execute('SELECT metric, period, scope, unit, value FROM facts WHERE id=?', (item['fact_id'],)).fetchone()
+                    if fact_row is None:
+                        bad('snapshot_facts', sid, 'snapshot fact ID missing in facts table: ' + str(item['fact_id']))
+                    elif (fact_row['metric'] != item['metric'] or fact_row['period'] != item['period']
+                          or fact_row['scope'] != item['scope'] or fact_row['unit'] != item['unit']
+                          or abs(float(fact_row['value']) - float(item['value'])) > 1e-12):
+                        bad('snapshot_facts', sid, 'snapshot fact differs from archived fact: ' + str(item['fact_id']))
+        if 'snapshots' in tables:
+            for sid, parsed in bodies.items():
+                facts = parsed.get('facts')
+                if not isinstance(facts, list) or any(not isinstance(f, dict) or 'id' not in f or 'metric' not in f
+                                                      or 'period' not in f or 'scope' not in f or 'unit' not in f
+                                                      or 'value' not in f for f in facts):
+                    continue
+                expected = {f.get('id'): f for f in facts}
+                got = {r['fact_id']: r for r in by_snapshot.get(sid, [])}
+                if set(expected) != set(got):
+                    bad('snapshot_facts', sid, 'snapshot fact ID set mismatch')
+                    continue
+                for fid, fact in expected.items():
+                    row = got[fid]
+                    try:
+                        val_ok = abs(float(row['value']) - float(fact.get('value'))) <= 1e-12
+                    except Exception:
+                        val_ok = False
+                    if (row['metric'] != fact.get('metric') or row['period'] != fact.get('period')
+                            or row['scope'] != fact.get('scope') or row['unit'] != fact.get('unit')
+                            or not val_ok):
+                        bad('snapshot_facts', sid, 'snapshot fact metadata/value mismatch: ' + str(fid))
+    if 'run_snapshots' in tables:
+        checked['run_snapshots_checked'] = 0
+        for row in conn.execute('SELECT run_id, snapshot_id FROM run_snapshots'):
+            checked['run_snapshots_checked'] += 1
+            if 'runs' in tables and conn.execute('SELECT 1 FROM runs WHERE id=?', (row['run_id'],)).fetchone() is None:
+                bad('run_snapshots', row['run_id'], 'missing run')
+            if 'snapshots' in tables and conn.execute('SELECT 1 FROM snapshots WHERE snapshot_id=?', (row['snapshot_id'],)).fetchone() is None:
+                bad('run_snapshots', row['run_id'], 'missing snapshot')
     checked['mismatch_count'] = total_mismatch
     checked['mismatches'] = mismatches
     return counts, checked
@@ -257,6 +357,8 @@ def check(path):
         warnings.append('blank database (no schema initialized yet); run vip db migrate')
     if info['state'] == 'legacy_v0':
         warnings.append('legacy schema v0; run vip db migrate to upgrade to version ' + str(CURRENT_SCHEMA_VERSION))
+    if info['state'] == 'legacy_v1':
+        warnings.append('schema v1 requires explicit migration to version ' + str(CURRENT_SCHEMA_VERSION) + ' for observation times and persisted snapshots')
     ok = not errors
     base.update({
         'status': 'PASS' if ok else 'FAIL',
@@ -382,7 +484,7 @@ def restore(backup_path, out_path, manifest_path=None):
     if manifest.get('integrity_check') != 'ok':
         raise DatabaseLifecycleError('backup manifest integrity_check is not ok')
     info = _inspect_path(bp)
-    if info['state'] not in ('legacy_v0', 'current_v1') or not info['supported']:
+    if info['state'] not in ('legacy_v0', 'legacy_v1', 'current_v2') or not info['supported']:
         raise DatabaseLifecycleError(f"backup schema state '{info['state']}' is not restorable by this software")
     if manifest['schema_version'] != info['user_version']:
         raise DatabaseLifecycleError('manifest schema_version does not match backup database')
@@ -448,8 +550,22 @@ def _migration_0_to_1(conn):
         conn.execute(FACT_LOOKUP_DDL)
 
 
+def _migration_1_to_2(conn):
+    tables, _, _ = read_schema_objects(conn)
+    for name, ddl in (('raw_observations', RAW_OBSERVATIONS_DDL),
+                      ('snapshots', SNAPSHOTS_DDL),
+                      ('snapshot_facts', SNAPSHOT_FACTS_DDL),
+                      ('run_snapshots', RUN_SNAPSHOTS_DDL)):
+        if name in tables:
+            raise DatabaseLifecycleError(f'migration 1->2: unexpected pre-existing table {name}')
+        conn.execute(ddl)
+    conn.execute("INSERT INTO raw_observations(raw_id, first_retrieved, last_retrieved, first_retrieved_quality) "
+                 "SELECT id, retrieved, retrieved, 'inferred_from_last_retrieved' FROM raw")
+
+
 MIGRATIONS = (
     Migration(0, 1, 'v1_baseline_schema', _migration_0_to_1),
+    Migration(1, 2, 'v2_observation_times_and_persisted_snapshots', _migration_1_to_2),
 )
 
 
@@ -480,7 +596,7 @@ def _verify_transaction_state(conn):
     before COMMIT.
     """
     post = classify_connection(conn)
-    if post['state'] != 'current_v1':
+    if post['state'] != 'current_v2':
         raise DatabaseLifecycleError('post-migration schema validation failed: ' + str(post['problems']))
     integrity, integrity_ok = _integrity_check(conn)
     if not integrity_ok:
@@ -513,13 +629,13 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
         raise SchemaRefusedError(
             f"database schema state '{info['state']}' (user_version={info['user_version']}) is not supported; refusing to migrate",
             state=info['state'], user_version=info['user_version'])
-    if info['state'] == 'current_v1':
+    if info['state'] == 'current_v2':
         return {'status': 'OK', 'dry_run': bool(dry_run), 'changed': False, 'would_modify': False,
-                'state': 'current_v1', 'schema_version': CURRENT_SCHEMA_VERSION,
+                'state': 'current_v2', 'schema_version': CURRENT_SCHEMA_VERSION,
                 'current_schema_version': CURRENT_SCHEMA_VERSION, 'migrations': [], 'backup': None,
                 'message': 'already at current schema version'}
     if info['state'] == 'blank':
-        plan = [{'from_version': 0, 'to_version': CURRENT_SCHEMA_VERSION, 'name': 'initialize_schema_v1'}]
+        plan = [{'from_version': 0, 'to_version': CURRENT_SCHEMA_VERSION, 'name': 'initialize_schema_v2'}]
         if dry_run:
             return {'status': 'OK', 'dry_run': True, 'changed': False, 'would_modify': True,
                     'state': 'blank', 'schema_version': 0, 'current_schema_version': CURRENT_SCHEMA_VERSION,
@@ -541,7 +657,7 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
         finally:
             conn.close()
         return {'status': 'OK', 'dry_run': False, 'changed': True, 'would_modify': False,
-                'state': 'current_v1', 'schema_version': CURRENT_SCHEMA_VERSION,
+                'state': 'current_v2', 'schema_version': CURRENT_SCHEMA_VERSION,
                 'current_schema_version': CURRENT_SCHEMA_VERSION, 'migrations': plan, 'backup': None,
                 'verification': verification}
 
@@ -579,6 +695,6 @@ def migrate(path, dry_run=False, backup_out=None, migrations=None):
     finally:
         conn.close()
     return {'status': 'OK', 'dry_run': False, 'changed': True, 'would_modify': False,
-            'state': 'current_v1', 'schema_version': CURRENT_SCHEMA_VERSION,
+            'state': 'current_v2', 'schema_version': CURRENT_SCHEMA_VERSION,
             'current_schema_version': CURRENT_SCHEMA_VERSION, 'migrations': plan,
             'backup': backup_result, 'verification': verification}

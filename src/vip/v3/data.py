@@ -1,20 +1,71 @@
 """Reparse archived bytes, detect conflicting revisions and compute dated diagnostics."""
 from collections import defaultdict
-from .store import need,sha,canonical,day,numeric
+from .store import need,sha,canonical,day,numeric,snapshot_content_id
 from .providers import parse,symbol_ok,MAPPING_VERSION
 from ..engine import close
 
-SELECTION_POLICY_VERSION='published_date_latest_v1'
+SELECTION_POLICY_VERSION='published_date_latest_v2'
 FALLBACK_PROVIDERS=frozenset({'tencent'})
-METRICS_VERSION='vip-metrics-1'
+METRICS_VERSION='vip-metrics-2'
+P2_FIELDS_VERSION='vip-p2-fields-1'
 CORE_METRICS=('revenue','cost','net_income_parent','ocf','capex','assets','liabilities','equity',
               'shares','minority_equity','eps','eps_basis_shares')
-VALUE_METRICS=('revenue','cost','net_income_parent','ocf','capex','assets','liabilities','equity',
-               'eps','shares','eps_basis_shares','minority_equity')
-EXPECTED_UNITS={'revenue':'CNY_bn','cost':'CNY_bn','net_income_parent':'CNY_bn','ocf':'CNY_bn','capex':'CNY_bn',
-                'assets':'CNY_bn','liabilities':'CNY_bn','equity':'CNY_bn','minority_equity':'CNY_bn',
-                'shares':'shares_bn','eps_basis_shares':'shares_bn','eps':'CNY/share'}
+P2_FINANCIAL_FIELDS=(
+    'cash','inventory','receivables','payables','notes_receivable','notes_payable','contract_assets',
+    'prepayments','other_current_assets','other_current_liabilities','taxes_payable',
+    'employee_benefits_payable','other_noncurrent_assets','other_noncurrent_liabilities',
+    'long_term_prepaid_expenses','dividends_receivable','finance_receivables','long_term_receivables',
+    'other_payables','other_receivables','current_assets','current_liabilities','noncurrent_assets',
+    'noncurrent_liabilities','short_term_debt','long_term_debt','bonds_payable','lease_liabilities',
+    'current_liabilities_due','contract_liabilities','deferred_revenue','deferred_tax_assets',
+    'deferred_tax_liabilities','provisions','fixed_assets','construction_in_progress','intangible_assets',
+    'goodwill','right_of_use_assets','long_term_equity_investments','other_equity_investments',
+    'trading_financial_assets','other_noncurrent_financial_assets','held_to_maturity_investments',
+    'total_parent_equity','treasury_stock','operating_revenue','total_operating_cost','diluted_eps',
+    'deducted_net_income_parent','interest_income','interest_expense','investment_income',
+    'equity_method_income_disclosed','fair_value_change','disposal_gain','nonbusiness_income',
+    'nonbusiness_expense','income_tax','minority_profit','operating_profit','total_profit',
+    'selling_expense','admin_expense','research_expense','finance_expense','taxes_and_surcharges',
+    'cash_from_sales','tax_refunds_received','cash_for_services','cash_paid_to_employees',
+    'investment_income_cash_received','investment_recovery_cash','investment_purchase_cash',
+    'disposal_long_asset_cash','disposal_subsidiary_cash','other_investing_receipts',
+    'other_investing_payments','dividends_and_interest_paid','subsidiary_dividends_paid','debt_repaid',
+    'loan_proceeds','bond_proceeds','absorbing_investment_cash','subsidiary_absorbing_investment_cash',
+    'other_financing_receipts','other_financing_payments','cash_taxes_paid','investing_cash_flow',
+    'financing_cash_flow','cash_equivalent_increase','beginning_cash_equivalents',
+    'ending_cash_equivalents','fx_effect_on_cash','restricted_cash','depreciation_amortization')
+VALUE_METRICS=tuple(dict.fromkeys(('revenue','cost','net_income_parent','ocf','capex','assets','liabilities','equity',
+               'eps','shares','eps_basis_shares','minority_equity',*P2_FINANCIAL_FIELDS)))
+EXPECTED_UNITS={m:'CNY_bn' for m in VALUE_METRICS}
+EXPECTED_UNITS.update({'shares':'shares_bn','eps_basis_shares':'shares_bn','eps':'CNY/share','diluted_eps':'CNY/share'})
 EPS_REL_TOL=0.02
+FLOW_BASES=('flow_ytd','flow_annual','flow')
+BALANCE_FIELDS=('assets','liabilities','equity','cash','inventory','receivables','payables','notes_receivable',
+                'notes_payable','contract_assets','prepayments','other_current_assets','other_current_liabilities',
+                'taxes_payable','employee_benefits_payable','other_noncurrent_assets','other_noncurrent_liabilities',
+                'long_term_prepaid_expenses','dividends_receivable','finance_receivables','long_term_receivables',
+                'other_payables','other_receivables','current_assets','current_liabilities','noncurrent_assets',
+                'noncurrent_liabilities','short_term_debt','long_term_debt','bonds_payable','lease_liabilities',
+                'current_liabilities_due','contract_liabilities','deferred_revenue','deferred_tax_assets',
+                'deferred_tax_liabilities','provisions','fixed_assets','construction_in_progress','intangible_assets',
+                'goodwill','right_of_use_assets','long_term_equity_investments','other_equity_investments',
+                'trading_financial_assets','other_noncurrent_financial_assets','held_to_maturity_investments',
+                'total_parent_equity','treasury_stock','minority_equity','restricted_cash')
+FLOW_CONSOLIDATED_FIELDS=('revenue','cost','ocf','capex','operating_revenue','total_operating_cost',
+                          'deducted_net_income_parent','interest_income','interest_expense','investment_income',
+                          'equity_method_income_disclosed','fair_value_change','disposal_gain','nonbusiness_income',
+                          'nonbusiness_expense','income_tax','minority_profit','operating_profit','total_profit',
+                          'selling_expense','admin_expense','research_expense','finance_expense','taxes_and_surcharges',
+                          'cash_from_sales','tax_refunds_received','cash_for_services','cash_paid_to_employees',
+                          'investment_income_cash_received','investment_recovery_cash','investment_purchase_cash',
+                          'disposal_long_asset_cash','disposal_subsidiary_cash','other_investing_receipts',
+                          'other_investing_payments','dividends_and_interest_paid','subsidiary_dividends_paid',
+                          'debt_repaid','loan_proceeds','bond_proceeds','absorbing_investment_cash',
+                          'subsidiary_absorbing_investment_cash','other_financing_receipts','other_financing_payments',
+                          'cash_taxes_paid','investing_cash_flow','financing_cash_flow','cash_equivalent_increase',
+                          'beginning_cash_equivalents','ending_cash_equivalents','fx_effect_on_cash',
+                          'depreciation_amortization')
+FLOW_PARENT_FIELDS=('net_income_parent','eps','diluted_eps')
 
 def revalidate(store,rows):
     parsed={}
@@ -33,8 +84,85 @@ def _spread_exceeds(values,tol):
     scale=max(1.0,*[abs(v) for v in values])
     return (max(values)-min(values))>tol*scale
 
-def snapshot(store,symbol,cutoff):
-    symbol_ok(symbol);rows=store.facts(symbol,cutoff);revalidate(store,rows);groups=defaultdict(list)
+def _scope_semantics(scope):
+    """Classify an accounting-scope label semantically instead of string equality."""
+    text=str(scope or '').strip().lower()
+    if not text:return ('unknown','unknown')
+    if any(x in text for x in ('standalone','company_only','母公司单体','单体')):
+        level='standalone'
+    elif any(x in text for x in ('parent','attributable','归母','母公司')):
+        level='parent'
+    elif any(x in text for x in ('consolidat','合并')):
+        level='consolidated'
+    else:
+        return ('unknown','unknown')
+    if any(x in text for x in ('balance','point','instant','时点','资产负债表','余额表')):
+        basis='point_in_time'
+    elif 'ytd' in text or 'cumulative' in text or '年初至今' in text or '累计' in text:
+        basis='flow_ytd'
+    elif 'annual' in text or 'full_year' in text or '年度' in text or '全年' in text:
+        basis='flow_annual'
+    elif 'flow' in text or '流量' in text or '利润表' in text or '现金流量表' in text or '报表' in text:
+        basis='flow'
+    else:
+        basis='unknown'
+    return (level,basis)
+
+def scope_compatible(kind,metric_a,scope_a,metric_b,scope_b):
+    """Semantic accounting compatibility for ratios/derived comparisons.
+
+    Gross margin requires consolidated revenue/cost on the same flow basis.
+    Net margin allows parent-attributable profit over consolidated revenue (or
+    the same level), but rejects balance-sheet or unknown scopes. EPS consistency
+    requires the same accounting level and flow basis.
+    """
+    la,ba=_scope_semantics(scope_a);lb,bb=_scope_semantics(scope_b)
+    if 'unknown' in (la,lb,ba,bb):return False
+    if kind=='gross_margin':
+        return la=='consolidated' and lb=='consolidated' and ba==bb and ba in FLOW_BASES
+    if kind=='net_margin':
+        return ba==bb and ba in FLOW_BASES and la=='consolidated' and lb in ('consolidated','parent')
+    if kind=='eps_consistency':
+        return la==lb and ba==bb and ba in FLOW_BASES
+    if kind=='balance_identity':
+        if str(scope_a or '').strip() and str(scope_a)==str(scope_b):return True
+        return la==lb=='consolidated' and ba==bb=='point_in_time'
+    return False
+
+def base_accounting_scope_errors(facts):
+    errors=[];flow_bases=set()
+    for f in facts:
+        m=f.get('metric');scope=f.get('scope')
+        level,basis=_scope_semantics(scope)
+        if m in FLOW_CONSOLIDATED_FIELDS:
+            ok=level=='consolidated' and basis in FLOW_BASES
+            if ok:flow_bases.add(basis)
+        elif m in FLOW_PARENT_FIELDS:
+            ok=level=='parent' and basis in FLOW_BASES
+            if ok:flow_bases.add(basis)
+        elif m in BALANCE_FIELDS:
+            ok=level=='consolidated' and basis=='point_in_time'
+        elif m in ('shares','eps_basis_shares'):
+            ok=level in ('consolidated','parent') and basis in ('point_in_time',*FLOW_BASES)
+        else:
+            continue
+        if not ok:errors.append(f'incompatible accounting scope for {m}: {scope!r}')
+    if len(flow_bases)>1:
+        errors.append('inconsistent flow basis across base-period facts: '+str(sorted(flow_bases)))
+    return errors
+
+def _snapshot_storage_payload(snap):
+    clean=dict(snap)
+    clean['facts']=[{k:v for k,v in f.items() if k not in ('retrieved','first_retrieved','last_retrieved')} for f in snap['facts']]
+    return clean
+
+def snapshot(store,symbol,cutoff,snapshot_id=None,persist=False):
+    symbol_ok(symbol);day(cutoff)
+    if snapshot_id is not None:
+        snap=store.load_snapshot(snapshot_id)
+        need(snap.get('symbol')==symbol and snap.get('cutoff')==cutoff,'persisted snapshot symbol/cutoff mismatch')
+        snap=dict(snap);snap['persisted']=True;return snap
+    rows=store.facts(symbol,cutoff);revalidate(store,rows);groups=defaultdict(list)
     for r in rows:groups[(r['metric'],r['period'],r['scope'],r['unit'])].append(r)
     chosen=[];conflicts=[];revisions=[]
     for key in sorted(groups):
@@ -46,7 +174,7 @@ def snapshot(store,symbol,cutoff):
         observations={}
         for r in raw_rs:
             obs=(r['provider'],r['published'],r['value'])
-            rank=(r.get('retrieved') or '',r.get('origin')!='network',r['raw_id'],r['id'])
+            rank=(r.get('first_retrieved') or r.get('retrieved') or '',r.get('origin')!='network',r['raw_id'],r['id'])
             if obs not in observations or rank<observations[obs][0]:observations[obs]=(rank,r)
         rs=[x[1] for x in observations.values()]
         # Fallback providers (e.g. Tencent price) are superseded whenever a primary source exists.
@@ -73,14 +201,19 @@ def snapshot(store,symbol,cutoff):
                                            'value':r['value'],'selected':selected is not None and r['id']==selected['id'],
                                            'superseded':selected is not None and r['id']!=selected['id']} for r in versions],
                               'conflict':conflict})
-    chosen_sorted=sorted(chosen,key=lambda f:(f['metric'],f['period'],f['scope'],f['unit'],f['id']))
-    payload={'symbol':symbol,'cutoff':cutoff,'selection_policy_version':SELECTION_POLICY_VERSION,
-             'facts':[{'id':f['id'],'value':f['value']} for f in chosen_sorted],
-             'conflicts':conflicts,'revisions':revisions}
-    snapshot_id=sha(canonical(payload))
-    return {'symbol':symbol,'cutoff':cutoff,'snapshot_id':snapshot_id,'selection_policy_version':SELECTION_POLICY_VERSION,
-            'facts':chosen,'conflicts':conflicts,'revisions':revisions,'provenance':'BYTE_REPARSED','source_authenticity':'NOT_CERTIFIED',
+    # Snapshot facts are canonicalized without volatile retrieval timestamps for
+    # both live and persisted snapshots, keeping bundle digests/review binding stable.
+    clean_facts=sorted(({k:v for k,v in f.items() if k not in ('retrieved','first_retrieved','last_retrieved')} for f in chosen),
+                       key=lambda f:(f['metric'],f['period'],f['scope'],f['unit'],f['id']))
+    result={'symbol':symbol,'cutoff':cutoff,'selection_policy_version':SELECTION_POLICY_VERSION,
+            'facts':clean_facts,'conflicts':conflicts,'revisions':revisions,'provenance':'BYTE_REPARSED','source_authenticity':'NOT_CERTIFIED',
             'point_in_time':'Publication-date filtered; later-published revisions stay isolated, while same-publication/backdated corrections surface as conflicts; vendor vintage not certified.'}
+    snapshot_id=snapshot_content_id(result)
+    result['snapshot_id']=snapshot_id
+    if persist:
+        store.save_snapshot(_snapshot_storage_payload(result))
+        result['persisted']=True
+    return result
 
 def _tight_close(a,b,rel=1e-9,abs_tol=1e-6):
     return abs(a-b)<=max(abs_tol,rel*max(abs(a),abs(b)))
@@ -109,7 +242,7 @@ def metrics(snap):
         elif good:valid[key]=good[0]
     periods=sorted({r['period'] for r in fs})
     for p in periods:
-        r={'period':p,'checks':{},'values':{},'evidence_ids':{},'evidence_meta':{},'missing':[],'anomalies':[]}
+        r={'period':p,'checks':{},'values':{},'evidence_ids':{},'evidence_meta':{},'missing':[],'missing_p2':[],'anomalies':[]}
         def row(m,d=p):return valid.get((m,d))
         def put(name,val,rows):
             r['values'][name]=val
@@ -128,12 +261,14 @@ def metrics(snap):
             x=row(m)
             if x is not None:put(m,x['value'],[x])
         r['missing']=[m for m in CORE_METRICS if m not in r['values']]
+        r['missing_p2']=[m for m in P2_FINANCIAL_FIELDS if m not in r['values']]
         ar,lr,er=row('assets'),row('liabilities'),row('equity')
         if None in (ar,lr,er):r['checks']['balance']='UNKNOWN'
-        elif not _same_scope([ar,lr,er]):
+        elif not (scope_compatible('balance_identity','assets',ar['scope'],'liabilities',lr['scope'])
+                  and scope_compatible('balance_identity','assets',ar['scope'],'equity',er['scope'])):
             r['checks']['balance']='UNKNOWN'
             r['anomalies'].append({'code':'balance_scope_mismatch','severity':'high','period':p,
-                'message':'assets/liabilities/equity have different accounting scopes; identity not checked',
+                'message':'assets/liabilities/equity have incompatible accounting scopes; identity not checked',
                 'evidence_ids':sorted(x['id'] for x in (ar,lr,er))})
         else:r['checks']['balance']='PASS' if _tight_close(ar['value'],lr['value']+er['value']) else 'FAIL'
         orow,crow=row('ocf'),row('capex')
@@ -145,14 +280,24 @@ def metrics(snap):
         rev,cost,profit=row('revenue'),row('cost'),row('net_income_parent')
         if rev is not None and rev['value']>0:
             rv=rev['value']
-            if cost is not None:put('gross_margin',(rv-cost['value'])/rv,[rev,cost])
-            if profit is not None:put('net_margin',profit['value']/rv,[rev,profit])
+            if cost is not None:
+                if scope_compatible('gross_margin','revenue',rev['scope'],'cost',cost['scope']):
+                    put('gross_margin',(rv-cost['value'])/rv,[rev,cost])
+                else:r['anomalies'].append({'code':'gross_margin_scope_incompatible','severity':'high','period':p,
+                    'message':'revenue and cost accounting scopes are not compatible for gross margin; margin omitted',
+                    'evidence_ids':sorted(x['id'] for x in (rev,cost))})
+            if profit is not None:
+                if scope_compatible('net_margin','revenue',rev['scope'],'net_income_parent',profit['scope']):
+                    put('net_margin',profit['value']/rv,[rev,profit])
+                else:r['anomalies'].append({'code':'net_margin_scope_incompatible','severity':'high','period':p,
+                    'message':'revenue and parent net income accounting scopes are not compatible for net margin; margin omitted',
+                    'evidence_ids':sorted(x['id'] for x in (rev,profit))})
         epsr,pr,shr=row('eps'),row('net_income_parent'),row('eps_basis_shares')
         if epsr is not None and pr is not None and shr is not None:
-            if not _same_scope([epsr,pr]):
+            if not scope_compatible('eps_consistency','eps',epsr['scope'],'net_income_parent',pr['scope']):
                 r['checks']['eps_consistency']='UNKNOWN'
                 r['anomalies'].append({'code':'eps_scope_mismatch','severity':'high','period':p,
-                    'message':'reported EPS and parent net income have different accounting scopes; comparison not performed',
+                    'message':'reported EPS and parent net income have incompatible accounting scopes; comparison not performed',
                     'evidence_ids':sorted(x['id'] for x in (epsr,pr))})
             elif shr['value']<=0:r['checks']['eps_consistency']='UNKNOWN'
             else:r['checks']['eps_consistency']='PASS' if _eps_close(epsr['value'],pr['value']/shr['value']) else 'FAIL'
@@ -196,10 +341,10 @@ def metrics(snap):
         r['semantic_review']='UNKNOWN'
         out.append(r)
     return {'symbol':snap['symbol'],'periods':out,'conflicts':snap['conflicts'],'formula_version':METRICS_VERSION,
-            'mapping_version':MAPPING_VERSION,'semantic_review':'NOT_CERTIFIED (numeric checks only)',
+            'mapping_version':MAPPING_VERSION,'p2_fields_version':P2_FIELDS_VERSION,'semantic_review':'NOT_CERTIFIED (numeric checks only)',
             'anomaly_count':sum(len(r['anomalies']) for r in out),
             'warnings':['All ratios use mapped vendor fields. No ROIC inferred from incomplete capital bridge.',
-                        'Missing values remain missing (never filled with zero). Units/scopes are checked before arithmetic; numeric checks do not certify accounting semantics.']}
+                        'Missing values remain missing (never filled with zero). Units/scopes are checked semantically before arithmetic; P2 model fields absent from archive remain UNKNOWN in missing_p2; numeric checks do not certify accounting semantics.']}
 
 def screen(store,symbols,cutoff,min_margin=.08,min_fcf=0):
     out=[];need(len(symbols)<=5000,'universe too large')

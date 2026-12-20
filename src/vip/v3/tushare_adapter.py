@@ -3,7 +3,7 @@ import json,urllib.request,urllib.error
 from datetime import date,timedelta
 from .store import need,day,canonical,numeric
 from ..config import resolve_tushare_token
-from .providers import NoRedirect,symbol_ok
+from .providers import NoRedirect,symbol_ok,_find_cached_raw
 MAP={
 'income':('income',{'total_revenue':('revenue','CNY'),'oper_cost':('cost','CNY'),'n_income_attr_p':('net_income_parent','CNY'),'basic_eps':('eps','CNY/share')}),
 'balance':('balancesheet',{'total_assets':('assets','CNY'),'total_liab':('liabilities','CNY'),'total_hldr_eqy_inc_min_int':('equity','CNY'),'total_share':('shares','shares'),'money_cap':('cash','CNY'),'minority_int':('minority_equity','CNY'),'inventories':('inventory','CNY'),'accounts_receiv':('receivables','CNY')}),
@@ -25,6 +25,9 @@ def parse(r):
             out.append(dict(symbol=s,metric=m,period=p,published=pub,scope=scope,unit=unit,value=v,raw_value=str(x[k]),raw_unit=u,locator=f'/data/items/{i}/{fields.index(k)}'))
     need(out,'no mapped Tushare facts');return out
 
+def _recorded_url(api,symbol,start,end):
+    return 'https://api.tushare.pro/'+api+'?symbol='+symbol+'&start='+start+'&end='+end
+
 def request(kind,symbol,start,end):
     token=resolve_tushare_token();need(token,'TUSHARE_TOKEN not set; optional service unavailable');need(kind in MAP,'invalid Tushare endpoint');api,m=MAP[kind];params={'ts_code':symbol,'start_date':start.replace('-',''),'end_date':end.replace('-','')};keys=['ts_code','trade_date'] if kind=='daily_basic' else ['ts_code','ann_date','f_ann_date','end_date','report_type','comp_type'];
     if kind!='daily_basic':params.update(report_type='1',comp_type='1')
@@ -32,10 +35,27 @@ def request(kind,symbol,start,end):
     try:
         with urllib.request.build_opener(NoRedirect()).open(req,timeout=30) as r:body=r.read(50_000_001)
     except (urllib.error.URLError,TimeoutError):raise ValueError('Tushare transport failed (token not logged)') from None
-    need(len(body)<=50_000_000,'Tushare response too large');j=json.loads(body);need(j.get('code')==0,'Tushare permission/API error; consult provider locally');need(token.encode() not in body,'response contains credential; refused archive');return url+'/'+api+'?symbol='+symbol+'&start='+start+'&end='+end,body
+    need(len(body)<=50_000_000,'Tushare response too large');j=json.loads(body);need(j.get('code')==0,'Tushare permission/API error; consult provider locally');need(token.encode() not in body,'response contains credential; refused archive');return _recorded_url(api,symbol,start,end),body
 
-def collect(store,symbol,kind,start,end):
-    symbol_ok(symbol);day(start);day(end);need(kind in MAP and start<=end,'invalid optional provider query');a=date.fromisoformat(start);z=date.fromisoformat(end);need((z-a).days<=7305,'range too long');out=[]
+def collect(store,symbol,kind,start,end,refresh=False,offline=False):
+    symbol_ok(symbol);day(start);day(end);need(kind in MAP and start<=end,'invalid optional provider query');need(not (refresh and offline),'refresh and offline are mutually exclusive')
+    a=date.fromisoformat(start);z=date.fromisoformat(end);need((z-a).days<=7305,'range too long');out=[];api=MAP[kind][0]
     while a<=z:
-        b=min(z,a+timedelta(days=365));url,body=request(kind,symbol,str(a),str(b));i=store.save('tushare',kind,symbol,url,body,'network');rows=parse(store.raw(i));store.add(i,rows);out.append({'raw_id':i,'facts':len(rows)});a=b+timedelta(days=1)
-    return {'snapshots':out,'warning':'Optional token/permissions required; no point-in-time vintage certification.'}
+        b=min(z,a+timedelta(days=365));chunk_url=_recorded_url(api,symbol,str(a),str(b));cached=None;rows=None
+        if not refresh:
+            cached=_find_cached_raw(store,'tushare',kind,symbol,chunk_url)
+            if cached is not None:
+                try:rows=parse(cached)
+                except Exception as exc:
+                    if offline:raise ValueError(f'offline mode: archived tushare response is invalid: {exc}') from None
+                    cached=None;rows=None
+                if cached is not None:
+                    i=cached['id'];store.add(i,rows);out.append({'raw_id':i,'facts':len(rows),'cached':True});a=b+timedelta(days=1);continue
+        if offline:raise ValueError('offline mode: no archived tushare response for '+symbol+' '+start+'..'+end)
+        url,body=request(kind,symbol,str(a),str(b))
+        probe={'provider':'tushare','kind':kind,'symbol':symbol,'url':url,'body':body,'origin':'network'}
+        rows=parse(probe)  # validate before archiving
+        i=store.save('tushare',kind,symbol,url,body,'network');store.add(i,rows);out.append({'raw_id':i,'facts':len(rows),'cached':False});a=b+timedelta(days=1)
+    return {'snapshots':out,'served_from_archive':all(x['cached'] for x in out),
+            'data_mode':'offline' if offline else ('refresh' if refresh else 'cache_or_network'),
+            'warning':'Optional token/permissions required; no point-in-time vintage certification.'}
